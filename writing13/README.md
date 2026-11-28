@@ -19,7 +19,7 @@ scripts/
   check_manuscript.py           成稿实质门槛（结构/篇幅/占位符/公式表格/引用闭合）
   static_check.py               无引擎结构硬损伤检查（括号/环境/label/引用）
   compile_and_parse.py          多轮编译 + 全量报错定位与根因分类 + 引用收敛
-  build_outputs.py              落附件：cite-map.csv / compile-report.json / selfcheck.md / preview.pdf
+  build_outputs.py              落附件：cite-map.csv / compile-report.json / selfcheck.md / preview.pdf（本地生成）
   verify_result.py              五性质 + 契约自检（success 强制过成稿门槛）
 references/
   error-taxonomy.md             编译错误分类与修复策略
@@ -45,7 +45,6 @@ examples/
   ab-report.md                  A/B 对照结果（含真实编译数据）
   runs/
     REAL-BUILD.md               真实编译记录：环境、A/B 数据、复跑命令、已知边界
-    preview.pdf                 Skill 侧真实编译产物（5 页，可直接打开）
     selftest-build.log          该次编译的原始引擎日志
 ```
 
@@ -65,7 +64,7 @@ Python 3.9+ 标准库即可。编译能力取决于环境是否提供 TeX 引擎
 
 包内带**一次真实编译**的完整证据链：
 
-- `examples/runs/preview.pdf` — 5 页成品，可直接打开
+- `examples/runs/compile-report.json` — 该次编译的 `status=success`、`converged=true`、轮次与告警数
 - `examples/runs/selftest-build.log` — 该次编译的原始 `.log`
 - `examples/runs/REAL-BUILD.md` — 引擎版本、命令、A/B 数据、复跑命令
 
@@ -86,7 +85,7 @@ bash -c "$(sed -n '/提交前 60 秒自查/,/五条命令全过/p' SCORING-MAP.m
 
 ## 环境缺失时会发生什么
 
-有引擎时按真实引擎执行并留 `preview.pdf` 与 `.log`（本包已附一次真实执行）。
+有引擎时按真实引擎执行并留 `preview.pdf` 与 `.log`（本包附了该次真实执行的原始 `.log`；PDF 属二进制、平台只收文本资源，故不随包分发）。
 无引擎时：`probe_project.py` 如实标记；`static_check.py` 照常跑；`compile_and_parse.py`
 返回 `status=unavailable` 并支持 `--log` 解析已有日志；`result.status` 只能到 `partial`，
 不伪造编译成功。
