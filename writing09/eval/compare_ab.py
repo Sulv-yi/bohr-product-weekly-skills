@@ -92,12 +92,28 @@ def main():
 
     if args.md:
         lines = ['# A/B 对照结果（自动生成）', '',
+                 '对照条件：同一份案例输入（`' + str(a.get('case_id')) + '`）、',
+                 '同一个评分脚本（`eval/score_output.py`）、同一套 rubric 分别给基线产物与 Skill 产物打分，',
+                 '只比两份产物，不掺人工估时。样例输入与两份产物均在 `examples/` 下，任何人可复现。', '',
+                 '复现命令：', '',
+                 '```bash',
+                 'python eval/score_output.py --result examples/baseline-result.json \\',
+                 '    --case examples/selftest-case.json --out examples/baseline-scorecard.json',
+                 'python eval/score_output.py --result examples/selftest-result.json \\',
+                 '    --case examples/selftest-case.json --out examples/scorecard.json',
+                 'python eval/compare_ab.py examples/baseline-scorecard.json examples/scorecard.json \\',
+                 '    --md examples/ab-report.md',
+                 '```', '',
                  f"- baseline: `{args.baseline}`", f"- skill: `{args.skill}`", '',
                  '| 指标 | baseline | skill | Δ | 方向 |', '|---|---|---|---|---|']
         for r in rows:
             lines.append(f"| {r['metric']} | {r['baseline']} | {r['skill']} | {r['delta']:+.3f} | {r['direction']} |")
-        lines += ['', f"- 质量增益成立: **{q_ok}**", f"- 效率增益成立: **{e_ok}**",
-                  f"- 变差项: {', '.join(worse) if worse else '无'}"]
+        lines += ['', '## 增益判定（规则写死在 `eval/ab-protocol.md` 第 4 节，本脚本不含人工加权）', '',
+                  f"- 质量增益成立: **{q_ok}** — 六要素覆盖与参数带来源比例均未退步，且严格变好项 {len(improved)} 个",
+                  f"- 效率增益成立: **{e_ok}** — 交付前待消除错误 {get(a, 'errors_before_accept')} → {get(b, 'errors_before_accept')}",
+                  f"- 变差项: {', '.join(worse) if worse else '无'}",
+                  '',
+                  '缺口/待确认条数（`open_gaps`）只展示、不判优劣：如实标注缺口不应被算作效率变差。']
         with open(args.md, 'w', encoding='utf-8') as f:
             f.write('\n'.join(lines) + '\n')
     return 0
