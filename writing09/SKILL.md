@@ -51,7 +51,7 @@ description: 依据配置文件、实验日志、数据说明等事实底稿，�
 ```bash
 python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/work/draft_skeleton.json
 ```
-生成含 steps/setup/parameters/dataset/baselines/reproducibility/limitations 各槽位与来源槽的 JSON 骨架。**不要跳过**：即使后续中断也留完整半成品。
+生成含 steps/setup/parameters/dataset/baselines/reproducibility/limitations 各槽位与来源槽的 JSON 骨架。骨架带的 `_budget` 与每个要素的 `_min_chars` 就是 `quality_gate.py` 的判定值（中文合计 ≥1800 字，steps ≥450、parameters ≥300、其余 ≥250）：**按这个数字写足**，写到「几步短句」会被自己的门槛判不达标。**不要跳过**：即使后续中断也留完整半成品。
 
 ### 第 2 步 · 抽取要素表
 按 `references/element-extraction.md` 把材料抽成结构化表，每类要素一条并附来源：
