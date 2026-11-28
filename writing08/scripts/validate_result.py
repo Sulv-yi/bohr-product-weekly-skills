@@ -6,7 +6,8 @@
 - 挤出来的是：段落厚度、相关工作分组数、贡献条数与证据定位、论断-引用绑定率。
 结构度量在 scripts/quality_gate.py，本文件只做判定与报错，不重复实现。
 
-用法: python validate_result.py <result.json> [--case case.json] [--min-chars 600] [--text draft.md]
+用法: python validate_result.py <result.json> [--case case.json] [--min-chars 0] [--text draft.md]
+      （--min-chars 省略即按 GATE_ZH/GATE_EN：中文 1600 字、英文 1000 词）
 退出码 0=通过, 1=有问题, 2=文件错误。
 """
 import sys
@@ -24,7 +25,23 @@ VALID_UNC = {'not_reported', 'undetermined', 'conflict', 'needs_human_confirmati
 # 题面硬要求对应的门槛（success 未达即判失败）
 GATE_GROUPS = 3          # 相关工作至少 3 组
 GATE_CONTRIB = 3         # 贡献至少 3 条
-GATE_SOURCES = 12        # 可回溯来源至少 12 条（覆盖关键工作与近期进展）
+GATE_SOURCES = 12        # 来源条数上限：材料给得够时尽量做到 12 条
+
+
+def source_gate(case):
+    """按材料实际可提供的文献条数收敛门槛。
+    材料只给 5 条 references 时，要做到 5 条就是完整覆盖；硬卡 12 条只会逼 Agent
+    编造来源——那是「正确性」最致命的失分，比少写几条严重得多。"""
+    if not isinstance(case, dict):
+        return GATE_SOURCES
+    mat = case.get('material')
+    if not isinstance(mat, dict):
+        return GATE_SOURCES
+    for key in ('references', 'sources', 'refs'):
+        v = mat.get(key)
+        if isinstance(v, list) and v:
+            return min(GATE_SOURCES, len(v))
+    return GATE_SOURCES
 
 
 def collect_text(obj):
@@ -44,7 +61,9 @@ def collect_text(obj):
     return "\n".join(parts)
 
 
-def check(result, case, min_chars=600, extra_text=''):
+def check(result, case, min_chars=0, extra_text=''):
+    # min_chars=0 表示「不覆盖」：由 quality_gate 的 GATE_ZH/GATE_EN 说话（中文 1600 字 / 英文 1000 词）。
+    # 此前默认 600 会把门槛悄悄压到 1600 的三分之一，Agent 交 600 字就算通过——薄稿的直接来源。
     errors = []
     warnings = []
     if not isinstance(result, dict):
@@ -89,8 +108,10 @@ def check(result, case, min_chars=600, extra_text=''):
             errors.append(f'相关工作只有 {m["related_groups"]} 组比较（需 ≥{GATE_GROUPS} 组，按问题/方法/路线分组）')
         if m['contributions'] < GATE_CONTRIB:
             errors.append(f'贡献仅 {m["contributions"]} 条（需 ≥{GATE_CONTRIB} 条逐条列点）')
-        if m['source_count'] < GATE_SOURCES:
-            errors.append(f'sources 仅 {m["source_count"]} 条（需 ≥{GATE_SOURCES} 条，零来源不能算完整解答）')
+        need_src = source_gate(case)
+        if m['source_count'] < need_src:
+            errors.append(f'sources 仅 {m["source_count"]} 条（材料可提供的来源有 {need_src} 条，需全部覆盖；'
+                          f'不得为凑数编造来源）')
         if m['placeholder_count']:
             errors.append(f'status=success 但正文残留占位符 {m["placeholder_count"]} 处，定稿前必须清空')
         bad = [k for k, ok in m['section_min_ok'].items() if not ok]
