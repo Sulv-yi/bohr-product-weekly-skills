@@ -76,8 +76,7 @@ description: 面向科研稿件的 LaTeX 写作与编译 Skill。围绕"成稿�
 
 基线三条警告（`No \author given.` / `Citation 'wang2019' undefined` /
 `There were undefined references.`）正好对应本 Skill 的三个检查点：
-模板必填项、引用闭合、结构完整。产物 `examples/runs/preview.pdf` 与
-原始 `.log` 都在包内，可打开核对。
+模板必填项、引用闭合、结构完整。原始 `.log` 在包内，可逐条核对；PDF 属二进制产物，按平台资源规则不入包，成品指标见 `compile-report.json`。
 
 ## 工作流
 
@@ -246,7 +245,7 @@ python scripts/verify_result.py /app/output/result.json --case /input/case.json 
 `SCORING-MAP.md`（评分点 → 证据位置对照，含 60 秒自查命令）。
 
 真实运行证据：`examples/runs/REAL-BUILD.md`（对照数据与复跑命令）、
-`examples/runs/preview.pdf`（编译产物，5 页）、`examples/runs/selftest-build.log`（原始引擎日志）、
+`examples/runs/selftest-build.log`（原始引擎日志；PDF 为二进制不入包）、
 `examples/ab-report.md`（A/B 结论）。
 
 依赖：Python 3.9+ 标准库；编译需环境提供 TeX 引擎（pdflatex/xelatex/lualatex/latexmk/tectonic）与 bibtex/biber，缺失时按上表降级。
