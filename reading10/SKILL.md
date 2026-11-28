@@ -30,7 +30,7 @@ description: 章节对齐的结构化阅读笔记。要把一篇论文整理成�
 
 | 字段 | 内容 |
 |---|---|
-| `paper_card` | 论文卡片：research_question / data / methods / conditions / findings / limitations |
+| `paper_card` | 论文卡片：research_question / data / methods / conditions / findings / **conclusions** / limitations（六要素与题面「完整性」口径逐字对齐；findings 写观察到的结果，conclusions 写作者据此下的判断，不得合并） |
 | `sections` | 按论文原章节顺序的逐节笔记，含该节段落 id 列表 |
 | `sources` | 每条关键笔记的证据：page + paragraph_id + quote |
 | `status` | `success` / `partial` / `blocked` / `unanswerable` |
