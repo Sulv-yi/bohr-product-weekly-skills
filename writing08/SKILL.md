@@ -69,7 +69,7 @@ description: 依据科研材料起草或改写论文引言与相关工作，交�
 ```bash
 python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/output/draft.md
 ```
-把背景/相关工作/空白/贡献四段的标题、写作要求、证据槽都生成好。**不要跳过**：即使后续中断，也留下一份结构完整的半成品，而不是空文件。
+把背景/相关工作/空白/贡献四段的标题、写作要求、**各段字数下限**和证据槽都生成好。**不要跳过**：即使后续中断，也留下一份结构完整的半成品，而不是空文件。骨架里打印的「篇幅下限」就是 `quality_gate.py` 的判定值，按它写足，不要写成 2-4 句。
 
 ### 第 2 步 · 建事实底稿（grounding）
 从材料抽取：研究问题、方法路线、关键结果、局限、图表编号、参考文献元数据（作者/年份/题名/来源）。每条记 `{claim, source:{file,page,section}, quote}`，`quote` 必须是材料里能搜到的原句片段。PDF 读取与能力边界见 `references/source-handling.md`；无文字层走 OCR 并标注置信度，**不伪造 quote**。
