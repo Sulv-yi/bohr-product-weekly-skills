@@ -2,7 +2,10 @@
 """校验 result.json：结构契约 + 成稿实质性（防空壳/占位符/零引用却标 success）。
 
 用法:
-    python3 validate_result.py <result.json> [--case case.json] [--min-citations 15]
+    python3 validate_result.py <result.json> [--case case.json] [--min-citations 0]
+
+引用条数不设绝对下限：默认按「稿件内实际引文点」计数。稿件只有 8 处引文时，
+做满 8 条就是完整交付；硬卡 15 条只会逼 Agent 编造条目，那是正确性最致命的失分。
 退出码：通过 0，否则 1；文件错误 2。
 """
 import argparse
@@ -37,7 +40,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument('result')
     ap.add_argument('--case', default='')
-    ap.add_argument('--min-citations', type=int, default=15)
+    ap.add_argument('--min-citations', type=int, default=0)
     args = ap.parse_args()
     try:
         r = json.load(open(args.result, encoding='utf-8'))
@@ -67,6 +70,49 @@ def main():
         warnings.append("partial 应写 uncertainty 说明限制")
 
     # ---- 成稿实质性 ----
+CITE_LATEX = re.compile(r'\\cite[a-zA-Z]*\*?(?:\[[^\]]*\])*\{([^}]*)\}')
+CITE_NUM = re.compile(r'\[(\d+(?:\s*[,\-\u2013]\s*\d+)*)\]')
+CITE_AUTH = re.compile(r'\([A-Z][A-Za-z\-]+(?:\s+(?:et al\.?|and\s+[A-Z][A-Za-z\-]+))?,\s*(?:19|20)\d{2}[a-z]?\)')
+
+
+def count_citation_points(text):
+    r"""数稿件里真实存在多少处引文（LaTeX \cite / 数字方括号 / 作者-年）。
+    用来替代「固定 15 条」：稿件只有 8 处引文就只该有 8 条记录。"""
+    if not text:
+        return 0
+    keys = set()
+    for m in CITE_LATEX.finditer(text):
+        for k in m.group(1).split(','):
+            k = k.strip()
+            if k:
+                keys.add(k)
+    nums = set()
+    for m in CITE_NUM.finditer(text):
+        for part in re.split(r'[,\s]+', m.group(1)):
+            part = part.strip()
+            if not part:
+                continue
+            if part.isdigit():
+                nums.add(int(part))
+            else:
+                mm = re.match(r'^(\d+)[\-\u2013](\d+)$', part)
+                if mm:
+                    a, b = int(mm.group(1)), int(mm.group(2))
+                    if 0 < b - a <= 50:
+                        nums.update(range(a, b + 1))
+    auths = {m.group(0) for m in CITE_AUTH.finditer(text)}
+    return len(keys) + len(nums) + len(auths)
+
+
+def resolve_min_citations(res, args, text):
+    if getattr(args, 'min_citations', 0) and args.min_citations > 0:
+        return args.min_citations, '命令行指定'
+    n = count_citation_points(text)
+    if n:
+        return n, '按稿件内实际引文点计数'
+    return 1, '稿件未内嵌引文标记，至少需 1 条'
+
+
     text = collect_text(res)
     ph = PLACEHOLDER_RE.findall(text)
     if ph:
@@ -76,8 +122,11 @@ def main():
             warnings.append(f"正文残留占位符 {len(ph)} 处：{sorted(set(ph))[:5]}")
     cites = res.get('citations')
     if st == 'success':
-        if not isinstance(cites, list) or len(cites) < args.min_citations:
-            errors.append(f"status=success 但 citations 为空或少于 {args.min_citations} 条（无逐条引用不算完整交付）")
+        need, why = resolve_min_citations(res, args, text)
+        if not isinstance(cites, list) or not cites:
+            errors.append("status=success 但 citations 为空（无逐条引用不算完整交付）")
+        elif len(cites) < need:
+            errors.append(f"status=success 但 citations 只有 {len(cites)} 条，稿件内引文点有 {need} 处（{why}）：逐处引文都要有记录")
         else:
             for i, c in enumerate(cites):
                 if not isinstance(c, dict):
