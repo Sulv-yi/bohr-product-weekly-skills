@@ -33,8 +33,9 @@
       "pages": 5,
       "rounds": 6,
       "poppler_or_engine_log": "examples/runs/selftest-build.log",
-      "pdf": "examples/runs/preview.pdf",
-      "note": "真实编译：tectonic 0.15.0，见 examples/runs/REAL-BUILD.md"
+      "pdf": null,
+      "note": "真实编译：tectonic 0.15.0，见 examples/runs/REAL-BUILD.md",
+      "pdf_note": "平台 Skill 资源只接受文本文件，PDF 不随包分发；编译证据见 examples/runs/selftest-build.log（16 页原始引擎日志）与 compile-report.json"
     },
     "reproduction": {
       "engine": "tectonic",
