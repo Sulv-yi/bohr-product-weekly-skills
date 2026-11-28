@@ -59,7 +59,10 @@ def _resolve_tex(result, result_dir, tex_arg):
 
 
 def verify(result, case, static, compile_rep, tex_path=None, result_dir=None,
-           min_sec=120, min_total=400):
+           min_sec=250, min_total=1400):
+    # 门槛必须与 check_manuscript.py 的默认值（--min-section-chars 250 / --min-total-chars 1400）
+    # 完全一致。此前这里是 120/400，Agent 跑本脚本会「通过」一个只有三分之一篇幅的薄稿，
+    # 再标 success——这正是成稿偏薄、实际效果掉分的原因。
     errors, warnings = [], []
     if not isinstance(result, dict):
         return {'status': 'failed', 'errors': ['result 不是对象']}
@@ -187,8 +190,8 @@ def main():
     ap.add_argument('--static')
     ap.add_argument('--compile')
     ap.add_argument('--tex', help='本次交付的 .tex 成稿路径（缺省从 result.artifacts 推断）')
-    ap.add_argument('--min-section-chars', type=int, default=120)
-    ap.add_argument('--min-total-chars', type=int, default=400)
+    ap.add_argument('--min-section-chars', type=int, default=250)
+    ap.add_argument('--min-total-chars', type=int, default=1400)
     args = ap.parse_args()
     result = json.load(open(args.result, encoding='utf-8'))
     case = json.load(open(args.case, encoding='utf-8')) if args.case else None
