@@ -78,6 +78,8 @@ python scripts/readwork.py nanopub work/claims.json --doc work/doc.json --out wo
 
 工具只产出**候选结构 + 证据**，最终字段由你按材料填写；工具给的 `limits`/`limitations` 必须原样带进结果的 `uncertainty`。
 
+**若任务要求论文卡片或结构化笔记，先读 `paper_card_spec` / `field_spec` 再动笔**——七个字段各自写了「写什么」和内容下限（例如 methods 至少 3 步或 120 字、findings 至少 2 条且逐条挂 evidence）。任一项留空或写成一句话短语，都会被判缺要素；`findings` 是观察到的结果，`conclusions` 是作者据此下的判断，不得合并。**本包主任务是翻译/断言，笔记结构只是辅助产物，不要用它替代交付主体。**
+
 ### 第 3 步 · 自检（必做，不通过不许交）
 
 ```bash
