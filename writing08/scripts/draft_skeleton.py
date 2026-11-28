@@ -17,19 +17,31 @@ import json
 import os
 import argparse
 
-# 题面四要素的规范顺序与写作要求（缺一即为不完整）
+# 题面四要素的规范顺序与写作要求（缺一即为不完整）。
+# 篇幅取 SKILL.md「篇幅与引用预算」的实际门槛值，而不是模糊的"2-4 句"——
+# 骨架里的数字是 Agent 唯一会照抄的具体指标，写成"2-4 句"必然产出薄稿。
 CANON = [
-    ("background", "研究背景", "指向真实研究脉络与具体未解问题；避免“近年来受到广泛关注”式空转", "2-4 句"),
-    ("related_work", "相关工作", "按问题/方法/技术路线分组比较；同维度对比取舍，不逐篇摘要", "每组 2-4 句"),
-    ("gap", "研究空白", "由已引文献的共同限制/未覆盖场景/冲突结论推出；说明本文如何填补", "2-4 句"),
-    ("contributions", "贡献表述", "与本文方法、图表、实验一一对应；不夸大适用范围", "逐条列点"),
+    ("background", "研究背景",
+     "领域脉络 → 具体未解问题 → 技术约束，三段递进；禁止「近年来受到广泛关注」式空转",
+     350, 220),
+    ("related_work", "相关工作",
+     "≥3 组，每组按「共同做法 → 各自取舍 → 遗留问题」写；按问题设定/方法路线/数据与评价分组，禁止逐篇摘要",
+     550, 350),
+    ("gap", "研究空白",
+     "三段链：已引工作的共同限制/未覆盖场景/冲突结论 → 空白 → 本文如何对应",
+     150, 100),
+    ("contributions", "贡献表述",
+     "≥3 条，每条附正文证据定位（§/Fig./Table/实验结果），不夸大适用范围",
+     150, 100),
 ]
+
+TOTAL = (1600, 1000)  # 全文下限：中文字 / 英文词
 
 ZH = {
     "title": "引言与相关工作 · 成稿骨架",
     "note": "说明：本文件是成稿骨架，需由作者/Agent 填入真实内容并逐段绑定 sources。占位符 【…】 与 [证据槽] 必须在定稿前全部替换或删除。",
     "evidence": "证据槽",
-    "check": "定稿前检查：①四部分齐全且顺序正确 ②每个论断后挂 [证据槽] 指向 sources ③无材料外事实 ④不确定处写 uncertainty。",
+    "check": "定稿前检查：①四部分齐全且顺序正确 ②每部分字数达下限、全文 ≥1600 字 ③每个论断后挂 [证据槽] 指向 sources ④无材料外事实 ⑤不确定处写 uncertainty。",
 }
 
 # output_contract 里同一要素可能出现的字段名（不同案例写法不一致）。
@@ -71,29 +83,62 @@ EN = {
 }
 
 
-def contract_keys(case):
-    c = case.get('output_contract') if case else None
-    if isinstance(c, list):
-        return [str(x) for x in c]
-    if isinstance(c, dict):
-        return [str(x) for x in c.keys()]
-    return []
+def ref_count(case):
+    """材料里可用文献条数，用于把引用预算写成具体数字。"""
+    m = case.get('material') if isinstance(case, dict) else None
+    if isinstance(m, dict):
+        for k in ('references', 'refs', 'literature', 'bibliography'):
+            v = m.get(k)
+            if isinstance(v, list):
+                return len(v)
+    for k in ('references', 'refs', 'literature'):
+        v = case.get(k) if isinstance(case, dict) else None
+        if isinstance(v, list):
+            return len(v)
+    return 0
 
 
 def build(case, lang='zh'):
     t = ZH if lang == 'zh' else EN
     keys = contract_keys(case)
     named = resolve_names(keys)
+    nref = ref_count(case)
+    want = min(12, nref) if nref else 12
     lines = [f"# {t['title']}", "", f"> {t['note']}", ""]
     lines.append(f"case_id: {case.get('case_id', '<from case.json>')}")
     lines.append("")
-    for idx, (key, zhname, rule, length) in enumerate(CANON, 1):
+    if lang == 'zh':
+        lines.append(f"## 动笔前先认这份预算（写足再校验，别写完再补）")
+        lines.append(f"- 全文下限：**{TOTAL[0]} 字**（中文）；四部分各自字数见下，合计须达此数")
+        lines.append(f"- 正文引用：**≥{want} 条**"
+                     + (f"（材料共 {nref} 条，全部用上）" if nref else "")
+                     + "；每条能回到 file/page/section/quote，不得编造条目")
+        lines.append("- 每段论断句末挂 [n]，n 与 sources 的 cite_key 对应；写作与核对分离（先出稿，再逐条回查）")
+        lines.append("")
+    total_hint = "全文 ≥%d 字（四部分合计，不含标题与引用表）" % TOTAL[0]
+    for idx, (key, zhname, rule, zh_min, en_min) in enumerate(CANON, 1):
         field = named.get(key, key)
         matched = (not keys) or (field in keys)
         tag = "" if matched else "  （注意：output_contract 未列出此字段，仍需成稿或说明为何省略）"
         alias_note = "" if field == key else f"（契约字段名 {field}，result.result 必须用此名）"
-        lines.append(f"## {idx}. {zhname}  [{key}]{tag}{alias_note}")
-        lines.append(f"- 写作要求：{rule}；建议篇幅：{length}")
+        if lang == 'zh':
+            length = f"**≥{zh_min} 字**"
+            if key == 'related_work':
+                length += "（≥3 组，每组 ≥150 字、≥2 篇带引用）"
+            if key == 'contributions':
+                length += "（≥3 条）"
+            lines.append(f"## {idx}. {zhname}  [{key}]{tag}{alias_note}")
+            lines.append(f"- 写作要求：{rule}")
+            lines.append(f"- 篇幅下限：{length}；写完自查字数，不足即补，不要提交短于下限的段落")
+        else:
+            length = f"**≥{en_min} words**"
+            if key == 'related_work':
+                length += " (>=3 groups, each >=150 words with >=2 citations)"
+            if key == 'contributions':
+                length += " (>=3 items)"
+            lines.append(f"## {idx}. {zhname}  [{key}]{tag}{alias_note}")
+            lines.append(f"- Requirement: {rule}")
+            lines.append(f"- Minimum length: {length}")
         lines.append(f"- 正文：【在此写入{zhname}段落；每条论断句末标注 [证据槽] 编号】")
         lines.append(f"- {t['evidence']}：指向 sources 中对应 id；无来源的论断须改写或移入 uncertainty")
         lines.append("")
