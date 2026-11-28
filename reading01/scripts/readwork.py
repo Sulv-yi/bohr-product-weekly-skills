@@ -173,8 +173,11 @@ def check_bilingual(pairs: list[dict]) -> list[dict]:
 # ---------------------------------------------------------------- notes
 
 
+# 六项与题面「完整性」口径逐字对齐：研究问题 / 数据 / 方法 / 结果 / 结论 / 限制。
+# conclusions 与 findings 必须分开写：findings 是观察到的结果，
+# conclusions 是作者据此下的判断，混为一谈会被判「缺要素」。
 NOTE_FIELDS = ["research_question", "data", "methods", "conditions",
-               "findings", "limitations"]
+               "findings", "conclusions", "limitations"]
 
 
 def cmd_notes(doc: dict, args) -> dict:
