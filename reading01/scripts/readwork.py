@@ -179,6 +179,26 @@ def check_bilingual(pairs: list[dict]) -> list[dict]:
 NOTE_FIELDS = ["research_question", "data", "methods", "conditions",
                "findings", "conclusions", "limitations"]
 
+# 逐字段填写规格：Agent 会照着这里的下限写，缺一项就会被「完整性」扣分。
+# 每条都是可在材料里核对的，而不是「补充说明」。
+FIELD_SPEC = {
+    "research_question": "1-2 句：研究对象 + 要解决的问题 + 问题边界（本文不解决什么）。"
+                         "不得只抄标题；材料未给明确问题就写 '作者未明确表述' 并给出最接近的段落 id",
+    "data": "名称/来源/规模（样本数、页数、时间跨度、语种）/预处理方式，四项都要有；"
+            "材料没写的写 '未报告'，不许整项留空",
+    "methods": "按执行顺序写，每步给方法/模型/算法名 + 关键超参或工具版本；"
+               "至少 3 步或 120 字，不得把多步压成一句",
+    "conditions": "结论成立的前提：适用领域、样本条件、隐含假设、已知失效场景；"
+                  "至少 2 条，每条指明它对哪条结论设限",
+    "findings": "每条观察独立成句，句末挂 evidence（page + paragraph_id + quote）；"
+                "至少 2 条；数字、单位、对比对象必须与原文一致",
+    "conclusions": "作者据此下的判断（不是重复 findings）；"
+                   "若作者未明示结论，写 '作者未明确结论' 并给出可推断的段落 id，不自行发挥",
+    "limitations": "作者自述限制 + 你观察到的限制，落到具体场景（哪类样本/哪一步骤/哪个指标）；"
+                   "禁止出现「存在一定局限性」这类套话",
+}
+
+
 
 def cmd_notes(doc: dict, args) -> dict:
     """按论文自身章节建笔记骨架，字段留空由 Agent 填，但章节顺序不可改。"""
@@ -193,13 +213,18 @@ def cmd_notes(doc: dict, args) -> dict:
                               if p.get("section") == s["title"]][:60],
             "chars": len(text),
             "fields": {k: None for k in NOTE_FIELDS},
+            "field_spec": FIELD_SPEC,
             "evidence": [],
         })
     return {"source": doc.get("file"), "sections": blocks,
             "paper_card": {k: None for k in NOTE_FIELDS},
+            "paper_card_spec": FIELD_SPEC,
             "metadata": doc.get("metadata"),
             "usage": ("按 sections 顺序填写每节字段，evidence 必须给 "
-                      "paragraph_id + quote；章节顺序来自论文本身，不要套通用模板"),
+                      "paragraph_id + quote；章节顺序来自论文本身，不要套通用模板。"
+                      "**先读 field_spec 再动笔**：七个字段各有内容下限，"
+                      "findings 与 conclusions 必须分开写（观察 vs 判断），"
+                      "任何一项留空或写套话都会在「完整性」失分"),
             "limitations": ["未识别到章节时会退化为单节，需人工补齐骨架"]}
 
 
