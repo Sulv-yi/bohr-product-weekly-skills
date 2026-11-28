@@ -26,6 +26,16 @@ ELEMENTS = [
     ("limitations", "限制条件", ["scenario", "reason", "scope"], "落到具体失效场景，不用套话"),
 ]
 
+# 各要素篇幅下限，必须与 quality_gate.GATE_ZH / GATE_EN 完全一致。
+# 骨架里原来没有任何字数提示，Agent 只能写「几步短句」，成稿被自己的门槛判不达标
+# ——这是 05 题成稿偏薄的主因。这里把门槛值直接写进槽位。
+MIN_CHARS = {
+    "steps": (450, 290), "setup": (250, 160), "parameters": (300, 190),
+    "dataset": (250, 160), "baselines": (250, 160), "reproducibility": (250, 160),
+    "limitations": (150, 90),
+}
+MIN_TOTAL = (1800, 1100)
+
 
 def build(case):
     out = {
@@ -44,11 +54,19 @@ def build(case):
         "changes": ["由 draft_skeleton.py 生成骨架，待填充真实内容"],
     }
     for key, name, fields, rule in ELEMENTS:
+        zh_min, en_min = MIN_CHARS.get(key, (150, 90))
         out["result"]["elements"][key] = {
             "_name": name,
             "_rule": rule,
+            "_min_chars": {"zh": zh_min, "en": en_min},
             "_slots": {f: f"【{name}·{f}：待填，值须来自材料】" for f in fields},
         }
+    out["result"]["_budget"] = {
+        "note": "本节正文篇幅下限（与 quality_gate 门槛一致，不足即判不达标）",
+        "total": {"zh": MIN_TOTAL[0], "en": MIN_TOTAL[1]},
+        "per_element": {k: {"zh": v[0], "en": v[1]} for k, v in MIN_CHARS.items()},
+        "check": "填完后先数字数：section 正文 ≥%d 字（英文 %d 词），各要素分别达上表下限，再改 status" % MIN_TOTAL,
+    }
     for f in ("code_version", "env", "seed", "command", "data", "split"):
         out["result"]["reproducibility"][f] = f"【{f}：待填或标 not_reported】"
     out["result"]["limitations"] = [{"scenario": "【具体失效场景】", "reason": "【原因】", "scope": "【适用范围】"}]
