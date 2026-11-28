@@ -77,6 +77,8 @@ python scripts/readwork.py notes work/doc.json --out work/notes.json
 
 工具只产出**候选结构 + 证据**，最终字段由你按材料填写；工具给的 `limits`/`limitations` 必须原样带进结果的 `uncertainty`。
 
+**先读 `paper_card_spec` / `field_spec` 再动笔**——七个字段各自写了「写什么」和内容下限（例如 methods 至少 3 步或 120 字、findings 至少 2 条且逐条挂 evidence、conditions 至少 2 条）。笔记题「完整性」按这七项逐项判，任一项留空、写成一句话短语、或出现「存在一定局限性」这类套话，都会被判缺要素。`findings` 写观察到的结果，`conclusions` 写作者据此下的判断，两者不得合并。
+
 ### 第 3 步 · 自检（必做，不通过不许交）
 
 ```bash
