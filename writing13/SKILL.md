@@ -15,6 +15,22 @@ description: 面向科研稿件的 LaTeX 写作与编译 Skill。一条 pipeline
 - **交得可用**：交付可继续编辑的 `.tex` 源码，不拿 PDF／截图／不可编译片段当结果。
 - **复现得了**：模板／宏包／字体版本、编译命令与轮次都记下来，别人能重跑出同一份产物。
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 适用 / 不适用
 
 **适用**：真实 LaTeX 工程的写作、改写、校对、模板适配、编译排错、引用处理、可重复构建。
@@ -50,9 +66,9 @@ description: 面向科研稿件的 LaTeX 写作与编译 Skill。一条 pipeline
 ## 第 2 步 · 跑一条命令（把机械环节一次做完）
 
 ```bash
-python scripts/pipeline.py                        # 默认 /input/case.json → /app/output
-python scripts/pipeline.py --force-build          # 强制重建骨架（覆盖已有 main.tex）
-python scripts/pipeline.py --no-compile           # 明知无引擎/已有日志时跳过编译
+python "$SKILL_DIR"/scripts/pipeline.py                        # 默认 /input/case.json → /app/output
+python "$SKILL_DIR"/scripts/pipeline.py --force-build          # 强制重建骨架（覆盖已有 main.tex）
+python "$SKILL_DIR"/scripts/pipeline.py --no-compile           # 明知无引擎/已有日志时跳过编译
 ```
 
 它在**一次调用**里做完八件事，并打印一份紧凑摘要（完整报告在 `/app/work/pipeline_report.json`）：
