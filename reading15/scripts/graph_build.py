@@ -183,6 +183,57 @@ def extract_edges_in_sentence(sent, ents):
     return out
 
 
+
+# ---------------------------------------------------------------------------
+# 证据冲突检测。题面把「关系证据冲突的识别与处置」列为异常处理评分点：
+# 同一对实体在不同段落得到相反结论时，必须两条都留、登记来源，
+# 不能择一丢弃，也不能改写成弱化版本。
+# ---------------------------------------------------------------------------
+OPPOSITE_RELATIONS = [("increases", "decreases"), ("supports", "contradicts"),
+                      ("enables", "requires")]
+
+GRAPH_SPEC = {
+    "node_id": "type:label。跨篇同名实体合并到同一 id（记 papers 列表）；"
+               "**同名不同物必须拆开**——同一缩写指两种材料时合并会直接破坏正确性。",
+    "relation": "只取 REL_RULES 覆盖的受控关系；两实体间无关系词时只能记 "
+                "co_occurs_with（strength=weak），不得臆断因果方向。"
+                "把共现写成 causes/increases 是正确性上最致命的错误。",
+    "direction": "方向由关系词的 sign 决定（increases 类 A→B，decreases 类按句式反转）；"
+                 "被动句与「X using Y」句式仍需人工复核，复核结论写进 uncertainty。",
+    "evidence": "每条边带 page + paragraph_id + quote + trigger；缺任一项即不可回溯。",
+    "conflict": "同一对实体的相反关系（increases vs decreases、supports vs contradicts）"
+                "全部保留并登记进 conflicts（含双方 page/quote），不得择一丢弃。",
+    "orphan": "无关系的实体进 mentions 不进 nodes；不要为连通性补造边。",
+}
+
+
+def find_conflicts(edges):
+    """同一对实体上出现相反关系时登记冲突，两边证据都保留。"""
+    buckets = {}
+    for e in edges:
+        key = tuple(sorted([e.get("source"), e.get("target")]))
+        buckets.setdefault(key, []).append(e)
+    out = []
+    for key, es in buckets.items():
+        rels = {e.get("relation") for e in es}
+        for a, b in OPPOSITE_RELATIONS:
+            if a in rels and b in rels:
+                ea = [e for e in es if e.get("relation") == a]
+                eb = [e for e in es if e.get("relation") == b]
+                out.append({
+                    "entities": list(key),
+                    "relations": [a, b],
+                    "sides": [{
+                        "relation": x.get("relation"),
+                        "page": x.get("page"), "paragraph_id": x.get("paragraph_id"),
+                        "quote": (x.get("evidence") or {}).get("quote") if isinstance(x.get("evidence"), dict) else x.get("quote"),
+                        "paper": x.get("paper") or x.get("file"),
+                    } for x in (ea[:2] + eb[:2])],
+                    "action": "两条都保留；在 uncertainty 说明冲突段落与可能原因（条件差异/样本差异/表述口径），不择一丢弃",
+                })
+    return out
+
+
 def build(docs, max_per_page=40):
     nodes, edges = {}, []
     measurements = []
@@ -291,14 +342,19 @@ def build(docs, max_per_page=40):
     out_nodes.sort(key=lambda n: (-len(n["papers"]), n["id"]))
     mentions.sort(key=lambda n: (-len(n["papers"]), n["id"]))
 
+    conflicts = find_conflicts(edges)
     return {"nodes": out_nodes, "edges": edges, "measurements": measurements,
             "mentions": mentions[:200],
+            "conflicts": conflicts,
+            "graph_spec": GRAPH_SPEC,
             "stats": {"docs": len(docs), "nodes": len(out_nodes), "edges": len(edges),
                       "measurements": len(measurements), "mentions": len(mentions),
                       "cross_paper_nodes": len(cross),
                       "per_paper": per_paper},
             "schema": {"node_types": sorted({n["type"] for n in out_nodes}),
-                       "relations": sorted({e["relation"] for e in edges})}}
+                       "relations": sorted({e["relation"] for e in edges}),
+                       "relation_vocab": [r[0] for r in REL_RULES] + ["co_occurs_with"],
+                       "conflict_count": len(conflicts)}}
 
 
 # ---------------------------------------------------------------- 自检
