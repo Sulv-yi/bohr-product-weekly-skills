@@ -10,6 +10,22 @@ description: 参考文献与引用管理 Skill。从真实稿件与文献库出�
 **核心原则：交付的是可核对的产物本体，不是脚本运行结果本身。** 先落交付清单骨架（保证六类产物齐全），再填真实内容，最后才跑核验；标 success 必须有可编辑稿件、逐条 citations 与可回溯 sources，缺一即为不完整。
 
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 覆盖预算（动笔前先按这个量做，不要抽查几条就收工）
 
 引用管理的交付物是**整篇稿件的引用账**，不是抽样。只核 4 条引用等于没做本题。
@@ -87,9 +103,9 @@ description: 参考文献与引用管理 Skill。从真实稿件与文献库出�
 ### 第 0 步 · 一条命令把机械环节做完
 
 ```bash
-python scripts/pipeline.py                       # /input/case.json → /app/output
-python scripts/pipeline.py --min-citations 20     # 显式要求条数（默认按稿件句数自适应，上限 15）
-python scripts/pipeline.py --strict               # 警告也当错误
+python "$SKILL_DIR"/scripts/pipeline.py                       # /input/case.json → /app/output
+python "$SKILL_DIR"/scripts/pipeline.py --min-citations 20     # 显式要求条数（默认按稿件句数自适应，上限 15）
+python "$SKILL_DIR"/scripts/pipeline.py --strict               # 警告也当错误
 ```
 
 一次调用依次完成：解析文献库（`parse_library`）→ 去重归并建议（`dedupe_entries`）→
@@ -128,7 +144,7 @@ python scripts/pipeline.py --strict               # 警告也当错误
 ### 第 4 步 · 复跑复审
 
 ```bash
-python scripts/pipeline.py
+python "$SKILL_DIR"/scripts/pipeline.py
 ```
 
 `next_action` 为空或只剩建议项时即完成。附件（`citation-map.csv` / `selfcheck.md`）应能逐行对上
