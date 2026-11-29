@@ -10,14 +10,23 @@
 ## 怎么用
 
 ```bash
-python scripts/doctext.py /input/material.pdf --out work/doc.json
-python - <<'EOF'\n# 按 output_contract 逐字段填写 result.json，证据取自 work/doc.json\nEOF
+python scripts/pipeline.py            # /input/case.json → /app/output/result.json
+python scripts/pipeline.py --reuse    # 已建过文档模型时只重排结果
+```
+
+它自己找 PDF、自己建文档模型、把 `output_contract` 的每个字段逐项填上、写完立刻自检，
+最后打印一行 `next_action`（只会是"建模型失败 / 契约字段没填 / 证据回查没到 1.0"三者之一）。
+只想单独调试某一篇时：
+
+```bash
+python scripts/doctext.py <pdf> --out work/doc.json
 python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ```
 
 ## 目录
 
 - `SKILL.md` — 完整说明（适用边界、契约、工作流、评分维度落点、异常处理）
+- `scripts/pipeline.py` — 入口：一条命令跑完全流程
 - `scripts/doctext.py` — 文档模型引擎（纯标准库可跑）
 - `scripts/pdfmini.py` — 自带纯标准库 PDF 解析（页树页序 + 字体映射 + 坐标 + 分栏）
 - `scripts/readwork.py` — 任务加工与自检工具
