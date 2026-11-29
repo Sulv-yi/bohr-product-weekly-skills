@@ -16,7 +16,7 @@ description: 参考文献与引用管理 Skill。从真实稿件与文献库出�
 
 | 项 | 下限 | 说明 |
 |---|---|---|
-| 引用条数 | **等于稿件内引文点总数，一处不漏**（不设绝对下限） | 校验器按稿件里真实出现的 `\cite{}`／`[n]`／`(作者, 年)` 计数；稿件 8 处就做 8 条，不许为凑数编造条目（编造直接判正确性不合格） |
+| 引用条数 | ≥15 条，且**稿件内每一处引文都要有对应记录** | 稿件只有 8 处引文时做 8 条，并在 `uncertainty` 写明"稿件引文总数为 8" |
 | 位置精度 | 100% 到句 | 写成 `sec2.p3.s2` / `§2.3 第 2 段第 2 句`，不接受"第 2 节" |
 | 匹配依据 | 100% 逐条写 | 说明该文献的哪一部分支撑这句话（数据、方法、结论），不接受"相关" |
 | 去重判断 | 三分齐全 | merged / kept_separate / pending 各自带判据；pending 要写为何不能自动合并 |
@@ -28,7 +28,7 @@ description: 参考文献与引用管理 Skill。从真实稿件与文献库出�
 | 项 | 门槛 | 谁检查 |
 |---|---|---|
 | 稿件本体 | 必须交付可编辑稿件（`manuscript_text` 或 `manuscript_path`），不能只交记录 | `validate_result.py` |
-| 引用覆盖 | 引用记录数 ≥ 稿件内引文点数，且逐处对应 | `validate_result.py`（`resolve_min_citations`：按稿件实际引文点算，不写死条数） |
+| 引用覆盖 | ≥15 条引用记录，且覆盖稿件内全部引文 | `validate_result.py` |
 | 论断原文 | 每条引用都有 `claim`，且是稿件里能找到的原句 | `validate_result.py` |
 | 位置精确 | `claim_location` 到句（`sec2.p3.s2` 这类），不是"第 2 节" | `validate_result.py` |
 | 匹配依据 | 每条 `match.match_basis` 说明"为何这篇文献支撑这句话" | `validate_result.py` |
@@ -82,16 +82,57 @@ description: 参考文献与引用管理 Skill。从真实稿件与文献库出�
 
 可编辑稿件放 `/app/output/`，并保留原始稿件/文献库快照与逐条改动记录。
 
-## 工作流（严格顺序）
+## 工作流（四步，机械环节一条命令跑完）
 
-0. **先落交付清单骨架（防空壳）**：`scripts/draft_skeleton.py --case /input/case.json --out /app/output/deliverables.md`。生成六类产物的标题、要求与占位槽；即使后续中断也留完整半成品。定稿前清空所有 【…】 占位。
-1. **解析文献库**：`scripts/parse_library.py <refs.bib|refs.ris|refs.json>... --out entries.json`。支持三种格式，字段缺失留空不臆造，`_source_file` 标来源。
-2. **去重归并建议**：`scripts/dedupe_entries.py entries.json --out dedupe.json`。产出 `merge` / `uncertain` / `do_not_merge` 三类建议，每条带可解释判据。人工确认后写入 `result.deduplication`。
-3. **编号与一致性检查**：`scripts/check_numbering.py manuscript.md --out numbering.json [--style numeric|superscript|author-year|auto] [--bib-count N]`。检查连续性、悬空引用、未引用条目、样式混用。把结果写入 `result.numbering`。
-4. **引用定位与匹配**：逐句识别需支撑的论断，选正确引用位置，绑定文献条目并写 match_basis。`verify_citations.py` 会检查 claim 是否在稿件原文、位置是否落在图表注附近、主题是否匹配。
-5. **核验（核心）**：`scripts/verify_citations.py result.json --library entries.json --manuscript manuscript.md [--dedupe dedupe.json] [--numbering numbering.json] --out verify.json [--strict]`。四性质有 error 必须修复；warning 要么修复要么写入 uncertainty。
-6. **落可核验附件**：`scripts/build_outputs.py --result /app/output/result.json --outdir /app/output [--manuscript 稿件路径]`。产出 `citation-map.csv`（cite_id → 论断 → 位置 → 文献键 → 匹配依据）、`selfcheck.md`（四性质指标 + 未清项）、`preview.pdf`（环境有 pandoc 时）。这一步把"每条引用能否回到来源"变成可逐行打勾的表。
-7. **契约 + 结构门槛**：`scripts/validate_result.py result.json --case case.json`。标 success 必须：稿件已交付、每条引用有 claim + 到句的位置 + match_basis、文献键可回溯、编号连续无悬空、字段映射非空、无占位符；否则降 partial 并写入 uncertainty，**不要靠改 status 绕过**。
+### 第 0 步 · 一条命令把机械环节做完
+
+```bash
+python scripts/pipeline.py                       # /input/case.json → /app/output
+python scripts/pipeline.py --min-citations 20     # 显式要求条数（默认按稿件句数自适应，上限 15）
+python scripts/pipeline.py --strict               # 警告也当错误
+```
+
+一次调用依次完成：解析文献库（`parse_library`）→ 去重归并建议（`dedupe_entries`）→
+编号一致性（`check_numbering`）→ 交付清单骨架（`draft_skeleton`）→ 四性质核验（`verify_citations`）
+→ 落附件（`build_outputs`）→ 契约门槛（`validate_result`），并把**去重结论与编号结论直接预填**
+进 `result.json`——这两项是脚本算出来的，不需要你判断。摘要里的 `next_action` 就是下一步该做什么。
+
+可反复跑：填完一批引用就再跑一次，门槛与附件会刷新，已写的内容不被覆盖。
+
+### 第 1 步 · 认题型（30 秒，别把改稿题当成生成题）
+
+| 题面特征 | 题型 | 动作 |
+|---|---|---|
+| 给了稿件，要求补引用/改编号/换格式/核验 | 改稿 | 在给定稿件上改，`changed_files` 逐条记；不重写正文 |
+| 只给材料与要点，要求成稿 | 生成 | 按材料写稿，再补引用；不臆造材料外事实 |
+| 只问某一类问题（如"编号对不对"） | 定点 | 只回答该类，其余不动，缺口进 `uncertainty` |
+
+### 第 2 步 · 逐句补引用（本 Skill 的价值都在这里）
+
+这是唯一必须由你做的判断，其余都能交给脚本：
+
+- 找出**需要来源支撑的论断句**（数据、因果、对比、"已有研究表明"这类），不是给每段末尾挂一条；
+- 每条引用写 `claim`（用稿件原句，不要改写）、`claim_location`（落到句，如 `sec2.p3.s2`）、
+  `ref_key`（必须是文献库里真实存在的键）、`match.match_basis`（**为什么**这条文献支撑这句话）；
+- 一句多引就写多条；多句同引就复用一个 `ref_key`；
+- 文献库缺 DOI/卷期这类字段时**留空并写进 `uncertainty`**，不要补造一个像样的值；
+- 歧义条目（中英文同文、预印本与正式版）判不了就写进 `deduplication.pending` 并给理由。
+
+### 第 3 步 · 定稿 result.json
+
+必须含 `case_id`、`status`、`result`（`manuscript_text`/`citations`/`numbering`/`deduplication`/`format_conversion`）、
+`sources`、`uncertainty`、`changes`。`status=success` 的硬条件：稿件已交付、每条引用 claim 与位置齐全、
+文献键可回溯、编号连续无悬空、字段映射 ≥5 项、`sources` 非空、无占位符。
+达不到就写 `partial` 并在 `uncertainty` 说明限制——**不要靠改 status 绕过**。
+
+### 第 4 步 · 复跑复审
+
+```bash
+python scripts/pipeline.py
+```
+
+`next_action` 为空或只剩建议项时即完成。附件（`citation-map.csv` / `selfcheck.md`）应能逐行对上
+`result.json` 的每条引用——评审就是靠它核的。
 
 ## 四个关注点如何被脚本保证
 
