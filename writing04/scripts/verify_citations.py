@@ -128,10 +128,14 @@ def main():
             checks['matched'] = 'failed'
             continue
         # 元数据核验
+        # 缺 doi 只算提示：材料本身没给 DOI 时，Agent 唯一的"修复"办法就是编一个，
+        # 那比缺字段糟得多。只有题名/作者/年份这类定位条目必需的字段缺失才算错。
         missing = [f for f in REQUIRED_META if not str(entry.get(f) or '').strip()]
         if missing:
-            sev = errors if ('doi' in missing and not entry.get('url')) else warnings
-            sev.append(tag + " 文献 %s 元数据缺失: %s" % (key, missing))
+            core = [f for f in missing if f in ('title', 'authors', 'year')]
+            sev = errors if core else warnings
+            sev.append(tag + " 文献 %s 元数据缺失: %s%s" % (
+                key, missing, '（材料本身缺，写入 uncertainty 即可，勿补造）' if not core else ''))
             if sev is errors:
                 checks['matched'] = 'failed'
         doi = str(entry.get('doi') or '').strip()
@@ -213,10 +217,10 @@ def main():
     if uncertain and not result.get('uncertainty'):
         warnings.append("有 %d 条去重歧义项但未写入 uncertainty" % len(uncertain))
 
-    # 格式转换字段保留
+    # 格式转换字段保留（preserved_fields 与 kept_fields 两种写法都认）
     fc = R.get('format_conversion') or {}
     if fc:
-        preserved = set(fc.get('preserved_fields') or [])
+        preserved = set(fc.get('preserved_fields') or fc.get('kept_fields') or [])
         for f in ('doi', 'volume', 'issue', 'pages'):
             if f not in preserved:
                 warnings.append("格式转换未声明保留关键字段: " + f)
