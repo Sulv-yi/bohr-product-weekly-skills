@@ -48,7 +48,16 @@ def verdict(ok, note=''):
 
 def evaluate(result, case, text, rubric):
     m = measure(text, result.get('sources') or [], result.get('uncertainty') or [])
-    th = rubric.get('thresholds', {})
+    th = dict(rubric.get('thresholds', {}))
+    # 来源条数门槛必须收敛到材料实际能提供的量：rubric 里的 12 是「材料给得够时的
+    # 目标上限」，材料只有 5 条文献时要求 12 条只会逼 Agent 编造来源——那是正确性
+    # 最致命的失分。与 scripts/validate_result.py 的 source_gate() 同源同口径。
+    try:
+        sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+        from validate_result import source_gate  # noqa: E402
+        th['source_count'] = min(th.get('source_count', 12), source_gate(case))
+    except Exception:
+        pass
     items = {}
 
     # 实际效果
