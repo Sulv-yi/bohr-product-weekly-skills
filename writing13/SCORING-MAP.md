@@ -73,7 +73,7 @@ python eval/compare_ab.py examples/baseline-scorecard.json /tmp/card13.json
 
 - 编译类指标已在本机真实跑通：tectonic 0.15.0 编出 5 页 PDF，
   `examples/runs/compile-report.json` 的 `status=success`、`converged=true`、warning 0，
-  原始日志 `examples/runs/selftest-build.log` 在包内（16 页引擎输出，逐条可核）；PDF 属二进制产物，平台只收文本资源，故不入包，成品页数与收敛情况见 `examples/runs/compile-report.json`。
+  原始日志 `examples/runs/selftest-build.txt` 在包内（16 页引擎输出，逐条可核）；PDF 属二进制产物，平台只收文本资源，故不入包，成品页数与收敛情况见 `examples/runs/compile-report.json`。
   评测镜像若装的是 `latex-compiler`（pdflatex/xelatex），命令换成
   `latexmk -pdf -interaction=nonstopmode main.tex` 即可，步骤不变。
 - 环境确实没有引擎时，`compile-report.json#status` 为 `unavailable`，
