@@ -102,6 +102,17 @@ python scripts/graph_build.py query --graph /app/output/graph.json --q "<查询�
 指标词（中英）、数量+单位。数量**不建节点**，作为属性进 `measurements` 与边的 `values`；
 没有任何关系的实体进 `mentions` 而不进 `nodes`——图谱的价值是关系，孤立节点只算噪声。
 
+**成图后先读 `graph_spec` 与 `conflicts` 再补图**（题面把「实体与关系类型定义」「证据冲突处置」直接列为评分点）：
+
+| 项 | 判据 |
+|---|---|
+| 节点合并 | 跨篇同名合并到同一 id 并记 `papers`；**同名不同物必须拆开**——同一缩写指两种材料时合并直接破坏正确性 |
+| 关系 | 只能取 `schema.relation_vocab`；无关系词只能 `co_occurs_with`（`strength=weak`），**把共现写成 causes/increases 是正确性最致命的错** |
+| 方向 | 由关系词 sign 决定；被动句与「X using Y」句式需人工复核，复核结论写进 `uncertainty` |
+| 证据 | 每条边带 page + paragraph_id + quote + trigger，缺一项即不可回溯 |
+| 冲突 | `conflicts` 里每一组相反关系都要在 `uncertainty` 说明冲突段落与可能原因（条件/样本/口径差异），**两条都保留，不择一丢弃、不改写成弱化版本** |
+| 孤立 | 无关系的实体留在 `mentions` 并写明原因，**不要为连通性补造边** |
+
 ### 第 3 步 · 自检（必做，不通过不许交）
 
 ```bash
