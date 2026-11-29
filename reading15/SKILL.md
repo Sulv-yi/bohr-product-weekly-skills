@@ -8,6 +8,22 @@ description: 带证据的文献知识图谱。要从论文抽取实体（材料/
 把一份科研 PDF 变成**可用、可核、可复核**的结构化结果。核心不是"输出一段像全文的文本"，
 而是：每个结论都能指回原文页码与段落，每个字段都来自真实文件，读不出的地方明确写出来。
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 一、用途与适用边界
 
 **适用**：要从论文抽取实体（材料/方法/指标/任务/结论）与关系，绑定证据，并支持按实体查询子图时使用。
@@ -45,7 +61,7 @@ description: 带证据的文献知识图谱。要从论文抽取实体（材料/
 ### 第 1 步 · 建文档模型（必做，一切引用都基于它）
 
 ```bash
-python scripts/doctext.py /input/material.pdf --out work/doc.json
+python "$SKILL_DIR"/scripts/doctext.py /input/material.pdf --out work/doc.json
 ```
 
 只探查不建段落时加 `--probe`。输出是**一份文档模型**，不是一段文本：
@@ -75,9 +91,9 @@ python scripts/doctext.py /input/material.pdf --out work/doc.json
 题面要的是**一批论文**的图谱，不是单篇摘要拼接。一条命令做完：
 
 ```bash
-python scripts/pipeline.py                 # /input/case.json → /app/output，一次跑完
-python scripts/pipeline.py --reuse         # 复用已有 doc.json/graph.json，只重跑审计与组装
-python scripts/pipeline.py --queries 5     # 多问几个实体
+python "$SKILL_DIR"/scripts/pipeline.py                 # /input/case.json → /app/output，一次跑完
+python "$SKILL_DIR"/scripts/pipeline.py --reuse         # 复用已有 doc.json/graph.json，只重跑审计与组装
+python "$SKILL_DIR"/scripts/pipeline.py --queries 5     # 多问几个实体
 ```
 
 它自己找 PDF（先看 `case.material/pdf/files`，没有就扫输入目录，**不预设 `/input/papers` 这种布局**），
@@ -90,9 +106,9 @@ python scripts/pipeline.py --queries 5     # 多问几个实体
 单篇、或想手动分步时，仍是这三条：
 
 ```bash
-python scripts/doctext.py <pdf> --out work/x.doc.json
-python scripts/graph_build.py build --docs work/*.doc.json --out /app/output/graph.json
-python scripts/graph_build.py query --graph /app/output/graph.json --q "<查询词>"
+python "$SKILL_DIR"/scripts/doctext.py <pdf> --out work/x.doc.json
+python "$SKILL_DIR"/scripts/graph_build.py build --docs work/*.doc.json --out /app/output/graph.json
+python "$SKILL_DIR"/scripts/graph_build.py query --graph /app/output/graph.json --q "<查询词>"
 ```
 
 `graph_build.py` 与 `readwork.py graph` 的分工：
@@ -121,9 +137,9 @@ python scripts/graph_build.py query --graph /app/output/graph.json --q "<查询�
 ### 第 3 步 · 自检（必做，不通过不许交）
 
 ```bash
-python scripts/graph_build.py audit --graph /app/output/graph.json \
+python "$SKILL_DIR"/scripts/graph_build.py audit --graph /app/output/graph.json \
     --docs work/*.doc.json --out /app/output/graph-audit.json
-python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
+python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ```
 
 `audit` 的 `ok` 必须为 `true`，即同时满足：节点证据回查率 ≥ 0.95、边证据回查率 ≥ 0.95、
