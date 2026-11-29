@@ -100,6 +100,32 @@ _REF_ENTRY = re.compile(
 
 _DOI = re.compile(r"\b(10\.\d{4,9}/[-._;()/:A-Za-z0-9]+)\b")
 
+# 版式杂物（页眉页脚、出版方声明）。只在每页「头 3 行 / 尾 4 行」这个带里生效，
+# 且刻意不收 URL —— 正文的数据可得性声明和参考文献条目里本来就带 URL。
+_BOILER = re.compile(
+    r"(downloaded from|for personal use only|all rights reserved|"
+    r"this article is protected by copyright|"
+    r"wiley online library for rules of use|terms and conditions|"
+    r"onlinelibrary\.wiley\.com|"
+    r"^\s*(?:received|revised|accepted|published|available online)\b.*\b(?:19|20)\d{2}|"
+    r"^\s*copyright\b|^\s*©)", re.I)
+
+# 书名式页眉：「WANG ET AL. 2265」或「2266 WANG ET AL.」——页码会变，文字不变。
+_RUNHEAD = re.compile(
+    r"^\s*(?:[A-Z][A-Z .&'\-]{2,40}?\s+\d{1,4}|\d{1,4}\s+[A-Z][A-Z .&'\-]{2,40})\s*$")
+
+
+def hf_key(s: str) -> str:
+    """页眉页脚比对键：抹掉全部数字、压掉标点，只留前 110 字。
+
+    页码、年份、卷期、DOI 号每页都不同，但版式文字是同一串，
+    所以整串比对必然漏，必须先把数字抹平再比。
+    """
+    s = re.sub(r"\d+", "#", s.lower())
+    s = re.sub(r"[^\w\u4e00-\u9fff#]+", " ", s)
+    return re.sub(r"\s+", " ", s).strip()[:110]
+
+
 # ---------------------------------------------------------------- 文本整形
 
 
@@ -342,7 +368,7 @@ def _stream_text(stream: bytes, cmap: dict) -> list[str]:
 
 
 def backend_builtin(path: str) -> dict | None:
-    """纯标准库后端：先用 pdfmini（页树还原页序 + 坐标 + 分栏），失败再退旧路径。"""
+    """纯标准库后端：先用 pdfmini（页树+坐标+分栏），失败再退到旧路径。"""
     try:
         import pdfmini
         got = pdfmini.extract(path)
@@ -356,7 +382,7 @@ def backend_builtin(path: str) -> dict | None:
 
 
 def _builtin_legacy(path: str) -> dict | None:
-    """旧路径：按对象顺序拼流文本，无坐标、不纠正页序（保留作对照基线）。"""
+    """旧路径：按对象顺序拼流文本，无坐标、无页序纠正（保留作对照基线）。"""
     with open(path, "rb") as fh:
         data = fh.read()
     objs = _pdf_objects(data)
@@ -460,6 +486,12 @@ def build_captions(paragraphs: list[dict]) -> list[dict]:
                     r"displays?|summari[sz]es?|lists?|report|gives?|reveals?)\b",
                     body, re.I):
             continue
+        # "Table 5: The table shows that ..." 是正文引述句，不是题注：
+        # 真题注以名词短语开头（"Viscosity and DCf of ..."），
+        # 引述句则以 "The/This/As ..." 开头并再次提到表格或图。
+        if re.match(r"^(the|this|these|those|as|it|in|from|for)\b", body, re.I) and \
+                re.search(r"\b(table|figure|scheme|fig\.)\b", body[:48], re.I):
+            continue
         if len(body) > 400:
             body = body[:400]
         kind = "table" if re.match(r"(table|表|附表)", label, re.I) else "figure"
@@ -468,7 +500,19 @@ def build_captions(paragraphs: list[dict]) -> list[dict]:
                      "text": (label + (": " + body if body else "")).strip(),
                      "paragraph_id": p["id"],
                      "caption_truncated": len(body) >= 400})
-    return caps
+    # 同一编号的题注只保留正文更长的一条：PDF 里同一张表常同时出现
+    # 目录式短标签和正式题注，重复条目会把下游表格重建指向同一页两次。
+    seen, out = {}, []
+    for c in caps:
+        key = (c["kind"], c["number"])
+        if key not in seen:
+            seen[key] = len(out)
+            out.append(c)
+            continue
+        j = seen[key]
+        if len(c["text"]) > len(out[j]["text"]):
+            out[j] = c
+    return out
 
 
 def _cells(line: str) -> list[str]:
@@ -523,6 +567,220 @@ def _rows_from_chunks(chunks: list[dict], y_tol: float = 3.0) -> list[list[dict]
     return rows
 
 
+def _table_region(rows: list[list[dict]], start: int, max_rows: int = 90) -> list[list[dict]]:
+    """从题注下一行起取表格块。
+
+    结束条件取三种信号，任一触发即停：纵向间距突变（>4 倍常规行距）、
+    出现下一个题注、或整行文字过长（正文段落，不是表格行）。
+    """
+    block, gaps = [], []
+    for r in rows[start + 1: start + max_rows]:
+        txt = " ".join(x["text"] for x in r).strip()
+        if not txt:
+            continue
+        if re.match(r"^\s*(Table|Tab\.|FIGURE|Figure|Scheme|图|表)\s*\d", txt, re.I):
+            break
+        # 表格行是碎片；单块且偏长的行已经是正文段落（尤其双栏版面里
+        # 每栏一行就是一段的一部分），继续往下取只会把正文算进表格。
+        if len(r) == 1 and len(r[0]["text"]) > 55:
+            break
+        if len(txt) > 260:
+            break
+        if block:
+            dy = block[-1][0]["y"] - r[0]["y"]
+            if dy <= 0:
+                continue
+            gaps.append(dy)
+            med = sorted(gaps)[len(gaps) // 2] if gaps else dy
+            if med > 0 and dy > med * 2.2:
+                break
+            if dy > 40:
+                break
+        block.append(r)
+    return block
+
+
+def _columns_by_anchor(rows: list[list[dict]], tol: float = 12.0,
+                       min_support: int = 2) -> list[float]:
+    """按块左边缘聚类出列锚点。
+
+    表格每一列在版面上有固定的左边界，纵向合并单元格只会让某些行缺值，
+    不会移动其余行的边界。因此聚类比「逐行切缝」稳；稀疏列（只有表头或
+    少数行有值）也能保留下来。
+
+    注意：不能按「与前一个点差 <= tol 就并入」做链式合并——同一行里相邻
+    两列的字距常常也小于 tol，链式会一路走过去把整张表糊成一列（双栏 PDF
+    的典型塌陷）。这里先按 tol 宽度分箱计数，再合并相邻箱。
+    """
+    xs = [c["x"] for r in rows for c in r]
+    if not xs:
+        return []
+    bins: dict[int, list[float]] = {}
+    for x in xs:
+        k = int(round(x / tol))
+        bins.setdefault(k, []).append(x)
+    groups: list[list[int]] = []
+    for k in sorted(bins):
+        if groups and k - groups[-1][-1] <= 1:
+            groups[-1].append(k)
+        else:
+            groups.append([k])
+    anchors = []
+    for g in groups:
+        vals = [v for k in g for v in bins[k]]
+        if len(vals) >= min_support:
+            anchors.append(sum(vals) / len(vals))
+    # 表头里的列即使全表只出现一次，也必须留作锚点
+    if rows:
+        for c in rows[0]:
+            if all(abs(c["x"] - a) > tol for a in anchors):
+                anchors.append(c["x"])
+    return sorted(anchors)
+
+
+def _assign_to_anchors(row: list[dict], anchors: list[float]) -> list[str]:
+    cells = ["" for _ in anchors]
+    for c in row:
+        i = min(range(len(anchors)), key=lambda j: abs(c["x"] - anchors[j]))
+        t = c["text"].strip()
+        if not t:
+            continue
+        if cells[i]:
+            sep = "" if (_CJK.search(cells[i][-1:]) or _CJK.search(t[:1])) else " "
+            cells[i] = cells[i] + sep + t
+        else:
+            cells[i] = t
+    return cells
+
+
+def page_gutter(chunks: list[dict], min_gap: float = 45.0) -> float | None:
+    """栏缝位置：把块左边缘排序后最长的一段空白，且要够宽才算双栏。
+
+    单栏版面也有段间缩进，但不会出现几十点的连续空洞，所以用绝对宽度做门槛。
+    """
+    rows = _rows_from_chunks(chunks, y_tol=4.0)
+    cnt: dict[float, int] = {}
+    for r in rows:
+        if r and len(r[0].get("text") or "") >= 8:
+            x = round(r[0]["x"], 1)
+            cnt[x] = cnt.get(x, 0) + 1
+    xs = sorted(cnt)
+    if len(xs) < 3:
+        return None
+    best, at, acc = 0.0, None, 0
+    total = sum(cnt.values())
+    for i, a in enumerate(xs[:-1]):
+        acc += cnt[a]
+        b = xs[i + 1]
+        if b - a > best and acc >= 3 and (total - acc) >= 3:
+            best, at = b - a, (a + b) / 2.0
+    return at if best >= min_gap else None
+
+
+def _grid_from_band(band: list[dict], label: str) -> dict | None:
+    """在一段同栏的块里：找到题注行 → 向下取表格块 → 按列锚点切栅格。"""
+    rows_all = _rows_from_chunks(band, y_tol=4.0)
+    start = None
+    for i, r in enumerate(rows_all):
+        if any(re.match(rf"^\s*{re.escape(label)}\b", ch["text"], re.I) for ch in r):
+            start = i
+            break
+    if start is None:
+        return None
+    block = _table_region(rows_all, start)
+    for i, r in enumerate(block):
+        if len(r) == 1 and len(r[0]["text"]) > 55:
+            block = block[:i]
+            break
+    if len(block) < 2:
+        return None
+    anchors = _columns_by_anchor(block)
+    if not (2 <= len(anchors) <= 14):
+        return None
+    grid = [_assign_to_anchors(r, anchors) for r in block]
+    used = [i for i in range(len(anchors)) if any(g[i] for g in grid)]
+    if len(used) < 2:
+        return None
+    grid = [[g[i] for i in used] for g in grid]
+    ncol = len(used)
+    filled = [sum(1 for t in g if t) for g in grid]
+    ragged = sum(1 for f in filled if f < ncol)
+    ratio = round(1 - ragged / max(1, len(grid)), 2)
+    return {"grid": grid, "anchors": [anchors[i] for i in used], "block": block,
+            "ratio": ratio, "ncol": ncol, "ragged": ragged,
+            "dropped": len(anchors) - ncol}
+
+
+def build_tables_proj(chunks_pages: list[list[dict]], captions: list[dict],
+                      stats: dict) -> list[dict]:
+    """投影法重建表格：跨行找列缝，再按列归位。纵向合并单元格不再导致整表丢弃。
+
+    双栏版面的坑：题注在左栏、表格在右栏（或反之），整页取块会把两栏正文
+    缝进同一行，行列数忽多忽少，判成"串栏"整表丢弃。所以按栏缝把页面切成
+    左/右两段，各自试一遍，取行完整率最高的那一段。
+    """
+    tables = []
+    for c in captions:
+        if c["kind"] != "table":
+            continue
+        pno = c["page"] - 1
+        if not (0 <= pno < len(chunks_pages)):
+            continue
+        page = chunks_pages[pno]
+        g = page_gutter(page)
+        bands = [("full", page)]
+        if g:
+            bands = [("left", [ch for ch in page if ch["x"] < g - 2.0]),
+                     ("right", [ch for ch in page if ch["x"] >= g - 2.0]),
+                     ("full", page)]
+        best = None
+        for name, band in bands:
+            if len(band) < 4:
+                continue
+            r = _grid_from_band(band, c["label"])
+            if not r:
+                continue
+            r["side"] = name
+            score = (r["ratio"] >= 0.35, r["ratio"], len(r["grid"]), r["ncol"])
+            if best is None or score > best[0]:
+                best = (score, r)
+        if best is None:
+            continue
+        r = best[1]
+        grid, anchors, block = r["grid"], r["anchors"], r["block"]
+        ncol, ratio, ragged = r["ncol"], r["ratio"], r["ragged"]
+        broken = ratio < 0.35
+        if broken:
+            stats["unparsed_tables"].append({
+                "label": c["label"], "page": c["page"],
+                "reason": "文字按行抽出但列边界不可靠（行完整率 %.2f），已保留 raw_rows 不做单元格切分"
+                          % ratio})
+        tables.append({
+            "id": "tbl-" + c["id"], "page": c["page"], "label": c["label"],
+            "caption_id": c["id"], "n_rows": 0 if broken else len(grid), "n_cols": ncol,
+            "n_cols_total": ncol + r["dropped"],
+            "columns_without_body_values": r["dropped"],
+            "header": [] if broken else grid[0], "rows": [] if broken else grid[1:],
+            "raw_rows": [" ".join(c2["text"].strip() for c2 in row) for row in block][:40],
+            "cell_confidence": "unparsed" if broken else (
+                "high" if ratio >= 0.95 else ("medium" if ratio >= 0.7 else "low")),
+            "extraction": "column-projection",
+            "column_side": r["side"],
+            "row_full_ratio": ratio,
+            "merged_cell_rows": ragged,
+            "column_anchors_pt": [round(anchors[i], 1) for i in range(len(anchors))],
+            "evidence": {"page": c["page"], "caption_id": c["id"]},
+            "limitation": ("列边界不可靠，未切分单元格；仅保留 raw_rows 原文行，需人工/OCR 复核"
+                           if broken else
+                           "纵向合并单元格的行会出现空格位，内容未跨行复制；"
+                           "多层表头合并为一行，需人工确认层级" if ragged else
+                           "按跨行列投影切分，未检出合并单元格"),
+        })
+
+    stats["projection_tables"] = len(tables)
+    return tables
+
+
 def _row_cells(row: list[dict], gap: float = 10.0) -> list[str]:
     cells, cur, prev_x_end = [], "", None
     for c in row:
@@ -542,9 +800,12 @@ def _row_cells(row: list[dict], gap: float = 10.0) -> list[str]:
 
 def build_tables_coord(chunks_pages: list[list[dict]], captions: list[dict],
                        stats: dict) -> list[dict]:
-    """坐标法：按 y 聚行、按 x 间隙切单元格，要求连续多行列数一致。"""
+    """坐标法：按 y 聚行、按 x 间隙切单元格，要求连续多行列数一致。
+
+    单元格切分阈值不写死：同一张表在不同字号/栏宽下格间距差别很大，
+    这里对每组候选阈值各切一遍，取"行数多、列数稳定"的那一组。
+    """
     tables = []
-    handled = set()
     for c in captions:
         if c["kind"] != "table":
             continue
@@ -552,7 +813,6 @@ def build_tables_coord(chunks_pages: list[list[dict]], captions: list[dict],
         if not (0 <= pno < len(chunks_pages)):
             continue
         rows_all = _rows_from_chunks(chunks_pages[pno])
-        # 定位题注行
         start = None
         for i, r in enumerate(rows_all):
             txt = " ".join(x["text"] for x in r)
@@ -561,51 +821,81 @@ def build_tables_coord(chunks_pages: list[list[dict]], captions: list[dict],
                 break
         if start is None:
             continue
-        grid, raw = [], []
-        for r in rows_all[start + 1: start + 80]:
-            cells = _row_cells(r)
-            txt = " ".join(x["text"] for x in r)
-            if len(cells) >= 2:
-                grid.append(cells)
-                raw.append(txt[:300])
-            elif grid and len(cells) <= 1:
-                if len(txt.strip()) < 200 and grid:
-                    # 可能是表下注释
-                    if re.match(r"^([a-z]\.?|\*|†|Note|注)[\s)]", txt.strip(), re.I):
+
+        best = None
+        for gap in (2.2, 3.0, 4.0, 5.5, 7.5, 10.0, 14.0, 20.0):
+            grid, raw = [], []
+            for r in rows_all[start + 1: start + 80]:
+                cells = _row_cells(r, gap=gap)
+                txt = " ".join(x["text"] for x in r)
+                if len(cells) >= 2:
+                    grid.append(cells)
+                    raw.append(txt[:300])
+                elif grid and len(cells) <= 1:
+                    note = txt.strip()
+                    if len(note) < 200 and re.match(r"^([a-z]\.?|\*|†|Note|注)[\s)]", note, re.I):
                         continue
                     break
-        if len(grid) < 3:
+            if len(grid) < 3:
+                continue
+            cnt = {}
+            for r in grid:
+                cnt[len(r)] = cnt.get(len(r), 0) + 1
+            mode_cols, mode_n = max(cnt.items(), key=lambda kv: kv[1])
+            ratio = mode_n / len(grid)
+            rows_ok = [r for r in grid if len(r) == mode_cols]
+            if not (2 <= mode_cols <= 12 and ratio >= 0.6 and len(rows_ok) >= 3):
+                continue
+            score = (ratio, len(rows_ok), mode_cols)
+            if best is None or score > best[0]:
+                best = (score, mode_cols, rows_ok, raw, gap)
+        if best is None:
             continue
-        cnt = {}
-        for r in grid:
-            cnt[len(r)] = cnt.get(len(r), 0) + 1
-        mode_cols, mode_n = max(cnt.items(), key=lambda kv: kv[1])
-        if not (2 <= mode_cols <= 12 and mode_n / len(grid) >= 0.6):
-            continue
-        rows = [r for r in grid if len(r) == mode_cols]
-        if len(rows) < 3:
-            continue
+        score, mode_cols, rows, raw, gap = best
         tables.append({
             "id": "tbl-" + c["id"], "page": c["page"], "label": c["label"],
             "caption_id": c["id"], "n_rows": len(rows), "n_cols": mode_cols,
             "header": rows[0], "rows": rows[1:],
-            "cell_confidence": "high",
+            "cell_confidence": "high" if score[0] >= 0.8 else "medium",
             "extraction": "coordinate-grid",
+            "cell_gap_threshold_pt": gap,
+            "row_consistency": round(score[0], 2),
             "evidence": {"page": c["page"], "caption_id": c["id"]},
             "raw_lines": raw[:6],
             "limitation": "按坐标栅格切分；跨行合并单元格会表现为空串，需人工确认",
         })
-        handled.add(c["id"])
     stats["coordinate_tables"] = len(tables)
     return tables
 
 
-def build_tables(path: str, captions: list[dict], stats: dict) -> list[dict]:
-    """优先坐标栅格；退到版面空白切分；都失败则如实记录不可解析原因。"""
+def _stub_table(c: dict, reason: str) -> dict:
+    """不可解析的表格也留条目：宁可在产出里写明失败原因，也不要静默丢表。"""
+    return {
+        "id": "tbl-" + c["id"], "page": c["page"], "label": c["label"],
+        "caption_id": c["id"], "n_rows": 0, "n_cols": 0,
+        "header": [], "rows": [],
+        "cell_confidence": "unparsed",
+        "extraction": "caption-only",
+        "evidence": {"page": c["page"], "caption_id": c["id"]},
+        "limitation": reason,
+    }
+
+
+def build_tables(path: str, captions: list[dict], stats: dict,
+                 chunks_pages: list[list[dict]] | None = None) -> list[dict]:
+    """三级重建：跨行列投影 → 单行间隙栅格 → 版面空白。
+
+    三级都失败的表格不再静默消失，而是留一条 `caption-only` 占位，
+    把失败原因写进 `limitation`，上层据此在 uncertainty 里如实说明。
+    """
     tables: list[dict] = []
-    chunks = page_chunks(path)
+    chunks = chunks_pages if chunks_pages else page_chunks(path)
     if chunks and any(chunks):
-        tables += build_tables_coord(chunks, captions, stats)
+        tables += build_tables_proj(chunks, captions, stats)
+        done0 = {t["caption_id"] for t in tables}
+        rest = [c for c in captions if c["kind"] == "table" and c["id"] not in done0]
+        if rest:
+            tables += build_tables_coord(chunks, rest, stats)
     done = {t["caption_id"] for t in tables}
 
     pages = layout_pages(path)
@@ -616,6 +906,7 @@ def build_tables(path: str, captions: list[dict], stats: dict) -> list[dict]:
                 stats["unparsed_tables"].append(
                     {"label": c["label"], "page": c["page"],
                      "reason": "no layout text backend"})
+                tables.append(_stub_table(c, "无可用的版面文本后端，仅保留题注"))
         return tables
     stats["table_region_source"] = "coordinate+layout"
     for c in captions:
@@ -651,11 +942,11 @@ def build_tables(path: str, captions: list[dict], stats: dict) -> list[dict]:
         mode_cols, mode_n = max(cnt.items(), key=lambda kv: kv[1]) if cnt else (0, 0)
         stable = bool(rows) and mode_n / len(rows) >= 0.7 and 2 <= mode_cols <= 10
         if len(rows) < 3 or not stable:
+            reason = ("位于图片或版面无稳定列边界" if len(rows) < 3
+                      else "列数不一致（疑似正文串栏）")
             stats["unparsed_tables"].append(
-                {"label": c["label"], "page": c["page"],
-                 "reason": ("位于图片或版面无稳定列边界"
-                            if len(rows) < 3 else
-                            "列数不一致（疑似正文串栏），按不可解析处理")})
+                {"label": c["label"], "page": c["page"], "reason": reason})
+            tables.append(_stub_table(c, reason + "；坐标与版面两条路径均未得到稳定栅格"))
             continue
         rows = [r for r in rows if len(r) == mode_cols]
         tables.append({
@@ -772,6 +1063,7 @@ def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
         })
     stats["reference_entries"] = len(out)
     stats["reference_unparsed"] = sum(1 for o in out if not o["first_author"])
+    # 编号连续性：跳号往往意味着一条文献被并进上一条，必须如实报出来
     nums = []
     for o in out:
         try:
@@ -783,6 +1075,7 @@ def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
         missing = sorted(set(range(1, hi + 1)) - set(nums))
         stats["reference_index_missing"] = missing[:40]
         stats["reference_index_continuous"] = not missing
+        stats["reference_index_max"] = hi
     return out
 
 
@@ -921,18 +1214,25 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
                       for t in pages_text]
     freq: dict[str, int] = {}
     for lines in per_page_lines:
-        for ln in set(lines[:2] + lines[-2:]):
-            if 0 < len(ln) <= 80:
-                freq[ln] = freq.get(ln, 0) + 1
-    repeat = {ln for ln, c in freq.items() if c >= max(3, len(pages_text) // 2)}
+        for ln in set(lines[:3] + lines[-4:]):
+            if ln:
+                k = hf_key(ln)
+                if k:
+                    freq[k] = freq.get(k, 0) + 1
+    repeat = {k for k, c in freq.items() if c >= max(3, len(pages_text) // 2)}
     stats["repeated_lines_dropped"] = sorted(repeat)[:10]
 
     paragraphs: list[dict] = []
     for pno, text in enumerate(pages_text, 1):
+        raw = text.split("\n")
+        occupied = [i for i, l in enumerate(raw) if l.strip()]
+        zone = set(occupied[:3]) | set(occupied[-4:])
         kept = []
-        for ln in text.split("\n"):
+        for i, ln in enumerate(raw):
             s = ln.strip()
-            if not keep_hf and (s in repeat or _PAGENO.match(s)):
+            if (not keep_hf and s and i in zone and
+                    (hf_key(s) in repeat or _PAGENO.match(s)
+                     or _BOILER.search(s) or _RUNHEAD.match(s))):
                 stats["removed_header_footer"] += 1
                 continue
             kept.append(ln)
@@ -978,7 +1278,7 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
             if p["id"] == c["paragraph_id"]:
                 p["kind"] = c["kind"] + "_caption"
                 break
-    tables = build_tables(path, captions, stats)
+    tables = build_tables(path, captions, stats, got.get("pages_chunks"))
     references = build_references(paragraphs, stats)
     footnotes = build_footnotes(paragraphs)
     metadata = build_metadata(paragraphs, captions)
@@ -989,7 +1289,7 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
         "paragraphs": len(paragraphs),
         "headings": len(sections),
         "captions": len(captions),
-        "tables_parsed": len(tables),
+        "tables_parsed": sum(1 for t in tables if t.get("cell_confidence") != "unparsed"),
         "tables_unparsed": len(stats["unparsed_tables"]),
         "footnotes": len(footnotes),
         "readable_ratio": round(
