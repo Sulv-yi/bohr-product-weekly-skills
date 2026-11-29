@@ -406,15 +406,21 @@ def audit(graph, docs=None):
         "nodes": len(nodes), "edges": len(edges),
         "node_types": dict(by_type), "relations": dict(rel_count),
         "edge_evidence_rate": round(sum(1 for x in edge_checks if x) / max(1, len(edges)), 3),
-        "node_evidence_rate": round(sum(1 for x in node_checks if x) / max(1, len(node_checks)), 3),
+        # 没给 --docs 时无法回查原文，rate 记 None 而不是 0.0——
+        # 记 0.0 会让"漏传参数"看起来像"证据造假"，把预算浪费在追一个不存在的错。
+        "node_evidence_rate": (round(sum(1 for x in node_checks if x) / max(1, len(node_checks)), 3)
+                               if node_checks else None),
+        "evidence_checked": bool(node_checks),
         "orphan_nodes": len(orphans), "orphan_sample": orphans[:10],
         "weak_edge_ratio": weak_ratio,
         "cross_paper_nodes": sum(1 for n in nodes if n.get("cross_paper")),
         "per_paper": (graph.get("stats") or {}).get("per_paper"),
     }
     gates = []
-    if nodes and report["node_evidence_rate"] < 0.95:
+    if node_checks and nodes and report["node_evidence_rate"] < 0.95:
         gates.append("节点证据回查率 %s < 0.95：有节点引不到原文片段" % report["node_evidence_rate"])
+    if not node_checks and nodes:
+        report["note"] = "未提供 --docs，节点证据回查未执行；补上 --docs work/*.doc.json 才能核证据"
     if edges and report["edge_evidence_rate"] < 0.95:
         gates.append("边证据回查率 %s < 0.95：有边缺 paragraph_id 或 quote" % report["edge_evidence_rate"])
     if nodes and len(orphans) > max(5, len(nodes) // 5):
