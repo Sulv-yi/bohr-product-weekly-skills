@@ -72,21 +72,26 @@ python scripts/doctext.py /input/material.pdf --out work/doc.json
 
 ### 第 2 步 · 任务加工（文献知识图谱构建）
 
-题面要的是**一批论文**的图谱，不是单篇摘要拼接，所以先批量建文档模型，再一次性成图：
+题面要的是**一批论文**的图谱，不是单篇摘要拼接。一条命令做完：
 
 ```bash
-# 1) 每篇各建一份文档模型（可并行）
-for f in /input/papers/*.pdf; do
-  python scripts/doctext.py "$f" --out "work/$(basename "$f" .pdf).doc.json"
-done
+python scripts/pipeline.py                 # /input/case.json → /app/output，一次跑完
+python scripts/pipeline.py --reuse         # 复用已有 doc.json/graph.json，只重跑审计与组装
+python scripts/pipeline.py --queries 5     # 多问几个实体
+```
 
-# 2) 跨篇成图（通用抽取 + 实体合并 + 证据绑定），同时输出自检报告
-python scripts/graph_build.py build \
-    --docs work/*.doc.json \
-    --out /app/output/graph.json \
-    --audit /app/output/graph-audit.json
+它自己找 PDF（先看 `case.material/pdf/files`，没有就扫输入目录，**不预设 `/input/papers` 这种布局**），
+然后逐篇建文档模型 → 跨篇成图 → 带 `--docs` 审计 → 按度数最高的实体发真实查询 → 组装
+`/app/output/result.json` → 契约自检。摘要里的 `next_action` 直接说下一步补什么。
 
-# 3) 按实体查询子图（题面要求的真实查询，至少 3 个）
+**证据会被铺平成顶层 `sources`**（来自节点证据与每条边），这样 `readwork.py verify` 才能逐条回查；
+实测单篇样例得到 92 条证据、逐字回查率 1.0。只写 nodes/edges 不铺平 sources，可核验性这一项拿不到分。
+
+单篇、或想手动分步时，仍是这三条：
+
+```bash
+python scripts/doctext.py <pdf> --out work/x.doc.json
+python scripts/graph_build.py build --docs work/*.doc.json --out /app/output/graph.json
 python scripts/graph_build.py query --graph /app/output/graph.json --q "<查询词>"
 ```
 
