@@ -6,7 +6,7 @@
   "engine_available": true,
   "rounds_run": [],
   "status": "success",
-  "log_source": "examples/runs/selftest-build.log",
+  "log_source": "examples/runs/selftest-build.txt",
   "errors": [],
   "warnings": [],
   "undefined_refs": [],
