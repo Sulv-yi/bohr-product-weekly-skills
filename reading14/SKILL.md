@@ -76,9 +76,22 @@ python scripts/readwork.py claims work/doc.json --out work/claims.json --max 60
 python scripts/readwork.py nanopub work/claims.json --doc work/doc.json --out work/nanopub.json
 ```
 
-工具只产出**候选结构 + 证据**，最终字段由你按材料填写；工具给的 `limits`/`limitations` 必须原样带进结果的 `uncertainty`。
+**先读 `claim_spec` 与 `relation_vocab` 再动笔**（`claims` 输出里带）。题面把「断言粒度判据、证据最小充分性判据、关系类型受控词表映射、去重与合并规则」直接列为评分点，这四项都落在这些字段上：
 
-**若任务要求论文卡片或结构化笔记，先读 `paper_card_spec` / `field_spec` 再动笔**——七个字段各自写了「写什么」和内容下限（例如 methods 至少 3 步或 120 字、findings 至少 2 条且逐条挂 evidence）。任一项留空或写成一句话短语，都会被判缺要素；`findings` 是观察到的结果，`conclusions` 是作者据此下的判断，不得合并。**本包主任务是翻译/断言，笔记结构只是辅助产物，不要用它替代交付主体。**
+| 要填的 | 判据（不满足即为不合格） |
+|---|---|
+| 粒度 | 一条断言 = 一个主谓宾。含 and/but/因此/同时 的复合句必须拆开，两件事写一条即不合格 |
+| subject | 具体名称，不得写「本文」「该研究」「上述结果」这类指代 |
+| relation | **只能取 relation_vocab 的键**，不得自造；映射不上就降为 `assertion_text` 并在 needs 写「关系未映射」 |
+| object | 有数值必须带单位并逐字等于 quote，不得四舍五入或换单位 |
+| conditions | 材料没写就写「材料未声明」并降 confidence；**空数组等于宣告无条件成立，这是最常见的错** |
+| evidence | 最小充分片段（单独能支撑该断言的原文句），不是整段；quote 必须能逐字回查 |
+| confidence | 必须写依据，不能只写档位（high=原文直陈且数值可回查；medium=条件或数值不全；low=间接推断） |
+| 去重 | subject+relation+object 语义相同即同一条，留证据最全者、其余记 `merged_from`；条件不同的不得合并 |
+
+`nanopub` 输出另带 `np_spec`（`@id` / assertion / provenance 五项定位 / publicationInfo 各自要求）。**`np:provenance` 必须 file+sha256+page+paragraph_id+quote 五项齐全**，缺一项即来源不可回溯，直接丢「可核验性」分。
+
+若任务同时要求论文卡片，再读 `paper_card_spec` / `field_spec`（七个字段的内容下限见那里）；但**本包主产物是断言与 Nanopublication，卡片只是辅助**，不要用它替代交付主体。
 
 ### 第 3 步 · 自检（必做，不通过不许交）
 
