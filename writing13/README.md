@@ -6,6 +6,16 @@
 
 把 LaTeX 稿件真正做到编译得通、改得对、交得可用、复现得了——用结构预检 + 多轮编译全量报错定位 + 引用收敛 + 来源映射 + 可复现构建记录替代"看起来像 LaTeX 的片段"。
 
+## 快速开始
+
+```bash
+python scripts/pipeline.py          # /input/case.json → /app/output，一次跑完机械环节
+```
+
+一次执行只有 64 次请求 / 900 秒，逐个跑脚本会把预算耗在读报错上。`pipeline.py` 把探测、建骨架、静态预检、
+成稿门槛、编译与报错归因、四件附件、契约自检合并成一次调用，摘要里的 `next_action` 直接说明下一步该补哪一节。
+写完一节再跑一次即可刷新门槛与附件，已写好的正文不会被覆盖。
+
 ## 文件清单
 
 ```
@@ -14,6 +24,7 @@ README.md                       本说明
 SCORING-MAP.md                  评分点 → 证据位置对照 + 60 秒自查命令
 GITHUB_URL.txt                  公开作品链接
 scripts/
+  pipeline.py                   一条命令跑完八件事（探测→骨架→预检→门槛→编译→附件→契约自检），输出 next_action
   probe_project.py              引擎/模板/主文件/依赖探查（不臆造软件状态）
   build_manuscript.py           按案例生成结构完整可编译的 .tex 成稿骨架 + refs.bib + 章节计划
   check_manuscript.py           成稿实质门槛（结构/篇幅/占位符/公式表格/引用闭合）
@@ -65,7 +76,7 @@ Python 3.9+ 标准库即可。编译能力取决于环境是否提供 TeX 引擎
 包内带**一次真实编译**的完整证据链：
 
 - `examples/runs/compile-report.json` — 该次编译的 `status=success`、`converged=true`、轮次与告警数
-- `examples/runs/selftest-build.txt` — 该次编译的原始 `.log`
+- `examples/runs/selftest-build.txt` — 该次编译的原始日志（原 `.log` 全文，仅改扩展名以便随包分发）
 - `examples/runs/REAL-BUILD.md` — 引擎版本、命令、A/B 数据、复跑命令
 
 实测对照（tectonic 0.15.0，两边都实际编译）：
@@ -85,7 +96,7 @@ bash -c "$(sed -n '/提交前 60 秒自查/,/五条命令全过/p' SCORING-MAP.m
 
 ## 环境缺失时会发生什么
 
-有引擎时按真实引擎执行并留 `preview.pdf` 与 `.log`（本包附了该次真实执行的原始 `.log`；PDF 属二进制、平台只收文本资源，故不随包分发）。
+有引擎时按真实引擎执行并留 `preview.pdf` 与日志（本包附了该次真实执行的原始日志，为 `.txt`；PDF 属二进制、平台只收文本资源，故不随包分发）。
 无引擎时：`probe_project.py` 如实标记；`static_check.py` 照常跑；`compile_and_parse.py`
 返回 `status=unavailable` 并支持 `--log` 解析已有日志；`result.status` 只能到 `partial`，
 不伪造编译成功。
