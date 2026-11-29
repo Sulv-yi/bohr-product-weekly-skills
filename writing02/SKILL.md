@@ -5,6 +5,22 @@ description: 润色学术文本但严格保持原意与证据——先建逐段�
 
 # 学术语言润色（语义守恒 + 逐句可核 + 增益可验）
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 用途与触发
 
 **该用**：用户给出已有稿件/段落/摘要，要求润色、校对、改写、术语统一、语气贴合、中译英表达优化、按特定期刊或文体调整。
@@ -56,7 +72,7 @@ description: 润色学术文本但严格保持原意与证据——先建逐段�
 - 术语表路径；无表时从稿件抽取候选并标 `needs_confirmation`
 
 ```bash
-python scripts/build_polish_draft.py --case /input/case.json --out /app/work
+python "$SKILL_DIR"/scripts/build_polish_draft.py --case /input/case.json --out /app/work
 ```
 
 产出 `polish_plan.json`（逐段锁定项）、`polished_skeleton.md`（一段对一段的骨架）、`term_seed.md`。
@@ -67,7 +83,7 @@ python scripts/build_polish_draft.py --case /input/case.json --out /app/work
 同一概念只允许一种译法；缩写首次出现给全称。冲突**不自行裁决**，记入 `questions_for_author`。
 
 ```bash
-python scripts/term_consistency.py --map /app/work/term_map.tsv --text /app/work/polished_draft.md
+python "$SKILL_DIR"/scripts/term_consistency.py --map /app/work/term_map.tsv --text /app/work/polished_draft.md
 ```
 
 ### 3. 逐段润色，最小编辑（逐句判定，不是逐段落笔）
@@ -100,12 +116,12 @@ python scripts/term_consistency.py --map /app/work/term_map.tsv --text /app/work
 
 ```bash
 # 结构门槛：段落对齐、锁定项守恒、强度不变
-python scripts/check_polish.py /app/output/result.json --plan /app/work/polish_plan.json
+python "$SKILL_DIR"/scripts/check_polish.py /app/output/result.json --plan /app/work/polish_plan.json
 # 指标证据：算出 scorecard.json
 python eval/score_output.py --result /app/output/result.json \
     --case /input/case.json --out /app/output/scorecard.json
 # 契约总校验（success 时强制要求 scorecard 已通过）
-python scripts/validate_result.py /app/output/result.json \
+python "$SKILL_DIR"/scripts/validate_result.py /app/output/result.json \
     --case /input/case.json --out /app/output/check.json
 ```
 
