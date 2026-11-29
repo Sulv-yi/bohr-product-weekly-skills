@@ -71,16 +71,20 @@ def measure(result):
         contiguous = body_nums == sorted(body_nums) and (not list_nums or max(body_nums) <= max(list_nums))
 
     dd = res.get('deduplication') if isinstance(res.get('deduplication'), dict) else {}
-    merged = dd.get('merged') or []
-    kept = dd.get('kept_separate') or []
-    pending = dd.get('pending') or []
+    # 两种命名都认：dedupe_entries.py 产出 merge/uncertain/do_not_merge，
+    # 规范字段是 merged/pending/kept_separate。只认一种会把去重成果记成 0。
+    merged = dd.get('merged') or dd.get('merge') or []
+    kept = dd.get('kept_separate') or dd.get('do_not_merge') or []
+    pending = dd.get('pending') or dd.get('uncertain') or []
     merged_basis = sum(1 for m in merged if isinstance(m, dict) and (m.get('basis') or m.get('reason')))
     kept_reason = sum(1 for m in kept if isinstance(m, dict) and (m.get('reason') or m.get('basis')))
     pending_reason = sum(1 for m in pending if isinstance(m, dict) and m.get('reason'))
 
     fc = res.get('format_conversion') if isinstance(res.get('format_conversion'), dict) else {}
-    mapping = fc.get('field_mapping') if isinstance(fc.get('field_mapping'), dict) else {}
-    preserved = fc.get('preserved_fields') if isinstance(fc.get('preserved_fields'), list) else []
+    # field_mapping 为规范名，field_map 为常见别名，两者等价
+    mapping = fc.get('field_mapping') if isinstance(fc.get('field_mapping'), dict) else (
+        fc.get('field_map') if isinstance(fc.get('field_map'), dict) else {})
+    preserved = fc.get('preserved_fields') if isinstance(fc.get('preserved_fields'), list) else (fc.get('kept_fields') if isinstance(fc.get('kept_fields'), list) else [])
 
     manuscript = str(res.get('manuscript_text') or '')
     mp = str(res.get('manuscript_path') or '')
