@@ -3,6 +3,22 @@
 从真实稿件与文献库出发，完成引用定位、编号同步、文献去重、格式转换与来源核验，
 交付可继续编辑的稿件与可逐条回溯的引用记录。四关注点：挂得对 / 编得顺 / 收得净 / 对得上。
 
+## 快速开始
+
+```bash
+python scripts/pipeline.py          # /input/case.json → /app/output，一次跑完机械环节
+```
+
+一次执行只有 64 次请求 / 900 秒。`pipeline.py` 把解析文献库、去重归并、编号一致性、
+交付清单骨架、四性质核验、附件与契约门槛合并成一次调用，并把**去重结论与编号结论直接预填**
+进 `result.json`——这两项本来就是脚本算的，不需要 Agent 判断。摘要里的 `next_action`
+直接说明下一步该补什么，写一批引用再跑一次即可复审。
+
+```bash
+python scripts/pipeline.py --case examples/selftest-case.json \
+    --out /tmp/out --work /tmp/work     # 用随包示例复跑，可见空态与绿灯态两种输出
+```
+
 ## 目录
 
 ```
@@ -11,7 +27,8 @@ SCORING-MAP.md                  评分点 → 证据 对照表（自查用，不
 README.md                       本说明
 GITHUB_URL.txt                  作品公开链接
 scripts/
-  draft_skeleton.py             先生成六类交付清单骨架（防空壳，先跑）
+  pipeline.py                   一条命令跑完机械环节，输出 next_action（可反复跑）
+  draft_skeleton.py             先生成六类交付清单骨架（防空壳，pipeline 会自动调用）
   parse_library.py              解析 BibTeX/RIS/JSON 文献库为统一条目
   dedupe_entries.py             去重归并建议（可解释判据 D1-D5）
   check_numbering.py            编号连续性/悬空/未引用/样式一致性检查
