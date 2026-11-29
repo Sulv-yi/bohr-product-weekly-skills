@@ -10,6 +10,13 @@
 ## 怎么用
 
 ```bash
+python scripts/pipeline.py          # 一条命令跑完：/input/case.json → /app/output
+python scripts/pipeline.py --reuse  # 复用已建文档模型，只重跑审计与组装
+```
+
+分步执行时：
+
+```bash
 python scripts/doctext.py /input/material.pdf --out work/doc.json
 
 # 一批论文：跨篇成图 + 自检（推荐路径）
@@ -26,6 +33,7 @@ python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ## 目录
 
 - `SKILL.md` — 完整说明（适用边界、契约、工作流、评分维度落点、异常处理）
+- `scripts/pipeline.py` — 一条命令：找 PDF → 建文档模型 → 成图 → 审计 → 查询 → 组装 result.json
 - `scripts/doctext.py` — 文档模型引擎（纯标准库可跑）
 - `scripts/readwork.py` — 单篇任务加工与自检工具（词表驱动，精度高但换学科会抽空）
 - `scripts/graph_build.py` — 跨篇图谱构建与自检：通用线索抽实体、动词定方向、按标签归一合并、
