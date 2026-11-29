@@ -5,15 +5,18 @@
   "status": "success",
   "note": "本文件只记录指标与逐项判定，不含自评分；增益结论须由 compare_ab.py 与 baseline 对比得出。",
   "metrics": {
-    "total_chars": 1550,
+    "lang": "zh",
+    "cjk_chars": 2365,
+    "en_words": 34,
+    "total_chars": 2385,
     "min_chars_ok": true,
     "four_part_coverage": 1.0,
     "missing_parts": [],
     "section_chars": {
-      "background": 321,
-      "related_work": 463,
-      "gap": 269,
-      "contributions": 150
+      "background": 632,
+      "related_work": 634,
+      "gap": 395,
+      "contributions": 227
     },
     "section_min_ok": {
       "background": true,
@@ -22,20 +25,20 @@
       "contributions": true
     },
     "related_groups": 3,
-    "contributions": 3,
-    "contributions_with_evidence": 3,
+    "contributions": 4,
+    "contributions_with_evidence": 4,
     "contribution_evidence_rate": 1.0,
-    "claim_binding_rate": 0.381,
+    "claim_binding_rate": 0.333,
     "gap_chain_present": true,
-    "source_count": 6,
+    "source_count": 5,
     "source_metadata_rate": 1.0,
     "placeholder_count": 0,
-    "manual_review_items": 2
+    "manual_review_items": 3
   },
   "items": {
     "task_completion": {
       "verdict": "pass",
-      "note": "四要素覆盖 100%；正文 1550 字"
+      "note": "四要素覆盖 100%；正文 2385 字"
     },
     "result_correctness": {
       "verdict": "pass",
@@ -43,19 +46,19 @@
     },
     "result_completeness": {
       "verdict": "pass",
-      "note": "各节字数 {'background': 321, 'related_work': 463, 'gap': 269, 'contributions': 150}；相关工作 3 组"
+      "note": "各节字数 {'background': 632, 'related_work': 634, 'gap': 395, 'contributions': 227}；相关工作 3 组"
     },
     "result_verifiability": {
       "verdict": "pass",
-      "note": "来源 6 条；贡献带证据 100%"
+      "note": "来源 5 条；贡献带证据 100%"
     },
     "quality_gain": {
       "verdict": "pass",
-      "note": "论断-引用绑定率 38%；空白推导链 有；增益方向须用 eval/compare_ab.py 与 baseline 对比得出"
+      "note": "论断-引用绑定率 33%；空白推导链 有；增益方向须用 eval/compare_ab.py 与 baseline 对比得出"
     },
     "efficiency_gain": {
       "verdict": "n/a",
-      "note": "需人工确认项 2 条；耗时与轮次由平台记录，本脚本不代填"
+      "note": "需人工确认项 3 条；耗时与轮次由平台记录，本脚本不代填"
     },
     "gain_verifiability": {
       "verdict": "pass",
@@ -83,7 +86,7 @@
     },
     "exception_handling": {
       "verdict": "pass",
-      "note": "uncertainty 2 条；status=success"
+      "note": "uncertainty 3 条；status=success"
     },
     "docs": {
       "verdict": "pass",
