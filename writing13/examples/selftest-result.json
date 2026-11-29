@@ -32,10 +32,10 @@
       "underfull_boxes": 0,
       "pages": 5,
       "rounds": 6,
-      "poppler_or_engine_log": "examples/runs/selftest-build.log",
+      "poppler_or_engine_log": "examples/runs/selftest-build.txt",
       "pdf": null,
       "note": "真实编译：tectonic 0.15.0，见 examples/runs/REAL-BUILD.md",
-      "pdf_note": "平台 Skill 资源只接受文本文件，PDF 不随包分发；编译证据见 examples/runs/selftest-build.log（16 页原始引擎日志）与 compile-report.json"
+      "pdf_note": "平台 Skill 资源只接受文本文件，PDF 不随包分发；编译证据见 examples/runs/selftest-build.txt（16 页原始引擎日志）与 compile-report.json"
     },
     "reproduction": {
       "engine": "tectonic",
@@ -57,7 +57,7 @@
       "rounds": 6,
       "converged": true,
       "verified_at": "2026-11-28",
-      "log": "examples/runs/selftest-build.log"
+      "log": "examples/runs/selftest-build.txt"
     },
     "source_map": [
       {
