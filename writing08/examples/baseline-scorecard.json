@@ -5,6 +5,9 @@
   "status": "partial",
   "note": "本文件只记录指标与逐项判定，不含自评分；增益结论须由 compare_ab.py 与 baseline 对比得出。",
   "metrics": {
+    "lang": "zh",
+    "cjk_chars": 417,
+    "en_words": 20,
     "total_chars": 429,
     "min_chars_ok": false,
     "four_part_coverage": 0.5,
