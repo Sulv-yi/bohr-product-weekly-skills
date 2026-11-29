@@ -671,6 +671,49 @@ def build_tables(path: str, captions: list[dict], stats: dict) -> list[dict]:
     return tables
 
 
+_MERGED_MARK = re.compile(
+    r"(?<![\w])\s*(\d{1,3})\.\s+"
+    r"(?=[A-Z][A-Za-z\-']{1,24}\s+[A-Z]{1,3}(?:[-\u2011][A-Z]{1,3})?[,.\s])")
+
+
+def _split_merged_refs(entries: list[dict], stats: dict) -> list[dict]:
+    """同一段落里两条文献被并成一条时按编号标记再切一次。
+
+    标记必须同时满足两条才切：① 编号 = 当前编号 + 1；② 后面紧跟「姓 + 名首字母」，
+    所以卷号/页码/DOI 里的数字不会被误当条目编号。编号接不上就保留原样并报跳号。
+    """
+    out = []
+    for e in entries:
+        raw = e.get("raw") or ""
+        if not e.get("index"):
+            out.append(e)
+            continue
+        try:
+            nxt = int(e["index"]) + 1
+        except (TypeError, ValueError):
+            out.append(e)
+            continue
+        cuts = []
+        for m in _MERGED_MARK.finditer(raw):
+            if int(m.group(1)) != nxt:
+                continue
+            cuts.append((m.start(), m.group(1)))
+            nxt += 1
+        if not cuts:
+            out.append(e)
+            continue
+        bounds = [0] + [c[0] for c in cuts] + [len(raw)]
+        idxs = [e["index"]] + [c[1] for c in cuts]
+        for i in range(len(bounds) - 1):
+            piece = raw[bounds[i]:bounds[i + 1]].strip()
+            if len(piece) < 20:
+                continue
+            out.append({**e, "raw": piece, "index": idxs[i]})
+            if i:
+                stats["reference_split"] = stats.get("reference_split", 0) + 1
+    return out
+
+
 def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
     """定位参考文献区并切条目。切不动的整段保留为一条并记原因。"""
     start = None
@@ -707,6 +750,8 @@ def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
     if cur:
         entries.append(cur)
 
+    entries = _split_merged_refs(entries, stats)
+
     out = []
     for k, e in enumerate(entries, 1):
         raw = re.sub(r"^\s*\[?\d{1,3}\]?[.)]?\s*", "", e["raw"]).strip()
@@ -716,7 +761,7 @@ def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
         au = re.match(r"^([A-Z][A-Za-z'\-]{1,24})", raw)
         out.append({
             "id": f"ref-{k:03d}",
-            "index": e["index"] or str(k),
+            "index": str(e["index"]) if e["index"] else str(k),
             "raw": raw[:600],
             "first_author": au.group(1) if au else None,
             "year": int(year.group(0)) if year else None,
@@ -727,6 +772,17 @@ def build_references(paragraphs: list[dict], stats: dict) -> list[dict]:
         })
     stats["reference_entries"] = len(out)
     stats["reference_unparsed"] = sum(1 for o in out if not o["first_author"])
+    nums = []
+    for o in out:
+        try:
+            nums.append(int(o["index"]))
+        except (TypeError, ValueError):
+            pass
+    if nums:
+        hi = max(nums)
+        missing = sorted(set(range(1, hi + 1)) - set(nums))
+        stats["reference_index_missing"] = missing[:40]
+        stats["reference_index_continuous"] = not missing
     return out
 
 
