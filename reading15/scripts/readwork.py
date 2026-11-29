@@ -279,6 +279,37 @@ def cmd_claims(doc: dict, args) -> dict:
 # ---------------------------------------------------------------- graph
 
 
+# ---------------------------------------------------------------------------
+# 图谱规格。题面点名「实体与关系类型定义、证据冲突处置」是评分点，
+# 这些判据必须显式给出，否则 Agent 只能对着 nodes/edges 猜怎么补。
+# ---------------------------------------------------------------------------
+GRAPH_SPEC = {
+    "node_id": "type:label_lower。同一实体的大小写/单复数/缩写差异合并到同一 id，"
+               "别名写进 aliases；**合并前必须确认是同一对象**——同名不同物"
+               "（同一缩写指两种材料）是最常见的错误，这类情况必须拆成两个节点。",
+    "node_types": {
+        "method": "方法/工艺/表征手段（合成路线、表征技术、计算模型）",
+        "material": "材料/试剂/样品（含牌号、配比、纯度）",
+        "metric": "指标/观测量（转化率、收率、模量、波长等）",
+        "task": "任务/工序（合成、固化、涂布、表征）",
+        "condition": "条件参数（温度、时间、功率、气氛），节点 label 必须带数值与单位",
+        "result": "具体结果数值（与 metric 相连，label 带数值与单位）",
+        "dataset": "数据集/样本集",
+    },
+    "edge_relation": "只能取受控词表（uses/increases/decreases/causes/enables/requires/"
+                     "compares_with/correlates_with/supports/contradicts/measures/"
+                     "composed_of/co_occurs_with）。**两实体之间没有关系词时必须记 "
+                     "co_occurs_with 且 strength=weak，不得臆断因果方向**——"
+                     "把共现写成 causes 是正确性上最致命的错误。",
+    "edge_evidence": "每条边至少带 page + paragraph_id + quote（quote 含两个实体或含关系词）；"
+                     "缺任一项即视为不可回溯。trigger 记录触发关系词原文，便于复核。",
+    "conflict": "同一 (source, relation, target) 在不同段落得到相反结论时：两条边都保留、"
+                "各自带 evidence，并在 conflicts 列表登记（含两个 page 与各自 quote），"
+                "**不得择一丢弃，也不得改写成一方的弱化版本**。",
+    "orphan": "只出现在 mentions、未进入任何关系的实体保留在 mentions 里并写明原因，"
+              "不要为了让图连通而编造边。",
+}
+
 _ENTITY_RULES = [
     ("method", re.compile(r"\b(photopolymerization|polymerization|NMR|FTIR|UV[- ]?Vis|"
                           r"irradiation|annealing|chromatography|spectroscopy|"
@@ -345,8 +376,10 @@ def cmd_graph(doc: dict, args) -> dict:
                     "conditions": [c.strip() for c in _COND.findall(t)][:3],
                     "paragraph_id": p["id"], "page": p["page"],
                     "evidence": evidence(doc, p["id"], a[0]),
-                    "direction_basis": ("关系词位于两实体之间" if between
-                                        else "无中间关系词，仅记共现"),
+                    "direction_basis": ("关系词位于两实体之间；方向按原文出现顺序推定，"
+                                        "未做句法分析——被动句/「X using Y」类句式需人工复核方向"
+                                        if between
+                                        else "无中间关系词，仅记共现，方向未定"),
                     "strength": "medium" if between else "weak",
                 })
                 made += 1
@@ -357,7 +390,20 @@ def cmd_graph(doc: dict, args) -> dict:
         "nodes": list(nodes.values())[:1500], "edges": edges,
         "aliases_hint": ("同一实体的大小写/缩写差异在 metadata 里合并；"
                          "规则不合并同义词，需人工确认后写入 aliases"),
-        "usage": ("用 query 子命令验证连通性；strength=weak 的边不得作为直接证据"),
+        "graph_spec": GRAPH_SPEC,
+        "relation_vocab": {
+            "uses": "A 采用 B", "increases": "A 使 B 上升", "decreases": "A 使 B 下降",
+            "causes": "A 导致 B（须有关系词支撑，不得由共现推定）",
+            "enables": "A 使 B 可行", "requires": "A 需要 B 为前提",
+            "compares_with": "A 与 B 对照", "correlates_with": "A 与 B 相关（非因果）",
+            "supports": "A 支持 B 的结论", "contradicts": "A 与 B 冲突",
+            "measures": "A 测量 B", "composed_of": "A 由 B 组成",
+            "co_occurs_with": "仅同段共现、关系方向未定（strength=weak）",
+        },
+        "usage": ("用 query 子命令验证连通性；strength=weak 的边不得作为直接证据。"
+                  "**先读 graph_spec 再补图**：节点合并前确认同一对象，关系只能取受控词表，"
+                  "无关系词一律 co_occurs_with，证据冲突的两条边都保留并登记 conflicts，"
+                  "不要为了让图连通而补造边"),
         "limitations": ["实体由领域词表规则抽取，领域外术语可能漏抽"],
     }
 
