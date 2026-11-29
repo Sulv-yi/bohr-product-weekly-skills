@@ -23,6 +23,29 @@ import os
 import re
 import sys
 
+# 章节写作规格：标题命中关键词即套用。约定写成「写什么 + 字数下限 + 证据要求」，
+# 因为案例常只给章节名（required_sections 是字符串列表），Agent 拿不到任何写作要求，
+# 骨架里就会出现提示为空的空壳章节。命中不到时退回 FALLBACK_HINT。
+SECTION_SPEC = [
+    (("abstract", "摘要"),
+     "3–5 句，依次覆盖 问题/做法/带数值的主要结果/结论；≥120 字；不复述章节标题、不写文献编号"),
+    (("introduction", "intro", "background", "引言", "背景", "前言"),
+     "三段递进：领域现状 → 具体未解问题 → 本文做法与贡献；≥300 字；每个论断后标材料定位（§/p./Table）"),
+    (("related", "相关工作", "文献综述"),
+     "≥3 组，按技术路线分组，每组写「共同做法 → 各自取舍 → 遗留问题」；≥300 字；禁止逐篇摘要"),
+    (("method", "approach", "方法", "模型", "算法"),
+     "形式化设定 + 符号先定义后使用 + ≥1 个编号公式并在正文 \\ref；≥300 字；参数取值须来自材料，缺则进 uncertainty"),
+    (("experiment", "setup", "实验", "设置"),
+     "数据/基线/指标/超参/重复次数五项齐全；≥250 字；缺项如实写缺口，不编造"),
+    (("result", "结果"),
+     "≥1 张表或图，表内 ≥2 行真实数值且与基线同口径，正文 \\ref 引用它；≥250 字；数值单位须与材料一致"),
+    (("discussion", "讨论"),
+     "解释成因、适用边界、失败情形；≥200 字；禁止「存在一定局限性」这类套话，要写具体条件"),
+    (("conclusion", "结论", "总结"),
+     "回收 3 条贡献 + 适用限制 + 后续方向；≥200 字；不引入前文未出现的新结果"),
+]
+FALLBACK_HINT = "按材料写实 ≥250 字；每个论断后标来源定位；写不动的部分进 uncertainty，不留占位符"
+
 DEFAULT_SECTIONS = [
     ("Introduction", "说明研究问题、为什么重要、已有工作缺口、本文贡献。"),
     ("Related Work", "按技术路线分组评述，指出各组与本文的差别，不逐篇罗列。"),
@@ -43,6 +66,16 @@ TEMPLATE_CLASS = {
     "revtex": r"\documentclass[aps,prl,twocolumn]{revtex4-2}",
     "lncs": r"\documentclass[runningheads]{llncs}",
 }
+
+
+def spec_hint(title):
+    """按章节标题命中写作规格；命中不到返回通用要求。"""
+    t = (title or "").strip().lower()
+    for keys, hint in SECTION_SPEC:
+        for k in keys:
+            if k in t:
+                return hint
+    return FALLBACK_HINT
 
 
 def norm_sections(raw):
@@ -105,7 +138,7 @@ def build(case, sections, main_name, template, title, author, bib_name):
     L.append(r"\maketitle")
     L.append("")
     L.append(r"\begin{abstract}")
-    L.append("% 写作要求：3-5 句，覆盖问题、做法、主要结果（带数值）、结论；不引用文献、不出现图表编号。")
+    L.append("% 写作要求：3-5 句，覆盖问题、做法、主要结果（带数值）、结论；≥120 字；不引用文献、不出现图表编号、不复述章节标题。")
     L.append(r"\end{abstract}")
     L.append("")
 
@@ -120,6 +153,7 @@ def build(case, sections, main_name, template, title, author, bib_name):
 
     used_labels = set()
     n_tab = 0
+    plan_labels = {}
 
     def _uniq(base):
         """label 必须全局唯一：中文标题 slug 后为空时退回编号，重复时加序号后缀。"""
@@ -135,8 +169,9 @@ def build(case, sections, main_name, template, title, author, bib_name):
         if base == "sec":
             base = "s%d" % idx
         lab = _uniq("sec:" + base)
+        plan_labels[sec_title] = lab
         L.append(r"\section{%s}\label{%s}" % (sec_title, lab))
-        L.append("%% 写作要求：%s" % (hint or "按材料写实，关键论断标注来源。"))
+        L.append("%% 写作要求：%s" % (hint or spec_hint(sec_title)))
         L.append("%% 本节正文待写：写完须达到实质篇幅（每节 >=250 字、全文 >=1400 字），否则 check_manuscript 不通过。")
         L.append("")
         # 在方法类章节插入公式锚点，保证成稿具备可核验的数学要素
@@ -185,7 +220,12 @@ def build(case, sections, main_name, template, title, author, bib_name):
         "main_file": main_name,
         "bib_file": bib_name,
         "template": template or "article",
-        "sections": [{"index": i, "title": t, "label": "sec:" + slug(t), "hint": h}
+        "budget": {"section_min_chars": 250, "total_min_chars": 1400,
+                   "abstract_min_chars": 120,
+                   "rule": "先按下列 hint 逐节写实到字数下限，再跑 check_manuscript；不要先写摘要再补正文"},
+        "sections": [{"index": i, "title": t,
+                      "label": plan_labels.get(t, "sec:s%d" % i),
+                      "hint": h or spec_hint(t)}
                      for i, (t, h) in enumerate(sections, 1)],
         "gate": "空骨架不是成稿：逐节写实后运行 check_manuscript.py 通过才算交付",
     }
