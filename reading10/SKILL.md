@@ -39,15 +39,38 @@ description: 章节对齐的结构化阅读笔记。要把一篇论文整理成�
 
 `status` 不是 `success` 时 `uncertainty` 必须非空，否则视为不诚实输出。
 
-## 三、工作流
-
-### 第 1 步 · 建文档模型（必做，一切引用都基于它）
+## 三、工作流（一条命令先跑通，再改写判据）
 
 ```bash
-python scripts/doctext.py /input/material.pdf --out work/doc.json
+python scripts/pipeline.py            # /input/case.json → /app/output/result.json
+python scripts/pipeline.py --reuse    # 已建过文档模型时只重排笔记
 ```
 
-只探查不建段落时加 `--probe`。输出是**一份文档模型**，不是一段文本：
+它按序做完六件事：
+
+1. 找输入：`case.json` 里任何以 `.pdf` 结尾的路径（相对/绝对都认）→ 没有就扫输入目录，**不预设 `/input/papers` 这种布局**。
+2. 先落骨架：立刻写一版 `result.json`（`case_id` + `status=partial` + `uncertainty`），预算断了也不交空文件。
+3. 逐篇建文档模型（`doctext.build()`），单篇失败只记一条 note，不中断整批。
+4. 建笔记骨架：`readwork.cmd_notes(doc)` 按**论文自身的章节**分节，章节顺序不可改。
+5. **把七字段填满**：`research_question / data / methods / conditions / findings / conclusions / limitations`
+   逐项从材料里抽句（每条带 page + paragraph_id + quote），抽不到的写「未报告 / 作者未明确」，
+   **绝不留 null 或空串**——留空是这道题「完整性」最常见的零分方式。`findings` 只收「带数字 + 结果动词」且不在实验节的句子，
+   `conclusions` 只收作者自己的判断句（however/因此/表明…），两者不合并。
+6. 对齐契约 + 自检：`output_contract` 每个字段逐条映射（不认识的也给带页码的汇总，不写 null），
+   再把每条 `sources[].quote` 回查同页段落，打印 `evidence_coverage`、缺失字段与 `next_action`。
+
+**跑完必须做的唯一人工动作**：把这七个字段从"抽取底稿"改写成你自己的判断——同样的证据、
+更贴合作者意图的措辞，`findings` 是观察、`conclusions` 是判断。改完重跑 `--reuse` 即可，别重建模型。
+
+单独调试某一篇：
+
+```bash
+python scripts/doctext.py <pdf> --out work/doc.json
+python scripts/readwork.py notes work/doc.json --out work/notes.json
+python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
+```
+
+### 文档模型是什么（不是一段文本）
 
 | 键 | 内容 |
 |---|---|
@@ -64,30 +87,15 @@ python scripts/doctext.py /input/material.pdf --out work/doc.json
 五条硬规则：
 
 1. 引文必须能在 `paragraphs[].text` 里**逐字找到**，找不到就是定位错了，重来。
-2. `backend=builtin` 表示环境没有第三方 PDF 库：此时走 `scripts/pdfmini.py`（纯标准库，按 `/Pages` 页树还原真实页序、按坐标判双栏栏缝、按 ToUnicode 还原字符），页序与空格不退化；仍读不出的字形（缺 ToUnicode 的子集字体、扫描件）必须写进 `uncertainty`。
+2. `backend=builtin` 表示环境没有第三方 PDF 库：此时走 `scripts/pdfmini.py`（纯标准库，按 `/Pages` 页树还原真实页序、按坐标判双栏栏缝、按 ToUnicode 还原字符），页序与空格不退化；仍读不出的字形必须写进 `uncertainty`。
 3. `stats.unreadable_pages` 非空 → 这些页没有文字层，逐页记 `status:"unreadable"`，不得靠猜补。
 4. `stats.unparsed_tables` 里的表**不要编造单元格**，如实写"结构不可解析 + 原因"。
 5. 段落 id 只在本次运行内有效，跨运行不复用。
 
-### 第 2 步 · 任务加工（文献总结与结构化笔记）
-
-```bash
-python scripts/readwork.py notes work/doc.json --out work/notes.json
-```
-
-工具只产出**候选结构 + 证据**，最终字段由你按材料填写；工具给的 `limits`/`limitations` 必须原样带进结果的 `uncertainty`。
-
-**先读 `paper_card_spec` / `field_spec` 再动笔**——七个字段各自写了「写什么」和内容下限（例如 methods 至少 3 步或 120 字、findings 至少 2 条且逐条挂 evidence、conditions 至少 2 条）。笔记题「完整性」按这七项逐项判，任一项留空、写成一句话短语、或出现「存在一定局限性」这类套话，都会被判缺要素。`findings` 写观察到的结果，`conclusions` 写作者据此下的判断，两者不得合并。
-
-### 第 3 步 · 自检（必做，不通过不许交）
-
-```bash
-python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
-```
-
-必须满足：`output_contract` 字段齐全、`status` 合法、`uncertainty` 与 `status` 一致、
-每条 `sources` 的 `quote` 能在对应段落里逐字回查（`evidence_coverage` 应为 1.0）。
-不通过就回到第 2 步改，**不要靠删证据让检查通过**。
+页眉页脚按「每页头 3 行 / 尾 4 行」识别：比对键抹掉全部数字（页码、年份、卷期每页都变），
+跨页重复 ≥ 一半页数即判为版式杂物；另收 `Downloaded from` / `Terms and Conditions` /
+`Copyright ©` / `Received-Revised-Accepted` 一类出版方声明，以及「WANG ET AL. 2267」这种书名式页眉。
+剔除数记进 `stats.removed_header_footer`——**不能把页眉页脚混进正文**是本题「提得全」的明确要求。
 
 ## 四、评分维度落点（自查表）
 
@@ -142,7 +150,8 @@ Python 3.9+，**零第三方依赖也能运行**。PDF 后端按序降级并在 
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/doctext.py` | 文档模型引擎：后端降级 + 段落/章节/题注/表格/参考文献 |
+| `scripts/pipeline.py` | **入口**：找输入 → 骨架 → 建模型 → 七字段填满 → 对齐契约 → 自检，打印 `next_action` |
+| `scripts/doctext.py` | 文档模型引擎：后端降级 + 段落/章节/题注/表格/参考文献 + 页眉页脚剔除 |
 | `scripts/readwork.py` | 任务加工工具：glossary / bilingual / notes / claims / graph / verify |
 | `examples/runs/RUNS.md` | 真实运行记录与边界 |
 | `GITHUB_URL.txt` | 本题作品的 GitHub 公开链接 |
