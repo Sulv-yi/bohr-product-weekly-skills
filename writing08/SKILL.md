@@ -7,6 +7,22 @@ description: 依据科研材料起草或改写论文引言与相关工作，交�
 
 核心命题：**交付的是能直接进论文的成稿**。题面四问——立得住（背景指向真实脉络与具体问题）、分得清（相关工作按问题/方法/路线分组比较）、说得实（空白由已引文献缺口推出）、对得上（贡献与本文方法图表实验一一对应、引用元数据真实）。规则写得再好，没交出成稿=0 分；只交一段概述，也拿不到"结果完整性/可核验性"的分。
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 何时使用 / 不使用
 
 **使用**：起草或改写引言、研究背景、相关工作、研究空白、贡献陈述；补引用或核对引用；按目标期刊/会议格式改写。
@@ -67,7 +83,7 @@ description: 依据科研材料起草或改写论文引言与相关工作，交�
 
 ### 第 1 步 · 先落骨架（保证四要素齐全）
 ```bash
-python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/output/draft.md
+python "$SKILL_DIR"/scripts/draft_skeleton.py --case /input/case.json --out /app/output/draft.md
 ```
 把背景/相关工作/空白/贡献四段的标题、写作要求、**各段字数下限**和证据槽都生成好。**不要跳过**：即使后续中断，也留下一份结构完整的半成品，而不是空文件。骨架里打印的「篇幅下限」就是 `quality_gate.py` 的判定值，按它写足，不要写成 2-4 句。
 
@@ -84,14 +100,14 @@ python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/
 
 ### 第 5 步 · 落可核验附件（题面要求"每条引用能否回到来源、分组依据与对照能否被独立复核"）
 ```bash
-python <skill_dir>/scripts/build_outputs.py --draft /app/output/draft.md \
+python "$SKILL_DIR"/scripts/build_outputs.py --draft /app/output/draft.md \
     --result /app/output/result.json --outdir /app/output
 ```
 产出三件：`source-map.csv`（claim → file/page/section/quote → 正文位置）、`selfcheck.md`（结构指标 + 未清项）、`preview.pdf`（环境有 pandoc/xelatex 时）。有 PDF 时它本身就是"可目视核验"的证据；没有则如实写明不可用，不声称已渲染。
 
 ### 第 6 步 · 校验（成稿之后，不是代替成稿）
 ```bash
-python <skill_dir>/scripts/validate_result.py /app/output/result.json \
+python "$SKILL_DIR"/scripts/validate_result.py /app/output/result.json \
     --case /input/case.json --text /app/output/draft.md
 ```
 报错逐条修；`--text` 传入成稿，才能把 draft 的结构算进去。仍不达标就留在 `partial` 并把原因写进 `uncertainty`。
