@@ -45,7 +45,7 @@ examples/
   ab-report.md                  A/B 对照结果（含真实编译数据）
   runs/
     REAL-BUILD.md               真实编译记录：环境、A/B 数据、复跑命令、已知边界
-    selftest-build.log          该次编译的原始引擎日志
+    selftest-build.txt          该次编译的原始引擎日志
 ```
 
 ## 设计动机（对应题面四问）
@@ -65,7 +65,7 @@ Python 3.9+ 标准库即可。编译能力取决于环境是否提供 TeX 引擎
 包内带**一次真实编译**的完整证据链：
 
 - `examples/runs/compile-report.json` — 该次编译的 `status=success`、`converged=true`、轮次与告警数
-- `examples/runs/selftest-build.log` — 该次编译的原始 `.log`
+- `examples/runs/selftest-build.txt` — 该次编译的原始 `.log`
 - `examples/runs/REAL-BUILD.md` — 引擎版本、命令、A/B 数据、复跑命令
 
 实测对照（tectonic 0.15.0，两边都实际编译）：
