@@ -10,6 +10,12 @@
 ## 怎么用
 
 ```bash
+python scripts/pipeline.py          # 一条命令：/input/case.json → /app/output（出待译模板 + 复核）
+```
+
+分步执行时：
+
+```bash
 python scripts/doctext.py /input/material.pdf --out work/doc.json
 python scripts/readwork.py glossary work/doc.json --out work/terms.json
 python scripts/readwork.py bilingual work/doc.json --out work/pairs.json
@@ -20,6 +26,7 @@ python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ## 目录
 
 - `SKILL.md` — 完整说明（适用边界、契约、工作流、评分维度落点、异常处理）
+- `scripts/pipeline.py` — 一条命令跑完建模型、术语表、待译模板、复核与 next_action
 - `scripts/doctext.py` — 文档模型引擎（纯标准库可跑）
 - `scripts/readwork.py` — 任务加工与自检工具
 - `references/` — 方法细则（阅读顺序、表格重建、结构识别）
