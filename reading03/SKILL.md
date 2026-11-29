@@ -70,23 +70,40 @@ python scripts/doctext.py /input/material.pdf --out work/doc.json
 4. `stats.unparsed_tables` 里的表**不要编造单元格**，如实写"结构不可解析 + 原因"。
 5. 段落 id 只在本次运行内有效，跨运行不复用。
 
-### 第 2 步 · 任务加工（文献翻译）
+### 第 2 步 · 一条命令出待译模板（省下的预算全用来译）
 
 ```bash
-python scripts/readwork.py glossary work/doc.json --out work/terms.json
-python scripts/readwork.py bilingual work/doc.json --out work/pairs.json
-python scripts/readwork.py bilingual work/doc.json --out work/pairs.json --check work/pairs-filled.json
+python scripts/pipeline.py                     # /input/case.json → /app/output
+python scripts/pipeline.py --reuse             # 复用已建文档模型与术语表
+python scripts/pipeline.py --max-paragraphs 60 # 只取前 60 段正文
 ```
+
+它自己找 PDF（先看 `case.material/pdf/files`，没有就扫输入目录，不预设 `/app/papers` 这种布局），
+然后建文档模型 → 出术语表 → 出待译段落模板（已滤掉参考文献条目、页眉页脚、过短串）→
+把 `translation[].target` 留空的 `/app/output/result.json` 落到盘上 → 打印 `next_action`。
+
+**看到 122 段不要逐段跑脚本**：一次写 20–30 段的 `target`，分几批改完 `result.json`，
+再跑一次 `pipeline.py` 复核。写不动或材料看不清的段落留空并写进 `uncertainty`，不要编。
 
 工具只产出**候选结构 + 证据**，最终字段由你按材料填写；工具给的 `limits`/`limitations` 必须原样带进结果的 `uncertainty`。
 
+`--check` 一次给出四类可机械判定的错，逐类清零再交：
+`untranslated`（整段空译）/ `number|unit|citation|formula_missing`（数值单位引用公式丢失）/
+`term_not_locked`（原文出现术语，译文没用术语表锁定的译名）/ `term_variant`（同一术语在不同段落用了不同写法）。
+同时返回 `coverage`：**未译段落数 > 0 就不算交付完成**，先把 `coverage` 补到 1.0。
+术语表里没填 `translations` 的术语不参与判定（工具不替你猜译名）。
+
 **若任务要求论文卡片或结构化笔记，先读 `paper_card_spec` / `field_spec` 再动笔**——七个字段各自写了「写什么」和内容下限（例如 methods 至少 3 步或 120 字、findings 至少 2 条且逐条挂 evidence）。任一项留空或写成一句话短语，都会被判缺要素；`findings` 是观察到的结果，`conclusions` 是作者据此下的判断，不得合并。**本包主任务是翻译/断言，笔记结构只是辅助产物，不要用它替代交付主体。**
 
-### 第 3 步 · 自检（必做，不通过不许交）
+### 第 3 步 · 自检（重跑第 2 步命令即完成，也可单独跑）
 
 ```bash
+python scripts/pipeline.py                     # 复核译文：术语锁定、数字单位引用公式、覆盖率
 python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ```
+
+`pipeline.py` 会把结论写进 `result.checks`（按 `untranslated` / `number_missing` /
+`term_not_locked` / `term_variant` 分组）。作者行、单位行的角标数字告警会被自动忽略，不用去改。
 
 必须满足：`output_contract` 字段齐全、`status` 合法、`uncertainty` 与 `status` 一致、
 每条 `sources` 的 `quote` 能在对应段落里逐字回查（`evidence_coverage` 应为 1.0）。
@@ -145,6 +162,7 @@ Python 3.9+，**零第三方依赖也能运行**。PDF 后端按序降级并在 
 
 | 文件 | 作用 |
 |---|---|
+| `scripts/pipeline.py` | 一条命令：找 PDF → 文档模型 → 术语表 → 待译模板 → 复核 → `next_action` |
 | `scripts/doctext.py` | 文档模型引擎：后端降级 + 段落/章节/题注/表格/参考文献 |
 | `scripts/readwork.py` | 任务加工工具：glossary / bilingual / notes / claims / graph / verify |
 | `examples/runs/RUNS.md` | 真实运行记录与边界 |
