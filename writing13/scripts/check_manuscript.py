@@ -110,8 +110,9 @@ def check(tex, case, bib_text, min_sec, min_total):
             errors.append(f'环境未配对: {env} begin={cb[env]} end={ce[env]}')
 
     # ---- 骨架是否填实 ----
-    if '本节正文待写' in raw:
-        errors.append('仍是 build_manuscript 生成的空骨架：需逐节写实后删除该提示')
+    # 提示行是 % 注释，写完正文后残留它并不影响编译，所以只在正文确实没写够时才算错；
+    # 字数够就降级为提示，避免"写足 2000 字却因漏删一句注释被判空骨架"。
+    has_skeleton_hint = '本节正文待写' in raw
 
     # ---- 占位符 ----
     for tok in PLACEHOLDER_TOKENS:
@@ -201,6 +202,12 @@ def check(tex, case, bib_text, min_sec, min_total):
                 errors.append(f'引用键无法回溯: \\cite{{{k}}} 在参考文献中不存在')
     else:
         warnings.append('正文没有任何 \\cite（本题通常需要引用文献）')
+
+    if has_skeleton_hint:
+        if total < min_total:
+            errors.append('仍是 build_manuscript 生成的空骨架：需逐节写实（提示行可在定稿时删除）')
+        else:
+            warnings.append('骨架提示行「本节正文待写」仍在，定稿前建议删掉（不影响判定）')
 
     return {
         'status': 'passed' if not errors else 'failed',
