@@ -8,6 +8,22 @@ description: 章节对齐的结构化阅读笔记。要把一篇论文整理成�
 把一份科研 PDF 变成**可用、可核、可复核**的结构化结果。核心不是"输出一段像全文的文本"，
 而是：每个结论都能指回原文页码与段落，每个字段都来自真实文件，读不出的地方明确写出来。
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 一、用途与适用边界
 
 **适用**：要把一篇论文整理成可复用笔记/论文卡片（研究问题、数据、方法条件、主要发现、局限），并要求笔记骨架与论文自身章节一致、每条笔记可回查时使用。
@@ -42,8 +58,8 @@ description: 章节对齐的结构化阅读笔记。要把一篇论文整理成�
 ## 三、工作流（一条命令先跑通，再改写判据）
 
 ```bash
-python scripts/pipeline.py            # /input/case.json → /app/output/result.json
-python scripts/pipeline.py --reuse    # 已建过文档模型时只重排笔记
+python "$SKILL_DIR"/scripts/pipeline.py            # /input/case.json → /app/output/result.json
+python "$SKILL_DIR"/scripts/pipeline.py --reuse    # 已建过文档模型时只重排笔记
 ```
 
 它按序做完六件事：
@@ -65,9 +81,9 @@ python scripts/pipeline.py --reuse    # 已建过文档模型时只重排笔记
 单独调试某一篇：
 
 ```bash
-python scripts/doctext.py <pdf> --out work/doc.json
-python scripts/readwork.py notes work/doc.json --out work/notes.json
-python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
+python "$SKILL_DIR"/scripts/doctext.py <pdf> --out work/doc.json
+python "$SKILL_DIR"/scripts/readwork.py notes work/doc.json --out work/notes.json
+python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ```
 
 ### 文档模型是什么（不是一段文本）
