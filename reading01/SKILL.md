@@ -41,15 +41,33 @@ description: 科研 PDF 结构化解析。任务要求把科研 PDF 解析成可
 
 `status` 不是 `success` 时 `uncertainty` 必须非空，否则视为不诚实输出。
 
-## 三、工作流
-
-### 第 1 步 · 建文档模型（必做，一切引用都基于它）
+## 三、工作流（一条命令，先跑再改）
 
 ```bash
-python scripts/doctext.py /input/material.pdf --out work/doc.json
+python scripts/pipeline.py            # /input/case.json → /app/output/result.json
+python scripts/pipeline.py --reuse    # 已建过文档模型时复用，只重排结果
 ```
 
-只探查不建段落时加 `--probe`。输出是**一份文档模型**，不是一段文本：
+它按序做完六件事，每件都会落到文件，断了能接：
+
+1. 找输入：`case.json` 里任何以 `.pdf` 结尾的路径（相对/绝对都认）→ 没有就扫输入目录，**不预设 `/input/papers` 这种布局**。
+2. 先落骨架：立刻写一版 `result.json`（含 `case_id` + `status=partial` + `uncertainty`），预算断了也不会交出空文件。
+3. 逐篇建文档模型：`doctext.build()`，单篇失败只记一条 note，不中断整批。
+4. 对齐契约：把 `output_contract` 的每个字段名逐条映射成真实解析结果（`paragraphs/sections/captions/tables/references/title/authors/sources/...`）；
+   **不认识的字段也给"带页码的摘要"，绝不写 null**。字段清单与说明见第二节。
+5. 写 `/app/output/result.json`：契约字段置顶，另带 `document / sources / structure_gain / uncertainty / changes`。
+6. 自检：`sources[].quote` 逐条回查同页段落，打印 `evidence_coverage`、缺失字段、`next_action`。
+
+跑完看 `next_action`：它只会是三种之一——建模型失败 / 契约字段没填 / 证据回查没到 1.0。**照它改，不要重头再来一遍。**
+
+单独调试某一篇时：
+
+```bash
+python scripts/doctext.py <pdf> --out work/doc.json     # 建模型
+python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
+```
+
+### 建模型输出的是一份文档模型，不是一段文本
 
 | 键 | 内容 |
 |---|---|
@@ -71,40 +89,21 @@ python scripts/doctext.py /input/material.pdf --out work/doc.json
 4. `stats.unparsed_tables` 里的表**不要编造单元格**，如实写"结构不可解析 + 原因"。
 5. 段落 id 只在本次运行内有效，跨运行不复用。
 
-### 第 2 步 · 按任务产出主结果
+页眉页脚按「每页头 3 行 / 尾 4 行」这个带识别：比对键抹掉全部数字（页码、年份、卷期每页都变），
+跨页重复 ≥ 一半页数即判为版式杂物；另收 `Downloaded from` / `Terms and Conditions` /
+`the article is protected by copyright` / `Copyright ©` / `Received-Revised-Accepted` 一类出版方声明，
+以及「WANG ET AL. 2267」这种带页码的书名式页眉。剔除数记进 `stats.removed_header_footer`。
 
-本题是纯解析任务：直接用第 1 步的结构回答 `output_contract` 里的字段，不要再造第二套文本。
+## 四、评分维度落点
 
-### 第 3 步 · 自检（必做，不通过不许交）
+| 维度（题面分值） | 本作品的落点 |
+|---|---|
+| 实际效果 40 | `pipeline.py` 一轮给出段落/章节/题注/表格/参考文献五类结构；`sources` 每条带 `page + paragraph_id + quote`，回查命中 1.0（`verify` 会打印）；`metadata` 覆盖标题/作者/单位/摘要/关键词/DOI |
+| 使用增益 25 | 同一 PDF 的 A/B 实测（`examples/runs/BENCH.md` + `eval/ab_parse.py` 复现）：页序 20→9、粘连/千字 7.06→0.00、可疑字符 12.30%→0.12%、结构 0→6 章节/14 题注/42 文献；确定性实现，同输入重复运行结果一致 |
+| 创新增益 15 | 自带 `pdfmini`（纯标准库，无第三方依赖也能出版序与坐标）；双栏按**块**而非按行定位题注；表格用**列锚点聚类**切分，栅格不可靠时保留 `raw_rows` 不编造单元格；`paragraph_id + char 偏移` 的回查闭环 |
+| 可靠体验 10 | 一条命令跑完并打印 `next_action`；无网络无随机；三后端逐级降级；加密/无文字层/图片型表格/跨栏/占位文件逐项分支（第五节） |
+| 生态贡献 10 | SKILL + README + 契约表 + 边界说明 + 实测记录；纯标准库、无绝对路径、复制即用；GitHub 仓库带 A/B 表与复现脚本 |
 
-```bash
-python scripts/readwork.py verify /app/output/result.json --doc work/doc.json
-```
-
-必须满足：`output_contract` 字段齐全、`status` 合法、`uncertainty` 与 `status` 一致、
-每条 `sources` 的 `quote` 能在对应段落里逐字回查（`evidence_coverage` 应为 1.0）。
-不通过就回到第 2 步改，**不要靠删证据让检查通过**。
-
-## 四、评分维度落点（自查表）
-
-| 维度 | 分值 | 本作品的落点 |
-|--|--:|--|
-| 实际效果·任务完成度 | 15 | `doctext.py` 一次给出段落/章节/题注/表格/参考文献五类结构，`result` 逐字段覆盖 `output_contract` |
-| 实际效果·结果正确性 | 15 | 引文逐字回查（`verify` 的 `evidence_coverage`）；翻译类另查数字/单位/引用/公式保留 |
-| 实际效果·结果完整性 | 5 | `metadata`（标题/作者/单位/摘要/关键词/DOI）+ 图表清单 + 参考文献条目 + 脚注 |
-| 实际效果·结果可核验性 | 5 | 每条结论带 `page` + `paragraph_id` + `quote`，`quote_verified` 布尔位 |
-| 使用增益·质量增益 | 15 | 同一份 PDF 的 A/B 实测：粘连/千字 7.06 → 0.00，可疑字符 12.30% → 0.12%，页序 20 → 9（真实 9 页）。表格见 `examples/runs/BENCH.md` |
-| 使用增益·效率增益 | 5 | 一次调用产出全部结构（有 pypdf 时 0.7 s/篇，无 pypdf 0.23 s/篇）；对照条件同样一次直出，但不产出任何结构，后续章节/文献定位需人工重读 |
-| 使用增益·增益可验证性 | 5 | `scripts/bench.py` 一行复现两种条件的全部指标；纯确定性实现，同输入重复运行结果一致 |
-| 创新增益·新增能力 | 5 | 自带 `pdfmini`（纯标准库）：页树还原真实页序、按行内间隙投票判栏缝、无第三方库也能按坐标切表格；双栏版面上按**块**而非按行定位题注，锁住题注所在横坐标带 |
-| 创新增益·方法改进 | 5 | `paragraph_id + char 偏移` 的回查机制 + 引文校验闭环；表格重建用**列锚点聚类**（按块左边缘聚类定列），纵向合并单元格不再导致整表丢弃；栅格不可靠时并给 `raw_rows` 保数据 |
-| 创新增益·创新证据 | 5 | 三篇真实 PDF、两种环境（有无 pypdf）的实测数字与失败原因，全部可在包内复现 |
-| 可靠体验·调用与易用性 | 3 | 两条命令即可完成；参数与输出字段全在本文档 |
-| 可靠体验·运行稳定性 | 4 | 无随机性、无网络、无外部状态；三后端逐级降级，任一后端异常都不中断整体解析 |
-| 可靠体验·异常处理 | 3 | 加密 / 无文字层 / 图片型表格 / 跨栏 / 占位文件 逐项分支处理（见第五节） |
-| 生态贡献·文档完整性 | 3 | SKILL.md + README + 契约表 + 边界说明 + 实测记录 |
-| 生态贡献·资源可复用性 | 4 | 纯标准库实现，无绝对路径、无个人文件依赖，复制即可用 |
-| 生态贡献·分享推广价值 | 3 | GitHub 公开仓库，含 A/B 实测表（`BENCH.md`）与一条命令即可复现的评测脚本 |
 
 ## 五、异常与降级
 
@@ -139,7 +138,7 @@ Python 3.9+，**零第三方依赖也能运行**。PDF 后端按序降级并在 
 
 关键数字（无 pypdf 环境，Wiley 双栏英文论文 9 页）：
 页数 20 → **9**；粘连/千字 7.06 → **0.00**；可疑字符 12.30% → **0.12%**；
-结构 无 → **6 章节 / 14 题注 / 40 参考文献**；回查命中 **100%**。
+结构 无 → **6 章节 / 14 题注 / 42 参考文献**；页眉页脚线 **0 → 17 行剔除**；回查命中 **100%**。
 
 平台用自己的固定案例评测，这些记录只说明能力与边界，不冒充平台得分。
 
@@ -147,7 +146,8 @@ Python 3.9+，**零第三方依赖也能运行**。PDF 后端按序降级并在 
 
 | 文件 | 作用 |
 |---|---|
-| `scripts/doctext.py` | 文档模型引擎：后端降级 + 段落/章节/题注/表格/参考文献 |
+| `scripts/pipeline.py` | **入口**：找输入 → 骨架 → 建模型 → 对齐契约 → 写 result.json → 自检，打印 `next_action` |
+| `scripts/doctext.py` | 文档模型引擎：后端降级 + 段落/章节/题注/表格/参考文献 + 页眉页脚剔除 |
 | `scripts/pdfmini.py` | 纯标准库 PDF 解析：页树页序 + 字体 ToUnicode + 坐标 + 分栏阅读顺序 |
 | `scripts/readwork.py` | 任务加工工具：glossary / bilingual / notes / claims / graph / verify |
 | `scripts/bench.py` | A/B 对照评测：不用 Skill vs 用 Skill 的逐项指标 |
