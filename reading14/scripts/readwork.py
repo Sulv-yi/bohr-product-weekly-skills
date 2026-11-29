@@ -241,6 +241,53 @@ _COND = re.compile(
     r"\b(under|at|when|in the presence of|with(?:in)?|for|after|before|"
     r"unless|except|only if)\b[^.;。]{3,60}", re.I)
 
+# ---------------------------------------------------------------------------
+# 断言字段规格。题面把「断言粒度判据、证据最小充分性判据、关系类型受控词表
+# 映射、去重与合并规则」直接写进评分点，所以这些判据必须交给 Agent，
+# 否则它只能对着一个空字段猜。
+# ---------------------------------------------------------------------------
+REL_VOCAB = {
+    "increases": "A 使 B 上升/增强（含 improve、enhance、promote）",
+    "decreases": "A 使 B 下降/抑制（含 reduce、inhibit、suppress）",
+    "causes": "A 导致 B（因果，不是共现）",
+    "enables": "A 使 B 成为可能/可行（含 allow、permit）",
+    "requires": "A 需要 B 作为前提/条件",
+    "uses": "A 采用 B 方法/材料/工具",
+    "compares_with": "A 与 B 对照（需给出比较维度与结果）",
+    "correlates_with": "A 与 B 相关（不得写成因果）",
+    "supports": "A 支持/印证 B 的结论",
+    "contradicts": "A 与 B 结论冲突",
+    "measures": "A 测量了 B（指标/对象）",
+    "composed_of": "A 由 B 组成/包含",
+}
+
+CLAIM_SPEC = {
+    "granularity": "一条断言 = 一个可判真假的主谓宾陈述。含 and/but/因此/同时/"
+                   "以及分号的复合句必须先拆开；把两件事写进一条即粒度不合格。"
+                   "自检问句：这条断言只回答了一个「谁 对 什么 做了什么/在什么条件下」。",
+    "subject": "研究对象的具体名称（材料/方法/模型/指标），不得用「本文」「该研究」"
+               "「上述结果」这类指代——指代在脱离原文后无法判真假。",
+    "relation": "只能取 relation_vocab 中的一个键，不得自造谓词；"
+                "确实无法映射时保留 assertion_text 自然语言形式，并在 needs 写「关系未映射」。",
+    "object": "受影响的量或对象；有数值时必须带单位与取值，且数字与 quote 逐字一致，"
+              "不得四舍五入、不得换单位、不得把区间写成点值。",
+    "conditions": "断言成立的限定条件（温度/时间/配比/样本/设备/尺度）。"
+                  "材料没写就写「材料未声明」并降低 confidence，"
+                  "不得把有条件结论升格为无条件普适结论。",
+    "evidence": "最小充分片段：单独拿出来就能支撑该断言的原文句，不要贴整段。"
+                "quote 必须能在 page + paragraph_id 定位的段落里逐字搜到"
+                "（verify 的 evidence_coverage 会逐条核）。",
+    "confidence": "按证据强度分档并写明依据，不得只写档位："
+                  "high = 原文直接陈述且数值可回查；"
+                  "medium = 原文陈述但条件不全或数值缺失；"
+                  "low = 由多处间接推断、或原文用 may/suggest 等模糊表述。",
+    "needs": "还缺什么才能被无条件引用（如原始数据、对照条件、统计口径）；"
+             "无缺口写「无」。",
+    "dedup": "去重规则：subject+relation+object 三者语义相同即视为同一条，"
+             "保留证据最完整的一条，其余记入 merged_from；"
+             "同一断言在不同条件下成立时不得合并，应各自保留 conditions 分别成条。",
+}
+
 
 def cmd_claims(doc: dict, args) -> dict:
     """把含结论信号的句子拆成候选断言，绑定最小证据片段与适用条件。"""
@@ -271,7 +318,13 @@ def cmd_claims(doc: dict, args) -> dict:
         if len(out) >= args.max:
             break
     return {"source": doc.get("file"), "claim_count": len(out), "claims": out,
+            "claim_spec": CLAIM_SPEC,
+            "relation_vocab": REL_VOCAB,
             "usage": ("逐条判定 subject/relation/object 并补 conditions；"
+                      "**先读 claim_spec 与 relation_vocab 再动笔**："
+                      "relation 只能从受控词表取值，subject 不得用指代，"
+                      "object 的数字必须与 quote 逐字一致，confidence 必须写出依据而非只写档位。"
+                      "复合句先拆分（一条一个主谓宾），重复断言按 claim_spec.dedup 合并并记 merged_from。"
                       "needs 标了缺条件的，不得当作无条件的普遍结论"),
             "limitations": ["断言由信号句拆得，复合句仍需人工再拆一次"]}
 
@@ -407,6 +460,21 @@ def cmd_nanopub(claims: dict, doc: dict | None, args) -> dict:
             },
         })
     return {"count": len(np_list), "nanopublications": np_list,
+            "relation_vocab": REL_VOCAB,
+            "np_spec": {
+                "@id": "urn:np:<claim_id>，一条断言一个 id，不得重复或复用；"
+                       "合并过的断言用保留条目的 id，被合并的 id 记在 merged_from。",
+                "np:assertion": "subject/relation/object 三项齐全才算结构化断言；"
+                                "缺 relation 时只能写 assertion_text，并在 note 注明「未映射」——"
+                                "下游不得把自然语言断言当结构化事实使用。",
+                "np:provenance": "必须同时给 file、sha256、page、paragraph_id、quote 五项；"
+                                 "quote_verified=true 表示该片段已在原文逐字搜到。"
+                                 "缺任一项即视为来源不可回溯。",
+                "np:publicationInfo": "created 用 ISO 日期；assertion_confidence 按 claim_spec.confidence "
+                                      "分档并带依据；creator/license 按实际提交补填，不得留空或写占位。",
+                "conditions": "材料未声明条件的断言必须显式写「材料未声明」，"
+                              "空数组会被读成「无条件成立」，这是最常见的错误。",
+            },
             "limitations": ["PublicationInfo 的创建者信息需按实际提交补填"]}
 
 
