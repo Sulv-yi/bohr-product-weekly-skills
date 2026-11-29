@@ -144,6 +144,55 @@ def cmd_bilingual(doc: dict, args) -> dict:
             "limitations": ["骨架不保证语义边界正确，跨页续段需人工确认"]}
 
 
+def check_terms(pairs: list[dict], glossary: dict) -> list[dict]:
+    """术语一致性：原文出现锁定术语的段落，译文必须用同一个锁定译名。
+
+    只对 glossary 里已经填了 translations 的术语生效：没填译名的术语不猜，
+    避免把术语表不全说成译文错误。
+    """
+    problems = []
+    for t in (glossary.get("terms") or []):
+        en = str(t.get("term") or "").strip()
+        raw = t.get("translations") or []
+        trs = [x.get("zh") or x.get("target") if isinstance(x, dict) else x for x in raw]
+        trs = [str(x).strip() for x in trs if isinstance(x, str) and str(x).strip()]
+        if not en or not trs:
+            continue
+        locked = trs[0]
+        pat = re.compile(r"(?<![A-Za-z])%s(?![A-Za-z])" % re.escape(en), re.I)
+        hits, miss, drift = 0, [], []
+        for r in pairs:
+            if not pat.search(r.get("source") or ""):
+                continue
+            tgt = r.get("target") or ""
+            if not tgt.strip():
+                continue                      # 整段未译已由 untranslated 单独报
+            hits += 1
+            if locked not in tgt:
+                miss.append(r["paragraph_id"])
+            for other in trs[1:]:
+                if other and other in tgt and other != locked:
+                    drift.append({"paragraph_id": r["paragraph_id"], "used": other})
+        if miss:
+            problems.append({"kind": "term_not_locked", "term": en, "locked": locked,
+                             "paragraphs": miss[:6], "paragraphs_total": len(miss),
+                             "source_hits": hits,
+                             "detail": "原文出现该术语，译文未使用术语表锁定的译名"})
+        if drift:
+            problems.append({"kind": "term_variant", "term": en, "locked": locked,
+                             "examples": drift[:6],
+                             "detail": "同一术语在别的段落用了术语表里的其他写法，全篇须统一"})
+    return problems
+
+
+def bilingual_coverage(pairs: list[dict]) -> dict:
+    """译文覆盖率：完整性维度最直接的量化指标。"""
+    n = len(pairs)
+    done = sum(1 for r in pairs if (r.get("target") or "").strip())
+    return {"rows": n, "translated": done,
+            "coverage": round(done / n, 4) if n else 0.0}
+
+
 def check_bilingual(pairs: list[dict]) -> list[dict]:
     problems = []
     for r in pairs:
@@ -492,6 +541,7 @@ def main() -> int:
     g.add_argument("--top", type=int, default=40)
     b = sub.add_parser("bilingual"); b.add_argument("doc"); b.add_argument("--out", required=True)
     b.add_argument("--check", metavar="PAIRS_JSON")
+    b.add_argument("--terms", metavar="GLOSSARY_JSON")
     n = sub.add_parser("notes"); n.add_argument("doc"); n.add_argument("--out", required=True)
     c = sub.add_parser("claims"); c.add_argument("doc"); c.add_argument("--out", required=True)
     c.add_argument("--max", type=int, default=60)
@@ -535,7 +585,15 @@ def main() -> int:
     elif a.cmd == "bilingual":
         out = cmd_bilingual(doc, a)
         if a.check:
-            out["problems"] = check_bilingual(load_doc(a.check).get("rows") or [])
+            rows = load_doc(a.check).get("rows") or []
+            out["coverage"] = bilingual_coverage(rows)
+            out["problems"] = check_bilingual(rows)
+            if a.terms:
+                try:
+                    out["problems"] += check_terms(rows, load_doc(a.terms))
+                except Exception as e:      # 术语表路径错不该让整次检查失败
+                    out.setdefault("notes", []).append(
+                        "术语表未能读取（%s），本次只做了译段与数值核对" % str(e)[:80])
             out["ok"] = not out["problems"]
     elif a.cmd == "notes":
         out = cmd_notes(doc, a)
