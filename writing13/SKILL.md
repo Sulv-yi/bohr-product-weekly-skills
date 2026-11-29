@@ -245,7 +245,7 @@ python scripts/verify_result.py /app/output/result.json --case /input/case.json 
 `SCORING-MAP.md`（评分点 → 证据位置对照，含 60 秒自查命令）。
 
 真实运行证据：`examples/runs/REAL-BUILD.md`（对照数据与复跑命令）、
-`examples/runs/selftest-build.log`（原始引擎日志；PDF 为二进制不入包）、
+`examples/runs/selftest-build.txt`（原始引擎日志；PDF 为二进制不入包）、
 `examples/ab-report.md`（A/B 结论）。
 
 依赖：Python 3.9+ 标准库；编译需环境提供 TeX 引擎（pdflatex/xelatex/lualatex/latexmk/tectonic）与 bibtex/biber，缺失时按上表降级。
