@@ -7,6 +7,22 @@ description: 依据配置文件、实验日志、数据说明等事实底稿，�
 
 核心命题：**交付的是章节成稿本身**。题面四问——写得全（步骤/设置/参数/数据/对照/复现六类齐全）、写得准（取值/版本/划分与配置日志代码一致，不补数值）、做得着（按章节可复做，版本环境种子命令给全）、说得住（缺口显式标注，限制落到具体失效场景）。只交校验脚本或只有主干几句=0 分；六要素并成两三段，也拿不到"完整性/可核验性"的分。
 
+## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+
+本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
+所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
+`can't open file`，这是最常见的一步都没跑起来的原因：
+
+```bash
+ls /skills                                   # 看到 weekly-skill 之类目录
+export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
+python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+```
+
+`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
+或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
+脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+
 ## 适用 / 不适用
 
 适用：从配置/日志/代码说明撰写 Methods、Experimental Setup、参数表、数据集划分、对照实验、复现清单、Limitation。
@@ -49,9 +65,9 @@ description: 依据配置文件、实验日志、数据说明等事实底稿，�
 
 ### 第 1 步 · 先落骨架（保证六要素齐全）
 ```bash
-python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/work/draft_skeleton.json
+python "$SKILL_DIR"/scripts/draft_skeleton.py --case /input/case.json --out /app/work/draft_skeleton.json
 ```
-生成含 steps/setup/parameters/dataset/baselines/reproducibility/limitations 各槽位与来源槽的 JSON 骨架。骨架带的 `_budget` 与每个要素的 `_min_chars` 就是 `quality_gate.py` 的判定值（中文合计 ≥1800 字，steps ≥450、parameters ≥300、其余 ≥250）：**按这个数字写足**，写到「几步短句」会被自己的门槛判不达标。**不要跳过**：即使后续中断也留完整半成品。
+生成含 steps/setup/parameters/dataset/baselines/reproducibility/limitations 各槽位与来源槽的 JSON 骨架。**不要跳过**：即使后续中断也留完整半成品。
 
 ### 第 2 步 · 抽取要素表
 按 `references/element-extraction.md` 把材料抽成结构化表，每类要素一条并附来源：
@@ -64,26 +80,26 @@ python <skill_dir>/scripts/draft_skeleton.py --case /input/case.json --out /app/
 ### 第 3 步 · 填骨架 = 成稿
 写成 `/app/output/section.md`，小节顺序：方法步骤 → 实验设置 → 参数（表格）→ 数据集与划分 → 对照实验 → 可复现性与限制。每个数值/版本/条件必须能在要素表找到来源。
 ```bash
-python <skill_dir>/scripts/align_params.py /app/work/elements.json /app/work/params.json
+python "$SKILL_DIR"/scripts/align_params.py /app/work/elements.json /app/work/params.json
 ```
 抓无来源数值与串位（判 `fabricated_value`）。**写作与核对分离**：先成稿，再逐条对齐，禁止边写边补数值。
 
 ### 第 4 步 · 复现清单 + 缺口追问
 ```bash
-python <skill_dir>/scripts/check_reproducibility.py /app/output/result.json
+python "$SKILL_DIR"/scripts/check_reproducibility.py /app/output/result.json
 ```
 六项（代码版本/环境/种子/命令/数据获取/划分）缺失项写入 `reproducibility_gaps` 与 `uncertainty`；材料不足、配置冲突、参数无来源、版本不明 → `questions_for_author` 显式追问，**blocking 项存在时 status 不能是 success**。限制条件落到具体失效场景。
 
 ### 第 5 步 · 落可核验附件
 ```bash
-python <skill_dir>/scripts/build_outputs.py --draft /app/output/section.md \
+python "$SKILL_DIR"/scripts/build_outputs.py --draft /app/output/section.md \
     --result /app/output/result.json --outdir /app/output
 ```
 产出 `source-map.csv`（要素 → 文件/位置/原句 → 落在哪一节）、`selfcheck.md`（结构指标 + 未清项）、`preview.pdf`（环境有 pandoc/xelatex 时）。有 PDF 即为可目视核验证据；没有则如实写明不可用。
 
 ### 第 6 步 · 校验（成稿之后，不是代替成稿）
 ```bash
-python <skill_dir>/scripts/validate_result.py /app/output/result.json \
+python "$SKILL_DIR"/scripts/validate_result.py /app/output/result.json \
     --case /input/case.json --text /app/output/section.md
 ```
 报错逐条修；`--text` 传入成稿才能把 section.md 的结构算进去。
