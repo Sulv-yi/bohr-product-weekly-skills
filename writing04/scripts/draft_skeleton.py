@@ -12,16 +12,29 @@ import os
 import argparse
 
 ITEMS = [
-    ("manuscript", "可编辑稿件", "交付改后的稿件本体（.md/.docx），逐条列出引用位置变更"),
-    ("citations", "引用定位与匹配", "每条：论断原文 claim + 精确位置 + ref_key + match_basis"),
-    ("deduplication", "去重归并", "merged/kept_separate/pending，每条带可解释判据"),
-    ("numbering", "编号一致性", "正文/文末编号连续、无悬空、无未引用、样式统一"),
-    ("format_conversion", "格式转换", "来源格式→目标格式，字段映射与保留字段清单"),
-    ("sources", "来源快照", "文献库/稿件来源路径与快照记录"),
+    ("manuscript", "可编辑稿件",
+     "交付改后的稿件本体（.md/.docx），正文每处引用都看得见；改动逐条写成「原编号→新编号 / 原句→新句」；"
+     "只交校验报告不交稿件 = 没完成"),
+    ("citations", "引用定位与匹配",
+     "条数 = 稿件内引文处数，逐处一条，不抽样、不四舍五入；每条含 claim（稿件原句，可逐字回查）"
+     "+ claim_location 到句（sec2.p3.s2）+ ref_key + match_basis（写明该文献的哪一部分支撑哪一句：数据/方法/结论）；"
+     "match_basis 禁止写「相关」「一致」「支持了该观点」这类空话"),
+    ("deduplication", "去重归并",
+     "merged / kept_separate / pending 三分齐全，每条带可解释判据（DOI 相同 / 题名近似 / 同作者同年不同题名）；"
+     "判据不足必须进 pending 并写为何不能自动合并，禁止硬合"),
+    ("numbering", "编号一致性",
+     "报三项并给具体编号清单：连续（有无跳号）、悬空（正文有引用而文末无条目）、未引用（文末有条目而正文未引）；"
+     "只写「已检查」不给清单等于没查"),
+    ("format_conversion", "格式转换",
+     "字段映射 ≥5 项（作者/年份/题名/期刊/卷期页/DOI），逐项写「来源字段 → 目标字段」；"
+     "preserved_fields ≥1 项并说明为何易丢（DOI、卷期页、页码区间）；附一条转换后的完整样例条目"),
+    ("sources", "来源快照",
+     "文献库与稿件的路径、格式、条目数、解析失败数；解析失败的条目逐条写原因，不静默丢弃"),
 ]
 
 NOTE = ("说明：本清单是交付骨架，需填入真实产物。所有 【…】 占位在定稿前必须替换为真实内容；"
-        "status=success 时稿件本体、citations、sources 均不得为空。")
+        "status=success 时稿件本体、citations、sources 均不得为空。"
+        "填写顺序：citations 先于 numbering（编号依赖引用集合），deduplication 先于 format_conversion（先定条目再定字段）。")
 
 
 def main():
