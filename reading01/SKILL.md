@@ -8,21 +8,19 @@ description: 科研 PDF 结构化解析。任务要求把科研 PDF 解析成可
 把一份科研 PDF 变成**可用、可核、可复核**的结构化结果。核心不是"输出一段像全文的文本"，
 而是：每个结论都能指回原文页码与段落，每个字段都来自真实文件，读不出的地方明确写出来。
 
-## 0. 路径约定（先读这一条，不然脚本一条都跑不起来）
+## 0. 路径与解释器（第一条就做这个）
 
-本 Skill 由平台装在 `/skills/weekly-skill`（目录名可能是别的，先 `ls /skills` 看一眼）。
-所有命令都用**绝对路径**调用脚本——写成 `python scripts/x.py` 会因工作目录不在 Skill 根而直接
-`can't open file`，这是最常见的一步都没跑起来的原因：
+平台把本 Skill 装在 `/skills/weekly-skill`，Agent 的工作目录是 `/app/work`。所以脚本必须用
+绝对路径，且先探明解释器——镜像里常常只有 `python3`，没有 `python`：
 
 ```bash
-ls /skills                                   # 看到 weekly-skill 之类目录
-export SKILL_DIR=/skills/weekly-skill        # 换成实际目录名
-python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
+export SKILL_DIR=/skills/weekly-skill
+PY=$(command -v python3 || command -v python); echo "PY=$PY"
+$PY "$SKILL_DIR"/scripts/pipeline.py
 ```
 
-`ls /skills` 为空时，用 `python -c "import os,glob;print(glob.glob('/**/SKILL.md',recursive=True))"`
-或 `find / -name SKILL.md -maxdepth 6` 定位本文件所在目录，把它赋给 `SKILL_DIR`。
-脚本之间的 import 用的是 `os.path.dirname(__file__)`，与你从哪个目录调用无关。
+`/skills` 下的目录名若不是 `weekly-skill`，用 `find / -maxdepth 6 -name SKILL.md` 找到后替换
+`SKILL_DIR`。脚本内部 import 走 `os.path.dirname(__file__)`，从哪个目录调用都一样。
 
 ## 一、用途与适用边界
 
@@ -60,8 +58,8 @@ python "$SKILL_DIR"/scripts/pipeline.py      # 所有脚本都这样调
 ## 三、工作流（一条命令，先跑再改）
 
 ```bash
-python "$SKILL_DIR"/scripts/pipeline.py            # /input/case.json → /app/output/result.json
-python "$SKILL_DIR"/scripts/pipeline.py --reuse    # 已建过文档模型时复用，只重排结果
+$PY "$SKILL_DIR"/scripts/pipeline.py            # /input/case.json → /app/output/result.json
+$PY "$SKILL_DIR"/scripts/pipeline.py --reuse    # 已建过文档模型时复用，只重排结果
 ```
 
 它按序做完六件事，每件都会落到文件，断了能接：
@@ -79,8 +77,8 @@ python "$SKILL_DIR"/scripts/pipeline.py --reuse    # 已建过文档模型时复
 单独调试某一篇时：
 
 ```bash
-python "$SKILL_DIR"/scripts/doctext.py <pdf> --out work/doc.json     # 建模型
-python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc work/doc.json
+$PY "$SKILL_DIR"/scripts/doctext.py <pdf> --out work/doc.json     # 建模型
+$PY "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc work/doc.json
 ```
 
 ### 建模型输出的是一份文档模型，不是一段文本
@@ -95,6 +93,8 @@ python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc wor
 | `captions` | 图表题注：label（Figure 1 / 表 2）、页码、所属段落 |
 | `tables` | 表格：表头、行、列数、`row_full_ratio`、`raw_rows`（按行原文）与证据；**每张有题注的表都会出现在数组里**，解析不出栅格的标 `cell_confidence: unparsed` 并在 `limitation` 写明原因，同时进 `stats.unparsed_tables` |
 | `references` | 参考文献条目：首作者、年份、DOI、原文 |
+| `equations` | 公式：编号、页码、原文行、纯文本形式、`math_density`、置信度；无编号时按符号密度识别并标 `medium` |
+| `stats.repeated_lines_dropped` | 被判定为页眉页脚而剔除的行（供复核，不进正文） |
 | `footnotes` | 脚注候选（作者注/基金/通讯地址） |
 
 五条硬规则：
@@ -116,7 +116,7 @@ python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc wor
 |---|---|
 | 实际效果 40 | `pipeline.py` 一轮给出段落/章节/题注/表格/参考文献五类结构；`sources` 每条带 `page + paragraph_id + quote`，回查命中 1.0（`verify` 会打印）；`metadata` 覆盖标题/作者/单位/摘要/关键词/DOI |
 | 使用增益 25 | 同一 PDF 的 A/B 实测（`examples/runs/BENCH.md` + `eval/ab_parse.py` 复现）：页序 20→9、粘连/千字 7.06→0.00、可疑字符 12.30%→0.12%、结构 0→6 章节/14 题注/42 文献；确定性实现，同输入重复运行结果一致 |
-| 创新增益 15 | 自带 `pdfmini`（纯标准库，无第三方依赖也能出版序与坐标）；双栏按**块**而非按行定位题注；表格用**列锚点聚类**切分，栅格不可靠时保留 `raw_rows` 不编造单元格；`paragraph_id + char 偏移` 的回查闭环 |
+| 创新增益 15 | 自带 `pdfmini`（纯标准库，无第三方依赖也能出版序与坐标）；双栏按**块**而非按行定位题注；表格用**列锚点聚类 + 词元分配**切分（`17 750` 这种千分位被抽断的会合回一格，纵向合并单元格留空位而不复制），再加**数值列 / 短行双闸**：整块其实是正文时宁判 `unparsed` 并保留 `raw_rows`，不编造单元格；`paragraph_id + char 偏移` 的回查闭环 |
 | 可靠体验 10 | 一条命令跑完并打印 `next_action`；无网络无随机；三后端逐级降级；加密/无文字层/图片型表格/跨栏/占位文件逐项分支（第五节） |
 | 生态贡献 10 | SKILL + README + 契约表 + 边界说明 + 实测记录；纯标准库、无绝对路径、复制即用；GitHub 仓库带 A/B 表与复现脚本 |
 
@@ -128,7 +128,7 @@ python "$SKILL_DIR"/scripts/readwork.py verify /app/output/result.json --doc wor
 | PDF 加密且需密码 | `status=blocked`，说明需密码/授权版本，不臆测内容 |
 | 无文字层 / 扫描件 | 逐页记 `unreadable_pages`；不 OCR 猜字；需要时说明可接 OCR 分支 |
 | 图片型表格 | 保留题注与位置，`tables` 留空并写原因 |
-| 跨栏/并排表格 | 记 `unparsed_tables`（列数不稳定），不返回错误单元格 |
+| 跨栏/并排表格 | 按栏缝切左右两带各试一遍取完整率高者；仍不稳则记 `unparsed_tables`，不返回错误单元格 |
 | 乱码字体 | 保留原始片段，用相邻段落交叉校验，写进 `uncertainty` |
 | 材料是占位/记录页 | 如实输出其内容并标明"材料不含论文正文" |
 | 超出预算（64 请求 / 900 秒） | 先落 `status=partial` 的完整骨架，再增量补齐 |
@@ -154,7 +154,7 @@ Python 3.9+，**零第三方依赖也能运行**。PDF 后端按序降级并在 
 
 关键数字（无 pypdf 环境，Wiley 双栏英文论文 9 页）：
 页数 20 → **9**；粘连/千字 7.06 → **0.00**；可疑字符 12.30% → **0.12%**；
-结构 无 → **6 章节 / 14 题注 / 42 参考文献**；页眉页脚线 **0 → 17 行剔除**；回查命中 **100%**。
+结构 无 → **6 章节 / 14 题注 / 42 参考文献**；表格 **0/5 → 2/5 可解析**（其余 3 张如实标 unparsed 并保留原文行）；页眉页脚线 **0 → 17 行剔除**；回查命中 **100%**。
 
 平台用自己的固定案例评测，这些记录只说明能力与边界，不冒充平台得分。
 
