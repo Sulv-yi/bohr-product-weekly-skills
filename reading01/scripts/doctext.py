@@ -677,6 +677,93 @@ def page_gutter(chunks: list[dict], min_gap: float = 45.0) -> float | None:
     return at if best >= min_gap else None
 
 
+_NUM_CELL = re.compile(r"^[<>~≈±+\-−]?\s*\d[\d.,\s]*%?$")
+
+
+def _is_num_cell(t: str) -> bool:
+    return bool(_NUM_CELL.match((t or "").strip()))
+
+
+def _cluster_xs(xs: list[float], tol: float = 14.0) -> list[float]:
+    """把横向坐标聚成列边界。同一个单元格里的上下标常常差几点的 x，容差要够大。"""
+    groups: list[list[float]] = []
+    for x in sorted(xs):
+        if groups and x - groups[-1][-1] <= tol:
+            groups[-1].append(x)
+        else:
+            groups.append([x])
+    return [sum(g) / len(g) for g in groups]
+
+
+def _split_tokens(toks: list[str], n: int) -> list[list[str]] | None:
+    """把一行的词切成 n 组，挑「数字列最像数字」的切法。
+
+    表格被抽成一整块文本时（\"BP + BDOa 250 17 775\"），列边界已经丢了，
+    只能靠语义切：数列表必须整体是数字；\"17 750\" 这种千分位被空格断开
+    的，合成一格反而对。枚举切点、按惩罚值取最优，比固定偏移稳。
+    """
+    k = len(toks)
+    if n <= 1:
+        return [toks]
+    if k <= n:
+        return None
+    from itertools import combinations
+    best, best_pen = None, None
+    for cuts in combinations(range(1, k), n - 1):
+        bounds = (0,) + cuts + (k,)
+        groups = [toks[bounds[i]:bounds[i + 1]] for i in range(n)]
+        pen = 0
+        for i, g in enumerate(groups):
+            cell = " ".join(g)
+            if i == 0:
+                pen += 2 if _is_num_cell(cell) else 0
+            elif not _is_num_cell(cell):
+                pen += 2
+            elif len(g) == 2 and re.fullmatch(r"\d{1,2}", g[0]) and re.fullmatch(r"\d{3}", g[1]):
+                pen -= 1
+            elif len(g) > 2:
+                pen += 2
+        if best_pen is None or pen < best_pen:
+            best, best_pen = groups, pen
+    return best
+
+
+def _row_cells_by_anchors(row: list[dict], anchors: list[float]) -> list[str]:
+    """一行的词元 → 各列单元格。"""
+    n = len(anchors)
+    cells = [""] * n
+    toks: list[str] = []
+    for c in sorted(row, key=lambda c: c["x"]):
+        t = (c.get("text") or "").strip()
+        if t:
+            toks.extend(t.split())
+    if not toks:
+        return cells
+    if len(toks) == n:
+        return toks
+    if len(toks) < n:
+        # 纵向合并单元格的行：首块明显靠右，说明左侧列沿用上一行
+        if row[0]["x"] > anchors[0] + 18:
+            cells[n - len(toks):] = toks
+        else:
+            cells[:len(toks)] = toks
+        return cells
+    groups = _split_tokens(toks, n)
+    if groups and len(groups) == n:
+        return [" ".join(g) for g in groups]
+    cells[0] = " ".join(toks)
+    return cells
+
+
+def _anchors_for_block(block: list[list[dict]]) -> list[float]:
+    """列边界：取词块最多的那一行（通常是表头）做参考，聚不出两列再退回全表聚类。"""
+    ref = max(block, key=lambda r: len(r))
+    anchors = _cluster_xs([c["x"] for c in ref], tol=14.0)
+    if len(anchors) < 2:
+        anchors = _columns_by_anchor(block)
+    return anchors
+
+
 def _grid_from_band(band: list[dict], label: str) -> dict | None:
     """在一段同栏的块里：找到题注行 → 向下取表格块 → 按列锚点切栅格。"""
     rows_all = _rows_from_chunks(band, y_tol=4.0)
@@ -694,18 +781,47 @@ def _grid_from_band(band: list[dict], label: str) -> dict | None:
             break
     if len(block) < 2:
         return None
-    anchors = _columns_by_anchor(block)
+    anchors = _anchors_for_block(block)
     if not (2 <= len(anchors) <= 14):
         return None
-    grid = [_assign_to_anchors(r, anchors) for r in block]
-    used = [i for i in range(len(anchors)) if any(g[i] for g in grid)]
+    grid = [_row_cells_by_anchors(r, anchors) for r in block]
+    # 一列只在表头出现过，多半是上下标被拆出来的碎片，不算独立列
+    used = [i for i in range(len(anchors))
+            if sum(1 for g in grid if g[i]) >= 2 or i == 0]
     if len(used) < 2:
         return None
     grid = [[g[i] for i in used] for g in grid]
     ncol = len(used)
+    # 表头裁剪：题注下面常先混进一两行正文/小标题（题注在版面上位于表下），
+    # 真正的表头是「块数最多且每格都短」的那一行，它之前的行一律丢掉。
+    head = 0
+    best_chunks = 0
+    for i, r in enumerate(block):
+        words = [len((c.get("text") or "").split()) for c in r]
+        if len(r) >= 2 and max(words or [0]) <= 6 and len(r) > best_chunks:
+            head, best_chunks = i, len(r)
+    if head:
+        block = block[head:]
+        grid = grid[head:]
+    # 数值列闸：真表格至少有一列是数字（实验数据、参数、计数都算）。
+    # 一列数字都没有的块，多半是正文被切开，硬交会变成编造单元格。
+    def _num_share(col: list[str]) -> float:
+        vals = [v for v in col if v]
+        if not vals:
+            return 0.0
+        return sum(1 for v in vals if _is_num_cell(v)) / len(vals)
+    num_cols = [j for j in range(ncol) if _num_share([g[j] for g in grid[1:]]) >= 0.6]
+    if not num_cols and len(grid) > 3:
+        return None
+    # 行要短：表格行是「标签 + 几个值」，一行十几词的是正文句子被切开
+    body = grid[1:]
+    short = sum(1 for r in body if len(" ".join(r).split()) <= 8)
+    if body and short < len(body) * 0.5:
+        return None
     filled = [sum(1 for t in g if t) for g in grid]
-    ragged = sum(1 for f in filled if f < ncol)
-    ratio = round(1 - ragged / max(1, len(grid)), 2)
+    core = filled[1:] or filled          # 首行是表头，不参与完整率
+    ragged = sum(1 for f in core if f < ncol)
+    ratio = round(1 - ragged / max(1, len(core)), 2)
     return {"grid": grid, "anchors": [anchors[i] for i in used], "block": block,
             "ratio": ratio, "ncol": ncol, "ragged": ragged,
             "dropped": len(anchors) - ncol}
@@ -1117,6 +1233,85 @@ def _clean_title_line(t: str) -> tuple[str, bool]:
     return s.strip(), cut
 
 
+_EQ_NUM = re.compile(r"[\(\[]\s*(\d{1,3}(?:[.\-]\d{1,3})?)\s*[\)\]]\s*$")
+# 数学符号：希腊字母、运算符、上下标、求和积分、比例式
+_MATH_CH = set("=+−-±×÷∑∏∫√≈≠≤≥∞∂∇αβγδεζηθικλμνξοπρστυφχψωΓΔΘΛΞΠΣΦΨΩ^_{}<>")
+
+
+def _math_density(t: str) -> float:
+    core = [c for c in t if not c.isspace()]
+    if len(core) < 6:
+        return 0.0
+    math = sum(1 for c in core if c in _MATH_CH)
+    digits = sum(1 for c in core if c.isdigit())
+    return (math + 0.5 * digits) / len(core)
+
+
+def build_equations(paragraphs: list[dict]) -> list[dict]:
+    """逐条识别带编号的公式，给出原文与可继续处理的纯文本形式。
+
+    判定要同时满足两条才算数：有编号 `(1)` / `(2.3)`，或数学符号密度够高。
+    单看 "=" 会把正文里的 "N = 3" 误判成公式；单看编号又会把 "(1) 见上节" 当成公式。
+    所以编号为主判据，密度作辅助：编号 + 密度 >= 0.15，或无编号但密度 >= 0.35 且含 =。
+    """
+    out = []
+    for p in paragraphs:
+        t = (p.get("text") or "").strip()
+        if len(t) < 8 or len(t) > 400:
+            continue
+        m = _EQ_NUM.search(t)
+        dens = _math_density(t)
+        has_eq = "=" in t or "≈" in t or "∝" in t
+        if m and dens >= 0.15:
+            conf = "high"
+        elif has_eq and dens >= 0.35:
+            conf = "medium"
+        else:
+            continue
+        body = t[:m.start()].strip() if m else t
+        out.append({
+            "id": "eq-%s" % p["id"],
+            "number": (m.group(1) if m else None),
+            "page": p.get("page"),
+            "paragraph_id": p.get("id"),
+            "raw": t,
+            "text": re.sub(r"\s+", " ", body),
+            "math_density": round(dens, 2),
+            "confidence": conf,
+            "note": ("编号与原文一致" if m else "无编号，按符号密度识别，需人工确认"),
+        })
+        p["kind"] = "equation"
+    return out
+
+
+_ARTICLE_TAG = re.compile(
+    r"^(?:RESEARCH ARTICLES?|REVIEW ARTICLES?|ORIGINAL ARTICLES?|FULL PAPER|"
+    r"SHORT COMMUNICATION|COMMUNICATION|MINIREVIEW|RESEARCH NOTE|LETTER|"
+    r"PERSPECTIVE|ARTICLE|研究论文|综述|研究简报)\b[\s:：\-–—]*", re.I)
+_AUTHOR_TAIL = re.compile(
+    r"\s*(?:Received|Accepted|Published|Revised|DOI|https?://|©|Copyright)\b.*$", re.I)
+
+
+def _clean_authors(t: str, title: str | None) -> str:
+    """作者行常与栏目标记、标题挤在同一行，直接取整行会把标题当作者。
+
+    先剥掉 `RESEARCH ARTICLE` 这类栏目标记，再把标题从前缀里切掉，
+    最后截掉 `Received/Accepted/©` 之后的出版信息。
+    """
+    t = _ARTICLE_TAG.sub("", (t or "").strip()).strip()
+    if title:
+        nt = re.sub(r"\s+", " ", title).strip().rstrip(".。")
+        low = t.lower()
+        nl = nt.lower()
+        if len(nl) > 12 and low.startswith(nl):
+            t = t[len(nt):].strip(" .–—-,;:|")
+        elif len(nl) > 12 and nl in low:
+            i = low.find(nl)
+            t = t[i + len(nt):].strip(" .–—-,;:|")
+    t = _AUTHOR_TAIL.sub("", t).strip()
+    return t[:400] or None
+
+
 def build_metadata(paragraphs: list[dict], captions: list[dict]) -> dict:
     head_paras = [p for p in paragraphs[:6] if not p["is_heading"]]
     title, title_conf, title_src = None, "low", None
@@ -1143,7 +1338,7 @@ def build_metadata(paragraphs: list[dict], captions: list[dict]) -> dict:
         if authors is None and re.search(r"[A-Z][a-z]+ [A-Z][a-z]+", t) and len(t) < 400 \
                 and not re.search(r"abstract|摘要", t, re.I):
             if re.search(r"[,;]|\band\b|、|\d", t):
-                authors = t[:400]
+                authors = _clean_authors(t, title)
                 continue
         if authors and affil is None and re.search(
                 r"(universit|institut|college|laborator|大学|学院|研究所|实验)", t, re.I):
@@ -1281,6 +1476,7 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
     tables = build_tables(path, captions, stats, got.get("pages_chunks"))
     references = build_references(paragraphs, stats)
     footnotes = build_footnotes(paragraphs)
+    equations = build_equations(paragraphs)
     metadata = build_metadata(paragraphs, captions)
 
     plain = "\n\n".join(p["text"] for p in paragraphs)
@@ -1292,6 +1488,7 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
         "tables_parsed": sum(1 for t in tables if t.get("cell_confidence") != "unparsed"),
         "tables_unparsed": len(stats["unparsed_tables"]),
         "footnotes": len(footnotes),
+        "equations": len(equations),
         "readable_ratio": round(
             (len(pages_text) - len(stats["unreadable_pages"])) / max(1, len(pages_text)), 3),
     })
@@ -1305,6 +1502,7 @@ def build(path: str, keep_hf: bool = False, probe_only: bool = False) -> dict:
         "sections": sections, "paragraphs": paragraphs,
         "captions": captions, "tables": tables,
         "references": references, "footnotes": footnotes,
+        "equations": equations,
         "plain_text": plain,
         "elapsed_ms": int((time.time() - t0) * 1000),
     }
