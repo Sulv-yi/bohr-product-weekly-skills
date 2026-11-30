@@ -176,6 +176,8 @@ def map_field(name: str, doc: dict) -> object:
         return doc.get("references") or []
     if any(k in n for k in ("footnote", "脚注")):
         return doc.get("footnotes") or []
+    if any(k in n for k in ("equation", "formula", "math", "公式", "等式")):
+        return doc.get("equations") or []
     if any(k in n for k in ("title", "标题")):
         return md.get("title")
     if any(k in n for k in ("author", "作者")):
@@ -223,6 +225,7 @@ def structure_gain(doc: dict) -> dict:
             "tables_parsed": st.get("tables_parsed", 0),
             "tables_unparsed": st.get("tables_unparsed", 0),
             "references": len(doc.get("references") or []),
+            "equations": len(doc.get("equations") or []),
             "paragraphs_with_page": sum(1 for p in (doc.get("paragraphs") or []) if p.get("page")),
             "baseline_had": "无（纯文本流没有段落/章节/题注/表格边界）"}
 
@@ -235,6 +238,8 @@ def uncertainty(doc: dict) -> list[str]:
     for t in (st.get("unparsed_tables") or [])[:6]:
         out.append("%s（第 %s 页）未切分出可靠栅格：%s"
                    % (t.get("label"), t.get("page"), t.get("reason")))
+    if st.get("equations", 0) == 0:
+        out.append("全文未检出带编号公式：材料是图表型/化学式论文，公式以图片呈现，未做猜测重建")
     if doc.get("backend") == "builtin":
         out.append("环境无 pypdf/pdftotext，走内置解析，个别字体缺 ToUnicode 时可能丢字")
     if not out:
@@ -249,7 +254,9 @@ def summary(doc: dict) -> dict:
             "headings": st.get("headings"), "captions": st.get("captions"),
             "tables_parsed": st.get("tables_parsed"),
             "references": st.get("reference_entries"),
-            "header_footer_removed": st.get("removed_header_footer")}
+            "equations": st.get("equations", 0),
+            "header_footer_removed": st.get("removed_header_footer"),
+            "layout_noise_dropped": (st.get("repeated_lines_dropped") or [])[:8]}
 
 
 # ------------------------------------------------------------------ 主流程
@@ -345,14 +352,16 @@ def main() -> int:
         "tables": doc.get("tables") or [],
         "references": doc.get("references") or [],
         "footnotes": doc.get("footnotes") or [],
+        "equations": doc.get("equations") or [],
         "metadata": doc.get("metadata") or {},
         "sources": _sources(doc),
         "structure_gain": structure_gain(doc),
         "uncertainty": uncertainty(doc),
-        "changes": ["pipeline.py：%d 篇 → %d 段落 / %d 章节 / %d 题注 / %d 表（%d 张未切分）"
+        "changes": ["pipeline.py：%d 篇 → %d 段落 / %d 章节 / %d 题注 / %d 表（%d 张未切分）/ %d 公式 / 剔除页眉页脚 %d 行"
                     % (len(docs), st.get("paragraphs", 0), st.get("headings", 0),
                        st.get("captions", 0), len(doc.get("tables") or []),
-                       st.get("tables_unparsed", 0))],
+                       st.get("tables_unparsed", 0), st.get("equations", 0),
+                       st.get("removed_header_footer", 0))],
         "papers": [summary(d) for d in docs],
     }
     for k, v in body.items():
