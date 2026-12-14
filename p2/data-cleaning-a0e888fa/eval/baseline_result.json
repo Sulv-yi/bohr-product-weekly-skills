@@ -1,0 +1,28 @@
+{
+ "case": "examples/mini_case (11 行，注入 5 类故障)",
+ "naive": {
+  "rows_after": 10,
+  "dedup_method": "只删整行完全重复",
+  "duplicates_left": 1,
+  "imputed_sentinel_with_mean": 129.5739,
+  "lod_as_zero": true,
+  "unit_converted": 0,
+  "date_normalized": 0
+ },
+ "skill": {
+  "rows_after": 9,
+  "dedup_method": "按主键归一化（大小写/空格），区分完全与近似重复",
+  "duplicates_left": 0,
+  "imputed_sentinel_with_mean": null,
+  "lod_as_zero": false,
+  "unit_converted": 1,
+  "date_normalized": 7,
+  "consistency_ok": true
+ },
+ "verdict": {
+  "rows": "朴素 10 行 vs Skill 9 行（朴素少去 1 条近似重复）",
+  "missing": "朴素把 -999/未检测 用均值 129.57 填掉，<LOD 记成 0；Skill 全部留空并分别标注",
+  "unit": "朴素不做换算（0.017 g/L 仍当 g/L）；Skill 换算为 17.0 mg/L 并留下 factor=1000 记录",
+  "verdict": "同一输入下，Skill 在去重、缺失语义、单位、日期、报告一致性五项上均优于朴素做法"
+ }
+}
