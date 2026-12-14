@@ -1,0 +1,285 @@
+{
+ "case_id": "mini-case-001",
+ "status": "complete",
+ "summary": {
+  "n_tables": 1,
+  "n_rows_input": 11,
+  "n_rows_kept": 9,
+  "n_duplicates": 2,
+  "n_conversions": 1,
+  "n_fields": 6
+ },
+ "tables": [
+  {
+   "name": "sample",
+   "n_rows_input": 11,
+   "n_rows_kept": 9,
+   "n_duplicates": 2,
+   "n_fields": 6,
+   "fields": [
+    "sample_id",
+    "analyte",
+    "value",
+    "unit",
+    "measured_at",
+    "batch"
+   ],
+   "col_kind": {
+    "sample_id": "text",
+    "analyte": "text",
+    "value": "numeric",
+    "unit": "text",
+    "measured_at": "date",
+    "batch": "text"
+   },
+   "conversions": [
+    {
+     "row": 5,
+     "field": "value",
+     "original_value": 0.017,
+     "original_unit": "g/L",
+     "converted_value": 17.0,
+     "converted_unit": "mg/L",
+     "factor": 1000.0
+    }
+   ],
+   "dup_groups": [
+    {
+     "key": [
+      "s-001"
+     ],
+     "rows": [
+      1,
+      8
+     ],
+     "kind": "exact"
+    },
+    {
+     "key": [
+      "s-002"
+     ],
+     "rows": [
+      2,
+      9
+     ],
+     "kind": "near"
+    }
+   ],
+   "n_conversions": 1,
+   "cleaned_csv": "cleaned_sample.csv",
+   "raw_snapshot_csv": "raw_snapshot_sample.csv",
+   "encoding": "utf-8-sig",
+   "delimiter": ",",
+   "notes": [
+    "检测到 UTF-8 BOM"
+   ]
+  }
+ ],
+ "cleaned_tables": [
+  "cleaned_sample.csv"
+ ],
+ "anomalies": [
+  {
+   "type": "duplicate",
+   "table": "sample",
+   "rows": [
+    1,
+    8
+   ],
+   "kind": "exact"
+  },
+  {
+   "type": "duplicate",
+   "table": "sample",
+   "rows": [
+    2,
+    9
+   ],
+   "kind": "near"
+  },
+  {
+   "type": "unit_converted",
+   "table": "sample",
+   "row": 5,
+   "field": "value",
+   "original_value": 0.017,
+   "original_unit": "g/L",
+   "converted_value": 17.0,
+   "converted_unit": "mg/L",
+   "factor": 1000.0
+  },
+  {
+   "type": "missing",
+   "table": "sample",
+   "field": "value",
+   "count": 1,
+   "kind": "sentinel"
+  },
+  {
+   "type": "missing",
+   "table": "sample",
+   "field": "value",
+   "count": 1,
+   "kind": "not_measured"
+  },
+  {
+   "type": "missing",
+   "table": "sample",
+   "field": "value",
+   "count": 1,
+   "kind": "below_detection"
+  },
+  {
+   "type": "missing",
+   "table": "sample",
+   "field": "value",
+   "count": 1,
+   "kind": "blank"
+  },
+  {
+   "type": "out_of_range_high",
+   "table": "sample",
+   "field": "value",
+   "count": 1
+  },
+  {
+   "type": "ambiguous_date",
+   "table": "sample",
+   "field": "measured_at",
+   "count": 1
+  },
+  {
+   "type": "unparsed_date",
+   "table": "sample",
+   "field": "measured_at",
+   "count": 1
+  }
+ ],
+ "uncertainty": [],
+ "workorder": null,
+ "no_imputation": true,
+ "rules": {
+  "key": [
+   "sample_id"
+  ],
+  "field_rule_count": 6
+ },
+ "output_contract": {
+  "cleaned_table": [
+   "cleaned_sample.csv"
+  ],
+  "quality_report": "quality_report.json",
+  "anomalies": [
+   {
+    "type": "duplicate",
+    "table": "sample",
+    "rows": [
+     1,
+     8
+    ],
+    "kind": "exact"
+   },
+   {
+    "type": "duplicate",
+    "table": "sample",
+    "rows": [
+     2,
+     9
+    ],
+    "kind": "near"
+   },
+   {
+    "type": "unit_converted",
+    "table": "sample",
+    "row": 5,
+    "field": "value",
+    "original_value": 0.017,
+    "original_unit": "g/L",
+    "converted_value": 17.0,
+    "converted_unit": "mg/L",
+    "factor": 1000.0
+   },
+   {
+    "type": "missing",
+    "table": "sample",
+    "field": "value",
+    "count": 1,
+    "kind": "sentinel"
+   },
+   {
+    "type": "missing",
+    "table": "sample",
+    "field": "value",
+    "count": 1,
+    "kind": "not_measured"
+   },
+   {
+    "type": "missing",
+    "table": "sample",
+    "field": "value",
+    "count": 1,
+    "kind": "below_detection"
+   },
+   {
+    "type": "missing",
+    "table": "sample",
+    "field": "value",
+    "count": 1,
+    "kind": "blank"
+   },
+   {
+    "type": "out_of_range_high",
+    "table": "sample",
+    "field": "value",
+    "count": 1
+   },
+   {
+    "type": "ambiguous_date",
+    "table": "sample",
+    "field": "measured_at",
+    "count": 1
+   },
+   {
+    "type": "unparsed_date",
+    "table": "sample",
+    "field": "measured_at",
+    "count": 1
+   }
+  ],
+  "field_rules": "field_rules.json",
+  "run_log": "run_log.json"
+ },
+ "cleaned_table": [
+  "cleaned_sample.csv"
+ ],
+ "quality_report": "quality_report.json",
+ "field_rules": "field_rules.json",
+ "run_log": "run_log.json",
+ "consistency_check": {
+  "ok": true,
+  "checks": [
+   {
+    "check": "sample.n_rows_kept",
+    "report": 9,
+    "recomputed": 9,
+    "ok": true
+   },
+   {
+    "check": "sample.n_missing_total",
+    "report": 4,
+    "recomputed": 4,
+    "ok": true
+   }
+  ]
+ },
+ "artifacts": {
+  "cleaned_tables": [
+   "cleaned_sample.csv"
+  ],
+  "quality_report_path": "quality_report.json",
+  "field_rules_path": "field_rules.json",
+  "run_log_path": "run_log.json",
+  "script_path": "scripts/clean.py"
+ },
+ "_note": "示意输出：来自 examples/mini_case 的最小示例，不是平台正式案例的结果"
+}
