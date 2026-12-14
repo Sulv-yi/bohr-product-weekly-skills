@@ -1,0 +1,12 @@
+﻿sample_id,analyte,value,unit,measured_at,batch
+S-001,glucose,12.5,mg/L,2026/12/01,B1
+S-002,glucose,15.2,mg/L,2026/12/02,B1
+S-003,glucose,-999,mg/L,2026/12/03,B1
+S-004,glucose,未检测,mg/L,2026/12/04,B2
+S-005,glucose,<LOD,mg/L,2026/12/05,B2
+S-006,glucose,0.017,g/L,01/12/2026,B2
+S-007,glucose, ,mg/L,2026年12月7日,B2
+S-001,glucose,12.5,mg/L,2026/12/01,B1
+s-002 ,glucose,15.2,mg/L,2026/12/02,B1
+S-008,glucose,850,mg/L,2026-12-08,B3
+S-009,glucose,14.1,mg/L,not a date,B3
