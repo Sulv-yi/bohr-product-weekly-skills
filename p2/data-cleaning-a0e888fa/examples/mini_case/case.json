@@ -1,0 +1,11 @@
+{
+  "case_id": "mini-case-001",
+  "task": "对 sample.csv 做科研数据清洗：识别缺失、异常、重复，统一单位与日期，并给出字段级质量报告。",
+  "output_contract": {
+    "cleaned_table": "清洗后的主表",
+    "quality_report": "字段级质量报告",
+    "anomalies": "异常与缺失说明",
+    "field_rules": "字段级规则表",
+    "run_log": "运行日志与输入哈希"
+  }
+}
