@@ -1,0 +1,2 @@
+table,row,field,original_value,original_unit,converted_value,converted_unit,factor
+sample,5,value,0.017,g/L,17.0,mg/L,1000.0
