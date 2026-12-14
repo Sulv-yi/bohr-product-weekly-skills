@@ -1,6 +1,9 @@
 # Bohrium Product Weekly Contest - Skills
 
 Agent Skills for the Bohrium Product Weekly Contest (BUCT station), by Sulv-yi (Yi Sulu).
+Every directory below is public and readable without logging in.
+
+## 第一期（product-arena 全国产品周赛·北化站）
 
 | Directory | Challenge | ID |
 |---|---|---|
@@ -10,4 +13,17 @@ Agent Skills for the Bohrium Product Weekly Contest (BUCT station), by Sulv-yi (
 | `reading03/` | 文献翻译 | product-arena-01-5a9928c1 |
 | `writing09/` | 方法与实验章节写作 | product-arena-05-64faa4a2 |
 
-Each directory is a standalone Agent Skill with SKILL.md, rule references, validation scripts and a minimal example.
+## 第二期（P2，科研数据分析 · 科研绘图 · 学术 PPT）
+
+| Directory | Challenge | ID |
+|---|---|---|
+| `p2/data-cleaning-a0e888fa/` | 科研数据清洗与处理 | challenge-a0e888fa |
+| `p2/stats-analysis-c0e1e220/` | 统计分析与结果解读 | challenge-c0e1e220 |
+
+Each directory is a standalone Agent Skill with `SKILL.md`, rule references, validation scripts
+and a minimal example; the P2 entries additionally carry a `SUBMISSION.md` and a `GITHUB_URL.txt`
+pointing at the directory itself.
+
+## License
+
+MIT, see `LICENSE`.
