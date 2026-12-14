@@ -1,0 +1,11 @@
+{
+  "fields": {
+    "sample_id": {"role": "key", "type": "string"},
+    "analyte": {"type": "category"},
+    "value": {"unit": "mg/L", "min": 0, "max": 500, "type": "numeric"},
+    "unit": {"type": "category"},
+    "measured_at": {"type": "date"},
+    "batch": {"type": "category"}
+  },
+  "key": ["sample_id"]
+}
