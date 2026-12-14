@@ -1,0 +1,23 @@
+{
+ "case_id": "mini-case-001",
+ "version": "1.0.0",
+ "argv": [
+  "scripts/clean.py",
+  "--input",
+  "examples/mini_case",
+  "--work",
+  "D:/Tmp/w1",
+  "--output",
+  "examples/mini_case_expected"
+ ],
+ "input_dir": "examples/mini_case",
+ "generated_at": "2026-12-14T17:09:58",
+ "elapsed_s": 0.04,
+ "inputs": [
+  {
+   "file": "sample.csv",
+   "sha256_16": "3d2a5016170e5923"
+  }
+ ],
+ "python": "3.13.14"
+}
