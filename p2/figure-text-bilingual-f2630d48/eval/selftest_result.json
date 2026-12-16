@@ -1,0 +1,828 @@
+{
+  "schema_version": "1.0",
+  "suite": "challenge-f2630d48 synthetic core-script selftest",
+  "scope": "Synthetic functional verification only; no official score, benchmark, OCR accuracy, or model-performance claim.",
+  "scripts_exercised": [
+    "scripts/audit_labels.py",
+    "scripts/check_preservation.py",
+    "scripts/finalize_result.py"
+  ],
+  "environment": {
+    "python": "3.12.4",
+    "pillow": "12.2.0"
+  },
+  "observation_provenance": "Observed strings are explicit human/agent visual-transcription fixtures; no OCR was run.",
+  "runtime_artifacts": {
+    "generated_image_count": 15,
+    "storage": "system temporary directory outside package",
+    "cleanup_verified": true,
+    "images_retained_in_package": 0
+  },
+  "cases": [
+    {
+      "id": "success_multilingual_nfc_contract",
+      "description": "Passing zh/en/bilingual labels, NFC-equivalent text, target-only edit, and complete result contract.",
+      "assertions": [
+        {
+          "name": "audit_cli_success_exit",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "preservation_cli_success_exit",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "multilingual_audit_all_pass",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "audit_check_schema",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "expected_label_count",
+          "required": 6,
+          "measured": 6,
+          "pass": true
+        },
+        {
+          "name": "language_zh",
+          "required": "zh",
+          "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "language_en",
+          "required": "en",
+          "measured": "en",
+          "pass": true
+        },
+        {
+          "name": "language_bi",
+          "required": "bilingual",
+          "measured": "bilingual",
+          "pass": true
+        },
+        {
+          "name": "language_nfc",
+          "required": "en",
+          "measured": "en",
+          "pass": true
+        },
+        {
+          "name": "language_en_greek",
+          "required": "en",
+          "measured": "en",
+          "pass": true
+        },
+        {
+          "name": "language_zh_greek",
+          "required": "zh",
+          "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "nfc_equivalence_passes",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "nfc_original_decomposed_string_retained",
+          "required": "Café",
+          "measured": "Café",
+          "pass": true
+        },
+        {
+          "name": "nfc_original_composed_expected_retained",
+          "required": "Café",
+          "measured": "Café",
+          "pass": true
+        },
+        {
+          "name": "nfc_original_forms_remain_distinct",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "nfc_normalized_forms_match",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "ocr_not_claimed",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "visual_provenance_retained",
+          "required": "human_visual_transcription",
+          "measured": "human_visual_transcription",
+          "pass": true
+        },
+        {
+          "name": "font_note_retained",
+          "required": "about 10 px",
+          "measured": "about 10 px",
+          "pass": true
+        },
+        {
+          "name": "contrast_note_retained",
+          "required": "dark on light",
+          "measured": "dark on light",
+          "pass": true
+        },
+        {
+          "name": "target_only_edit_preserved_outside",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "target_only_edit_diff_count",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "target_only_edit_max_channel",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "target_only_edit_diff_bbox",
+          "required": null,
+          "measured": null,
+          "pass": true
+        },
+        {
+          "name": "mask_area_pixels_real",
+          "required": 312,
+          "measured": 312,
+          "pass": true
+        },
+        {
+          "name": "mask_area_ratio_real",
+          "required": 0.028888888888888888,
+          "measured": 0.028888888888888888,
+          "pass": true
+        },
+        {
+          "name": "no_resize_flag",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "finalize_cli_success_exit",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "result_success",
+          "required": "success",
+          "measured": "success",
+          "pass": true
+        },
+        {
+          "name": "result_all_pass",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "case_id_preserved",
+          "required": "synthetic-success-001",
+          "measured": "synthetic-success-001",
+          "pass": true
+        },
+        {
+          "name": "output_contract_object_verbatim",
+          "required": {
+            "updated_image": "更新后的图片（expected.png）",
+            "label_audit": "标签核对结果 JSON",
+            "preservation": "非目标区域像素保持报告",
+            "result_metadata": "result.json",
+            "language": "bilingual"
+          },
+          "measured": {
+            "updated_image": "更新后的图片（expected.png）",
+            "label_audit": "标签核对结果 JSON",
+            "preservation": "非目标区域像素保持报告",
+            "result_metadata": "result.json",
+            "language": "bilingual"
+          },
+          "pass": true
+        },
+        {
+          "name": "all_contract_keys_promoted",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "artwork_mapped_to_actual",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "label_audit_mapped_to_actual",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "preservation_mapped_to_actual",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "result_filename_mapped",
+          "required": "result.json",
+          "measured": "result.json",
+          "pass": true
+        },
+        {
+          "name": "unmapped_value_preserved",
+          "required": "bilingual",
+          "measured": "bilingual",
+          "pass": true
+        },
+        {
+          "name": "sources_present",
+          "required": 4,
+          "measured": 4,
+          "pass": true
+        },
+        {
+          "name": "source_paths_relative",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "uncertainty_present",
+          "required": true,
+          "measured": true,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 41,
+        "passed": 41,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "typo_missing_extra",
+      "description": "Reject a typo, a missing observed label, and an unplanned extra label.",
+      "assertions": [
+        {
+          "name": "failed_audit_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "all_pass_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "typo_exact_text_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "typo_original_observed_retained",
+          "required": "Contro1",
+          "measured": "Contro1",
+          "pass": true
+        },
+        {
+          "name": "missing_label_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "extra_label_count_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "extra_label_identity_reported",
+          "required": "surplus",
+          "measured": "surplus",
+          "pass": true
+        },
+        {
+          "name": "extra_label_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "check_schema_on_failure",
+          "required": true,
+          "measured": true,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "unrequested_language",
+      "description": "Reject English added to a Chinese-only label even when expected and observed strings match.",
+      "assertions": [
+        {
+          "name": "failed_audit_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "exact_text_itself_passes",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "unrequested_language_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "latin_unrequested_measured",
+          "required": [
+            "latin"
+          ],
+          "measured": [
+            "latin"
+          ],
+          "pass": true
+        },
+        {
+          "name": "all_pass_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "bbox_overlap",
+      "description": "Detect positive-area intersections between declared label bboxes.",
+      "assertions": [
+        {
+          "name": "failed_audit_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "first_overlap_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "second_overlap_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "intersection_area_real",
+          "required": 100.0,
+          "measured": 100.0,
+          "pass": true
+        },
+        {
+          "name": "intersection_bbox_real",
+          "required": [
+            20.0,
+            10.0,
+            30.0,
+            20.0
+          ],
+          "measured": [
+            20.0,
+            10.0,
+            30.0,
+            20.0
+          ],
+          "pass": true
+        },
+        {
+          "name": "other_label_identified",
+          "required": "b",
+          "measured": "b",
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 6,
+        "passed": 6,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "bbox_out_of_bounds",
+      "description": "Reject label geometry extending beyond the actual decoded canvas.",
+      "assertions": [
+        {
+          "name": "failed_audit_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "out_of_canvas_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "actual_canvas_measured",
+          "required": [
+            0,
+            0,
+            120,
+            90
+          ],
+          "measured": [
+            0,
+            0,
+            120,
+            90
+          ],
+          "pass": true
+        },
+        {
+          "name": "out_of_canvas_reason",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "all_pass_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 5,
+        "passed": 5,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "non_target_pixel_change",
+      "description": "Reject one actual RGB pixel change outside the target mask and report real diff metrics.",
+      "assertions": [
+        {
+          "name": "failed_preservation_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "non_target_change_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "diff_pixel_count_real",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "diff_pixel_ratio_real",
+          "required": 9.534706331045004e-05,
+          "measured": 9.534706331045004e-05,
+          "pass": true
+        },
+        {
+          "name": "outside_denominator_real",
+          "required": 10488,
+          "measured": 10488,
+          "pass": true
+        },
+        {
+          "name": "max_channel_difference_real",
+          "required": 230,
+          "measured": 230,
+          "pass": true
+        },
+        {
+          "name": "diff_bbox_real",
+          "required": [
+            80,
+            70,
+            81,
+            71
+          ],
+          "measured": [
+            80,
+            70,
+            81,
+            71
+          ],
+          "pass": true
+        },
+        {
+          "name": "mask_area_ratio_real",
+          "required": 0.028888888888888888,
+          "measured": 0.028888888888888888,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "size_mismatch",
+      "description": "Fail unequal image dimensions without resizing or inventing pixel metrics.",
+      "assertions": [
+        {
+          "name": "failed_preservation_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "dimension_mismatch_error",
+          "required": "dimension_mismatch",
+          "measured": "dimension_mismatch",
+          "pass": true
+        },
+        {
+          "name": "dimension_check_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "diff_count_not_invented",
+          "required": null,
+          "measured": null,
+          "pass": true
+        },
+        {
+          "name": "diff_ratio_not_invented",
+          "required": null,
+          "measured": null,
+          "pass": true
+        },
+        {
+          "name": "no_resize_performed",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "all_pass_rejected",
+          "required": false,
+          "measured": false,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 7,
+        "passed": 7,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "result_status_gate",
+      "description": "Require literal true flags from both audits; observe partial, failed, and non-boolean rejection.",
+      "assertions": [
+        {
+          "name": "partial_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "one_pass_gives_partial",
+          "required": "partial",
+          "measured": "partial",
+          "pass": true
+        },
+        {
+          "name": "partial_not_all_pass",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "failed_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "zero_pass_gives_failed",
+          "required": "failed",
+          "measured": "failed",
+          "pass": true
+        },
+        {
+          "name": "failed_not_all_pass",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "non_boolean_gate_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "string_true_not_accepted",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "string_true_not_success",
+          "required": "partial",
+          "measured": "partial",
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 9,
+        "passed": 9,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "missing_required_files",
+      "description": "Write a failed result and identify missing artwork/audit rather than claiming success.",
+      "assertions": [
+        {
+          "name": "missing_files_exit",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "missing_files_failed",
+          "required": "failed",
+          "measured": "failed",
+          "pass": true
+        },
+        {
+          "name": "missing_files_not_all_pass",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "missing_roles_recorded",
+          "required": [
+            "artwork",
+            "label_audit"
+          ],
+          "measured": [
+            "artwork",
+            "label_audit"
+          ],
+          "pass": true
+        },
+        {
+          "name": "case_id_still_preserved",
+          "required": "missing-files-001",
+          "measured": "missing-files-001",
+          "pass": true
+        },
+        {
+          "name": "contract_keys_still_present",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "missing_source_flags",
+          "required": [
+            false,
+            false
+          ],
+          "measured": [
+            false,
+            false
+          ],
+          "pass": true
+        },
+        {
+          "name": "errors_not_hidden",
+          "required": true,
+          "measured": true,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 8,
+        "passed": 8,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
+      "id": "runtime_artifact_hygiene",
+      "description": "Confirm synthetic images lived outside the package and were deleted.",
+      "assertions": [
+        {
+          "name": "temporary_directory_outside_package",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "temporary_directory_deleted",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "all_generated_images_deleted",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "no_image_files_retained_in_package",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 4,
+        "passed": 4,
+        "failed": 0
+      },
+      "all_pass": true
+    }
+  ],
+  "summary": {
+    "case_total": 10,
+    "cases_passed": 10,
+    "cases_failed": 0,
+    "assertion_total": 102,
+    "assertions_passed": 102,
+    "assertions_failed": 0,
+    "all_pass": true
+  },
+  "limitations": [
+    "Synthetic fixtures test comparison, geometry, pixel accounting, and result gating; they do not measure generative editing quality.",
+    "No OCR is performed; the evaluator does not validate how accurately an agent transcribes pixels.",
+    "Language checks use script presence and do not provide semantic language identification or typographic quality scoring.",
+    "Pixel preservation is evaluated only outside explicitly declared bounded target regions and after Pillow RGBA decoding."
+  ]
+}

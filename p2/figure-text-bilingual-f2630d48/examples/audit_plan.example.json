@@ -1,0 +1,15 @@
+{
+  "labels": [
+    {
+      "id": "axis-x",
+      "expected_text": "温度 Temperature (°C)",
+      "observed_text": "温度 Temperature (°C)",
+      "language": "bilingual",
+      "bbox": [120, 760, 480, 820],
+      "font_size": "约 12 px",
+      "contrast": "深色字/白底",
+      "observation_provenance": "agent_visual_transcription"
+    }
+  ],
+  "extra_labels": []
+}
