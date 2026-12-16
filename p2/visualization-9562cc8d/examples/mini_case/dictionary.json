@@ -1,0 +1,18 @@
+{
+  "target": "response_mg",
+  "group_col": "group",
+  "units": {
+    "response_mg": "mg"
+  },
+  "fields": {
+    "group": {
+      "description": "Independent experimental group"
+    },
+    "response_mg": {
+      "description": "Synthetic continuous response; values are illustrative",
+      "unit": "mg"
+    }
+  },
+  "missing_values": ["NA", "<LOD"],
+  "sentinels": [-999]
+}
