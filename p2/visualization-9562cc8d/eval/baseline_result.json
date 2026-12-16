@@ -1,0 +1,668 @@
+{
+  "schema": "visualize-local-baseline-comparison/v1",
+  "generated_utc": "2026-12-16T06:18:30+00:00",
+  "scope": "Deterministic local real-CLI comparison; not a platform evaluation.",
+  "not_platform_evaluated": true,
+  "platform_evaluation": "not_run",
+  "platform_scores": "not_available_not_inferred",
+  "aggregate_contest_score": "not_computed",
+  "baseline_identity": {
+    "name": "local_illustrative_naive_mean_bar",
+    "implementation": "eval/baseline_compare.py::naive_mean_bars",
+    "is_platform_base_agent": false,
+    "is_whiteboard": false,
+    "deliberate_simplifications": [
+      "float conversion failure/missing token becomes 0",
+      "numeric sentinels such as -999 remain observations",
+      "duplicates are retained",
+      "generic arithmetic-mean bars have no error bars or uncertainty estimate"
+    ]
+  },
+  "standard_library_only": true,
+  "python": "3.13.14",
+  "input": {
+    "kind": "unmodified packaged mini_case for primary comparison",
+    "directory": "./examples\\mini_case",
+    "case_id": "illustrative-mini-strip-001",
+    "files": {
+      "case.json": {
+        "sha256": "827f62e78cf09663adfa664fa59d902643f7443ade3254834a813b8e0ab9c843",
+        "bytes": 657
+      },
+      "dictionary.json": {
+        "sha256": "05975b923aeb89fc42457494a8222860b0deb4d33d49727db0acb869e315d8f2",
+        "bytes": 375
+      },
+      "sample.csv": {
+        "sha256": "615027362aa73ecd65479b3f81c5a8267197df3ae59f7866df95babb44837eda",
+        "bytes": 96
+      }
+    },
+    "raw_rows": 6,
+    "independently_valid_observations": 6,
+    "n_per_group": {
+      "control": 3,
+      "treatment": 3
+    },
+    "missing_or_sentinel_rows": 0,
+    "exact_duplicate_extra_rows": 0
+  },
+  "commands": {
+    "rerun_entire_comparison": "cd '.' && PYTHONDONTWRITEBYTECODE=1 python3 eval/baseline_compare.py",
+    "manual_real_cli_template": "cd '.' && PYTHONDONTWRITEBYTECODE=1 python3 scripts/visualize.py --input examples/mini_case --work /tmp/baseline-verify-work --output /tmp/baseline-verify-output",
+    "skill_primary": {
+      "argv": [
+        "python3",
+        "./scripts\\visualize.py",
+        "--input",
+        "./examples\\mini_case",
+        "--work",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_work",
+        "--output",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output"
+      ],
+      "shell_command": "'python3' './scripts\\visualize.py' --input './examples\\mini_case' --work 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_work' --output 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output'",
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output",
+      "stderr": ""
+    },
+    "skill_repeat": {
+      "argv": [
+        "python3",
+        "./scripts\\visualize.py",
+        "--input",
+        "./examples\\mini_case",
+        "--work",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_repeat_work",
+        "--output",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_repeat_output"
+      ],
+      "shell_command": "'python3' './scripts\\visualize.py' --input './examples\\mini_case' --work 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_repeat_work' --output 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_repeat_output'",
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_repeat_output",
+      "stderr": ""
+    },
+    "skill_emitted_reproduce": {
+      "argv": [
+        "python3",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output\\reproduce.py",
+        "--input",
+        "./examples\\mini_case",
+        "--work",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\reproduced_work",
+        "--output",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\reproduced_output"
+      ],
+      "shell_command": "'python3' 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output\\reproduce.py' --input './examples\\mini_case' --work 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\reproduced_work' --output 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\reproduced_output'",
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\reproduced_output",
+      "stderr": ""
+    },
+    "skill_targeted_probe": {
+      "argv": [
+        "python3",
+        "./scripts\\visualize.py",
+        "--input",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\input",
+        "--work",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\skill_work",
+        "--output",
+        "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\skill_output"
+      ],
+      "shell_command": "'python3' './scripts\\visualize.py' --input 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\input' --work 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\skill_work' --output 'D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\skill_output'",
+      "cwd": ".",
+      "exit_code": 0,
+      "stdout": "chart=strip_jitter n=7 status=success audit=全部 10 项通过\noutput -> D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\probe\\skill_output",
+      "stderr": ""
+    }
+  },
+  "mini_case_observed": {
+    "skill": {
+      "status": "success",
+      "chart": "strip_jitter",
+      "effective_n": 6,
+      "n_per_group": {
+        "control": 3,
+        "treatment": 3
+      },
+      "svg_n_markers": 6,
+      "svg_n_bars": 0,
+      "svg_n_error_bars": 0,
+      "skill_reported_audit_ok": true,
+      "skill_reported_match_rate": 1.0,
+      "caption_missing": [],
+      "caption": "**图 1**　response 的逐点抖动散点图（按 group 分组）。\n\n样本量：合计 n=6（control n=3，treatment n=3）。\n\n单位：response=mg。\n\n统计方法：Welch t 检验（control vs treatment），P=0.0213。\n\n显著性标记：* P<0.05。\n\n数据来源：sample.csv。\n\n逐点图未叠加误差线；横线为中位数，描述统计与置信区间列于 result.json。\n\n注：观测点、聚合均值/合计、误差线与柱段均可由 cleaned_table.csv 和随附代码复算；磁盘 SVG 反解结果见 audit.json。",
+      "caption_features": {
+        "variable_named": true,
+        "unit_named": true,
+        "effective_n_stated": true,
+        "all_groups_named": true,
+        "source_named": true,
+        "uncertainty_or_absence_mentioned": true,
+        "standalone_by_declared_checks": true
+      },
+      "error_type_in_statistics": "SD",
+      "defined_uncertainty_in_statistics": true,
+      "caption_explicit_error_bar_absence": false,
+      "output_contract": {
+        "required_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "nonempty_top_level_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "missing_top_level_keys": [],
+        "required_key_count": 6,
+        "nonempty_top_level_key_count": 6,
+        "all_required_top_level_keys_present": true,
+        "semantic_key_checks": {
+          "figure": true,
+          "caption": true,
+          "chart_choice": true,
+          "plotting_code": true,
+          "statistics": true,
+          "quality_check": true
+        },
+        "semantic_key_count": 6,
+        "semantic_contract_complete": true,
+        "figure_file_exists": true,
+        "caption_file_exists": true
+      },
+      "output_contract_fields_observed": {
+        "figure": "figure",
+        "caption": "caption",
+        "chart_choice": "chart_choice",
+        "plotting_code": "plotting_code",
+        "statistics": "statistics",
+        "quality_check": "quality_check"
+      },
+      "reproduce_modules_present": {
+        "reproduce.py": true,
+        "charts.py": true,
+        "chooser.py": true,
+        "annotate.py": true,
+        "audit.py": true,
+        "cleaning.py": true,
+        "loader.py": true,
+        "stats_core.py": true,
+        "palette.py": true
+      },
+      "repeat_svg_byte_identical": true,
+      "emitted_reproduce_svg_byte_identical": true,
+      "figure": {
+        "absolute_path_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output\\figure_1.svg",
+        "temporary_relative_path": "mini\\skill_output\\figure_1.svg",
+        "bytes": 7481,
+        "sha256": "670c8808de04b300f27b1b23bca92f9b2791ec877378c67c8e19396915b8b674"
+      },
+      "result_file": {
+        "absolute_path_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output\\result.json",
+        "temporary_relative_path": "mini\\skill_output\\result.json",
+        "bytes": 12313,
+        "sha256": "8a8189c3f70eeed63be12b3a7122c1d1e3e6e1d38a04ec9afcea5550b0501cc5"
+      },
+      "audit_file": {
+        "absolute_path_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\skill_output\\audit.json",
+        "temporary_relative_path": "mini\\skill_output\\audit.json",
+        "bytes": 1521,
+        "sha256": "4ad32abbd6c00beb360e28e26181488b3f5ceb9e39e674adbe06f97806d44abe"
+      }
+    },
+    "local_illustrative_naive": {
+      "status": "success",
+      "chart": "mean_bar",
+      "numeric_row_n": 6,
+      "n_per_group": {
+        "control": 3,
+        "treatment": 3
+      },
+      "means": {
+        "control": 1.5,
+        "treatment": 2.4
+      },
+      "missing_cells_coerced_to_zero": 0,
+      "sentinel_values_present": [],
+      "duplicate_policy": "kept",
+      "error_bars": null,
+      "caption": "Arithmetic mean response_mg (mg) by group; total numeric-row n=6 (control n=3, treatment n=3). Bars have no error bars and no uncertainty estimate. Unparseable/missing cells are treated as 0 and numeric sentinels are retained. Source: sample.csv.",
+      "caption_features": {
+        "variable_named": true,
+        "unit_named": true,
+        "effective_n_stated": true,
+        "all_groups_named": true,
+        "source_named": true,
+        "uncertainty_or_absence_mentioned": true,
+        "standalone_by_declared_checks": true
+      },
+      "caption_explicit_error_bar_absence": true,
+      "output_contract": {
+        "required_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "nonempty_top_level_keys": [
+          "figure",
+          "caption",
+          "statistics"
+        ],
+        "missing_top_level_keys": [
+          "chart_choice",
+          "plotting_code",
+          "quality_check"
+        ],
+        "required_key_count": 6,
+        "nonempty_top_level_key_count": 3,
+        "all_required_top_level_keys_present": false,
+        "semantic_key_checks": {
+          "figure": true,
+          "caption": true,
+          "chart_choice": false,
+          "plotting_code": false,
+          "statistics": true,
+          "quality_check": false
+        },
+        "semantic_key_count": 3,
+        "semantic_contract_complete": false,
+        "figure_file_exists": true,
+        "caption_file_exists": true
+      },
+      "repeat_all_outputs_byte_identical": true,
+      "code_snapshot": "./eval\\baseline_compare.py",
+      "code_sha256": "311c017fc1cab8b20cdff69623b0013ce2da389385aaf6796371d75e5b5aada0",
+      "figure": {
+        "absolute_path_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\naive_output\\naive_figure.svg",
+        "temporary_relative_path": "mini\\naive_output\\naive_figure.svg",
+        "bytes": 1872,
+        "sha256": "9c68c03e1379dab8217178d581ddc0f07537797217cc9bb7fe3d4702892f8f4b"
+      },
+      "result_file": {
+        "absolute_path_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5\\mini\\naive_output\\naive_result.json",
+        "temporary_relative_path": "mini\\naive_output\\naive_result.json",
+        "bytes": 953,
+        "sha256": "39998b454c27bfbb0230e265292afd7d9e348681cc1c3837b0655ed9e43faf7c"
+      }
+    }
+  },
+  "disk_inverse_audit": {
+    "auditor": "./scripts\\audit.py",
+    "method": "Parse on-disk SVG ticks/elements and independently match source values.",
+    "skill_original": {
+      "ok": true,
+      "match_rate": 1.0,
+      "bar_match_rate": null,
+      "max_abs": null,
+      "svg": {
+        "width_mm": 88.0,
+        "viewbox": [
+          0.0,
+          0.0,
+          880.0,
+          660.0
+        ],
+        "n_markers": 6,
+        "n_bars": 0,
+        "n_errs": 0,
+        "n_sig": 1
+      },
+      "failed_checks": []
+    },
+    "skill_intentionally_wrong": {
+      "tamper": {
+        "class": "pt",
+        "vertical_shift_svg_units": 23.0
+      },
+      "detected": true,
+      "audit": {
+        "ok": false,
+        "match_rate": 0.8333,
+        "bar_match_rate": null,
+        "max_abs": null,
+        "svg": {
+          "width_mm": 88.0,
+          "viewbox": [
+            0.0,
+            0.0,
+            880.0,
+            660.0
+          ],
+          "n_markers": 6,
+          "n_bars": 0,
+          "n_errs": 0,
+          "n_sig": 1
+        },
+        "failed_checks": [
+          "反解点与源数据匹配"
+        ]
+      }
+    },
+    "naive_original": {
+      "ok": true,
+      "match_rate": null,
+      "bar_match_rate": 1.0,
+      "max_abs": 0.0,
+      "svg": {
+        "width_mm": 88.0,
+        "viewbox": [
+          0.0,
+          0.0,
+          880.0,
+          660.0
+        ],
+        "n_markers": 0,
+        "n_bars": 2,
+        "n_errs": 0,
+        "n_sig": 0
+      },
+      "failed_checks": []
+    },
+    "naive_intentionally_wrong": {
+      "tamper": {
+        "class": "bar",
+        "vertical_shift_svg_units": 23.0
+      },
+      "detected": true,
+      "audit": {
+        "ok": false,
+        "match_rate": null,
+        "bar_match_rate": 0.5,
+        "max_abs": 0.0,
+        "svg": {
+          "width_mm": 88.0,
+          "viewbox": [
+            0.0,
+            0.0,
+            880.0,
+            660.0
+          ],
+          "n_markers": 0,
+          "n_bars": 2,
+          "n_errs": 0,
+          "n_sig": 0
+        },
+        "failed_checks": [
+          "反解柱与源数据匹配"
+        ]
+      }
+    },
+    "interpretation": "Inverse consistency is objective but does not by itself make mean bars appropriate for n=3 groups."
+  },
+  "targeted_missing_sentinel_duplicate_probe": {
+    "why": "The unmodified mini_case cannot exercise these three criteria.",
+    "relationship_to_mini_case": "Temporary copy with exactly four appended CSV rows; primary comparison remains unmodified mini_case.",
+    "appended_rows": [
+      {
+        "group": "control",
+        "response_mg": "1.5",
+        "purpose": "exact duplicate"
+      },
+      {
+        "group": "control",
+        "response_mg": "-999",
+        "purpose": "sentinel"
+      },
+      {
+        "group": "control",
+        "response_mg": "NA",
+        "purpose": "missing"
+      },
+      {
+        "group": "treatment",
+        "response_mg": "<LOD",
+        "purpose": "missing"
+      }
+    ],
+    "raw_rows": 10,
+    "appended_exact_raw_duplicates": 1,
+    "duplicate_count_note": "After cleaning, control/-999 and control/NA both become (control, missing), so the Skill observes two duplicate rows in total; none are dropped.",
+    "independently_expected_effective_n": 7,
+    "independently_expected_n_per_group": {
+      "control": 4,
+      "treatment": 3
+    },
+    "skill": {
+      "exit_code": 0,
+      "status": "success",
+      "chart": "strip_jitter",
+      "effective_n": 7,
+      "svg_n_markers": 7,
+      "audit_ok": true,
+      "audit_match_rate": 1.0,
+      "cleaned_rows": 10,
+      "cleaned_numeric_values": [
+        1.2,
+        1.5,
+        1.8,
+        2.1,
+        2.4,
+        2.7,
+        1.5
+      ],
+      "missing_cells": 3,
+      "duplicates_detected": 2,
+      "duplicates_dropped": 0,
+      "duplicates_policy": "kept",
+      "sentinel_and_missing_excluded": true,
+      "duplicates_kept_for_visualization": true
+    },
+    "local_illustrative_naive": {
+      "numeric_row_n": 10,
+      "n_per_group": {
+        "control": 6,
+        "treatment": 4
+      },
+      "means": {
+        "control": -165.5,
+        "treatment": 1.8
+      },
+      "sentinel_minus_999_retained": true,
+      "missing_cells_coerced_to_zero": 2,
+      "sentinel_and_missing_excluded": false,
+      "duplicates_kept_for_visualization": true
+    }
+  },
+  "objective_comparison": {
+    "sentinel_missing_exclusion": {
+      "mini_case": {
+        "exercised": false,
+        "reason": "No such input rows."
+      },
+      "targeted_probe": {
+        "naive_pass": false,
+        "skill_pass": true
+      }
+    },
+    "duplicates_kept_for_visualization": {
+      "mini_case": {
+        "exercised": false,
+        "exact_duplicate_extra_rows": 0
+      },
+      "targeted_probe": {
+        "naive_pass": true,
+        "skill_pass": true
+      }
+    },
+    "appropriate_small_sample_chart": {
+      "criterion": "For minimum group n=3, show every observation rather than only generic mean bars.",
+      "naive": {
+        "chart": "mean_bar",
+        "pass": false
+      },
+      "skill": {
+        "chart": "strip_jitter",
+        "pass": true
+      }
+    },
+    "defined_uncertainty_or_explicit_absence": {
+      "naive": {
+        "plotted_error_bars": 0,
+        "explicit_absence_in_caption": true,
+        "defined_uncertainty_in_statistics": false,
+        "pass": true
+      },
+      "skill": {
+        "plotted_error_bars": 0,
+        "explicit_absence_in_caption": false,
+        "defined_uncertainty_in_statistics": true,
+        "pass": true,
+        "note": "SD is declared in statistics and CIs are reported; the strip plot itself has no error bars and its caption does not explicitly state that absence."
+      }
+    },
+    "effective_observation_count": {
+      "mini_case": {
+        "expected": 6,
+        "naive": 6,
+        "skill": 6,
+        "naive_pass": true,
+        "skill_pass": true
+      },
+      "targeted_probe": {
+        "expected": 7,
+        "naive": 10,
+        "skill": 7,
+        "naive_pass": false,
+        "skill_pass": true
+      }
+    },
+    "standalone_caption": {
+      "declared_checks": "variable, unit, total n, every group, source, and uncertainty/absence mentioned",
+      "naive": {
+        "variable_named": true,
+        "unit_named": true,
+        "effective_n_stated": true,
+        "all_groups_named": true,
+        "source_named": true,
+        "uncertainty_or_absence_mentioned": true,
+        "standalone_by_declared_checks": true
+      },
+      "skill": {
+        "variable_named": true,
+        "unit_named": true,
+        "effective_n_stated": true,
+        "all_groups_named": true,
+        "source_named": true,
+        "uncertainty_or_absence_mentioned": true,
+        "standalone_by_declared_checks": true
+      }
+    },
+    "output_contract": {
+      "naive": {
+        "required_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "nonempty_top_level_keys": [
+          "figure",
+          "caption",
+          "statistics"
+        ],
+        "missing_top_level_keys": [
+          "chart_choice",
+          "plotting_code",
+          "quality_check"
+        ],
+        "required_key_count": 6,
+        "nonempty_top_level_key_count": 3,
+        "all_required_top_level_keys_present": false,
+        "semantic_key_checks": {
+          "figure": true,
+          "caption": true,
+          "chart_choice": false,
+          "plotting_code": false,
+          "statistics": true,
+          "quality_check": false
+        },
+        "semantic_key_count": 3,
+        "semantic_contract_complete": false,
+        "figure_file_exists": true,
+        "caption_file_exists": true
+      },
+      "skill": {
+        "required_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "nonempty_top_level_keys": [
+          "figure",
+          "caption",
+          "chart_choice",
+          "plotting_code",
+          "statistics",
+          "quality_check"
+        ],
+        "missing_top_level_keys": [],
+        "required_key_count": 6,
+        "nonempty_top_level_key_count": 6,
+        "all_required_top_level_keys_present": true,
+        "semantic_key_checks": {
+          "figure": true,
+          "caption": true,
+          "chart_choice": true,
+          "plotting_code": true,
+          "statistics": true,
+          "quality_check": true
+        },
+        "semantic_key_count": 6,
+        "semantic_contract_complete": true,
+        "figure_file_exists": true,
+        "caption_file_exists": true
+      }
+    },
+    "code_reproducibility": {
+      "naive": {
+        "same_code_repeat_outputs_byte_identical": true,
+        "standalone_entry": "python3 eval/baseline_compare.py",
+        "code_sha256": "311c017fc1cab8b20cdff69623b0013ce2da389385aaf6796371d75e5b5aada0"
+      },
+      "skill": {
+        "repeat_cli_svg_byte_identical": true,
+        "emitted_reproduce_exit_code": 0,
+        "emitted_reproduce_svg_byte_identical": true,
+        "all_declared_modules_present": true
+      }
+    },
+    "disk_inverse_and_wrong_svg_detection": {
+      "naive_original_ok": true,
+      "naive_wrong_svg_detected": true,
+      "skill_original_ok": true,
+      "skill_wrong_svg_detected": true
+    }
+  },
+  "artifact_disposition": {
+    "temporary_root_during_run": "D:\\Tmp\\visualize-baseline-compare-aedzjhn5",
+    "temporary_artifacts_deleted_after_run": true,
+    "persistent_result": "./eval\\baseline_result.json",
+    "verification": "Rerun the comparison command; artifact hashes and observed values are regenerated from the real CLI and naive path."
+  },
+  "interpretation_notes": [
+    "No platform score, platform base-Agent behavior, whiteboard behavior, or aggregate contest score is claimed.",
+    "The naive path is intentionally simple and is not optimized to repair its known data-handling limitations.",
+    "Original mini_case sentinel/missing and duplicate outcomes are marked unexercised rather than counted as demonstrated successes.",
+    "The targeted probe is supplementary and uses the same mini_case schema and original rows with four documented appenditions.",
+    "Passing disk inverse audit and detecting a wrong SVG are reported separately from visualization appropriateness."
+  ]
+}
