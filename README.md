@@ -21,6 +21,7 @@ Every directory below is public and readable without logging in.
 | `p2/stats-analysis-c0e1e220/` | 统计分析与结果解读 | challenge-c0e1e220 |
 | `p2/visualization-9562cc8d/` | 科研数据可视化 | challenge-9562cc8d |
 | `p2/export-aa714625/` | 科研绘图·规范导出与文件检查 | challenge-aa714625 |
+| `p2/figure-text-bilingual-f2630d48/` | 科研绘图·文字修正与中英双语排版 | challenge-f2630d48 |
 
 Each directory is a standalone Agent Skill with `SKILL.md`, rule references, validation scripts
 and a minimal example; the P2 entries additionally carry a `SUBMISSION.md` and a `GITHUB_URL.txt`
