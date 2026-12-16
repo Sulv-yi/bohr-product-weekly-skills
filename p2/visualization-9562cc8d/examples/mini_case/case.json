@@ -1,0 +1,12 @@
+{
+  "case_id": "illustrative-mini-strip-001",
+  "task": "Compare response_mg between group control and treatment; show every observation and provide a publication-ready SVG, caption, statistics and audit.",
+  "output_contract": {
+    "figure": "Vector figure suitable for a single-column layout",
+    "caption": "Standalone figure caption with effective n",
+    "chart_choice": "Chart selection, encoding and rejected alternatives",
+    "plotting_code": "Runnable plotting code and copied local modules",
+    "statistics": "Descriptive statistics, group test and effect size",
+    "quality_check": "SVG-to-source audit and caption completeness check"
+  }
+}
