@@ -1,0 +1,32 @@
+{
+  "illustrative": true,
+  "not_official_output": true,
+  "description": "Hand-written expected behavior only; not a platform result, official answer, or score.",
+  "input_case_id": "illustrative-mini-strip-001",
+  "expected": {
+    "exit_code": 0,
+    "status": "success",
+    "chart": "strip_jitter",
+    "effective_n": 6,
+    "n_per_group": {
+      "control": 3,
+      "treatment": 3
+    },
+    "svg": "figure_1.svg exists and is UTF-8 vector text",
+    "audit_ok": true,
+    "caption_missing": [],
+    "output_contract_keys_at_result_top_level": [
+      "figure",
+      "caption",
+      "chart_choice",
+      "plotting_code",
+      "statistics",
+      "quality_check"
+    ]
+  },
+  "not_prescribed": [
+    "exact inferential statistics",
+    "SVG coordinates or hashes",
+    "platform scores"
+  ]
+}
