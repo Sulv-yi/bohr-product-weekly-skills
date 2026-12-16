@@ -1,0 +1,664 @@
+{
+  "schema": "visualize-selftest-result/v1",
+  "generated_utc": "2026-12-16T06:17:57+00:00",
+  "scope": "Local real-CLI tests on synthetic temporary inputs; not a platform evaluation.",
+  "platform_evaluation": "not_run",
+  "standard_library_only": true,
+  "python": "3.13.14",
+  "cli": "scripts/visualize.py",
+  "core_modified_by_selftest": false,
+  "summary": {
+    "ok": true,
+    "cases": 22,
+    "passed_cases": 22,
+    "failed_cases": 0,
+    "assertions": 587,
+    "passed_assertions": 587,
+    "failed_assertions": 0
+  },
+  "cases": [
+    {
+      "name": "mini_strip_deterministic_reproduce",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "strip_jitter",
+        "effective_n": 6,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "illustrative-mini-strip-001",
+        "chart": "strip_jitter",
+        "effective_n": 6,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "details": {
+        "deterministic_svg_sha256": "670c8808de04b300f27b1b23bca92f9b2791ec877378c67c8e19396915b8b674",
+        "reproduce_actual": {
+          "exit_code": 0,
+          "status": "success",
+          "chart": "strip_jitter",
+          "n": 6
+        }
+      },
+      "assertions": {
+        "total": 47,
+        "passed": 47,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "iris_existing",
+      "input": "temporary copy of ../simtest/viz/c1",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "box_jitter",
+        "effective_n": 150,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "uci-iris-compare-001",
+        "chart": "box_jitter",
+        "effective_n": 150,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 22,
+        "passed": 22,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "small_groups_strip",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "strip_jitter",
+        "effective_n": 15,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "small-groups-3-5-7",
+        "chart": "strip_jitter",
+        "effective_n": 15,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "skewed_hist_median",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 32,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "skewed-distribution-32",
+        "chart": "hist",
+        "effective_n": 32,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "linear_scatter_correlation",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": [
+          "scatter_fit",
+          "scatter"
+        ],
+        "effective_n": 40,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "linear-relation-40",
+        "chart": "scatter_fit",
+        "effective_n": 40,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "nonlinear_scatter_correlation",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": [
+          "scatter_fit",
+          "scatter"
+        ],
+        "effective_n": 40,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "nonlinear-relation-40",
+        "chart": "scatter_fit",
+        "effective_n": 40,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "irregular_iso_line",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "line",
+        "effective_n": 12,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "irregular-iso-three-series",
+        "chart": "line",
+        "effective_n": 12,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "eight_series_line_facet",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "line_facet",
+        "effective_n": 32,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "eight-series-facets",
+        "chart": "line_facet",
+        "effective_n": 32,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 29,
+        "passed": 29,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "ten_categories_dot_ranked",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "dot_ranked",
+        "effective_n": 80,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "ten-categories-eight-each",
+        "chart": "dot_ranked",
+        "effective_n": 80,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "two_dimension_stacked_percent_and_bar_tamper",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "stacked_bar",
+        "effective_n": 12,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "two-dimension-composition",
+        "chart": "stacked_bar",
+        "effective_n": 12,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "details": {
+        "intentional_wrong_bar_audit_ok": false
+      },
+      "assertions": {
+        "total": 33,
+        "passed": 33,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "one_dimension_stacked",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "stacked_bar",
+        "effective_n": 6,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "one-dimension-composition",
+        "chart": "stacked_bar",
+        "effective_n": 6,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 27,
+        "passed": 27,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "positive_magnitude_log",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 24,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "positive-wide-magnitude",
+        "chart": "hist",
+        "effective_n": 24,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "zero_negative_no_log",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 26,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "zero-negative-wide-magnitude",
+        "chart": "hist",
+        "effective_n": 26,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 25,
+        "passed": 25,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "dirty_no_imputation_duplicates_kept",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 22,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "dirty-missing-units-duplicates",
+        "chart": "hist",
+        "effective_n": 22,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 34,
+        "passed": 34,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "chinese_utf8",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "box_jitter",
+        "effective_n": 16,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "chinese-columns-categories",
+        "chart": "box_jitter",
+        "effective_n": 16,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "runtime_sqlite",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 24,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "runtime-sqlite-distribution",
+        "chart": "hist",
+        "effective_n": 24,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 25,
+        "passed": 25,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "explicit_paired_slope",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "paired_slope",
+        "effective_n": 6,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "explicit-six-pairs",
+        "chart": "paired_slope",
+        "effective_n": 6,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 28,
+        "passed": 28,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "paired_task_without_id",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": [
+          "strip_jitter",
+          "box_jitter"
+        ],
+        "effective_n": 12,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "paired-task-without-id",
+        "chart": "strip_jitter",
+        "effective_n": 12,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 27,
+        "passed": 27,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "empty_failed_cleanly",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 1,
+        "status": "failed",
+        "chart": null,
+        "effective_n": null,
+        "svg": false
+      },
+      "actual": {
+        "exit_code": 1,
+        "status": "failed",
+        "case_id": "empty-table",
+        "chart": null,
+        "effective_n": null,
+        "svg_exists": false,
+        "audit_ok": null,
+        "caption_missing": null
+      },
+      "assertions": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "no_numeric_failed_cleanly",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 1,
+        "status": "failed",
+        "chart": null,
+        "effective_n": null,
+        "svg": false
+      },
+      "actual": {
+        "exit_code": 1,
+        "status": "failed",
+        "case_id": "no-numeric-columns",
+        "chart": null,
+        "effective_n": null,
+        "svg_exists": false,
+        "audit_ok": null,
+        "caption_missing": null
+      },
+      "assertions": {
+        "total": 14,
+        "passed": 14,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "single_group_fallback",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 12,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "single-group-honest-fallback",
+        "chart": "hist",
+        "effective_n": 12,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 24,
+        "passed": 24,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "constant_column_success",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "hist",
+        "effective_n": 20,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "constant-column",
+        "chart": "hist",
+        "effective_n": 20,
+        "svg_exists": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 26,
+        "passed": 26,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    }
+  ],
+  "core_bug_reports": [],
+  "notes": [
+    "Statuses, charts, effective n and audit flags above are observed from real CLI outputs.",
+    "Expected paired_slope n is complete pairs; its SVG marker count is separately asserted as 2*n pairs.",
+    "No platform score is claimed or inferred."
+  ]
+}
