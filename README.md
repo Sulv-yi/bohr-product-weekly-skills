@@ -23,6 +23,7 @@ Every directory below is public and readable without logging in.
 | `p2/export-aa714625/` | 科研绘图·规范导出与文件检查 | challenge-aa714625 |
 | `p2/figure-text-bilingual-f2630d48/` | 科研绘图·文字修正与中英双语排版 | challenge-f2630d48 |
 | `p2/figure-series-c6011c12/` | 科研绘图·系列图素材复用与风格统一（G01） | challenge-c6011c12 |
+| `p2/data-analysis-agent-6aefb2fd/` | 科研多步骤数据分析 Skill | agent-6aefb2fd |
 | `p2/data-analysis-agent-6aefb2fd/` | 多步骤数据分析 Agent | agent-6aefb2fd |
 | `p2/ppt-paper-to-slides-c7b80f0d/` | 论文转学术 PPT | ppt-c7b80f0d |
 | `p2/ppt-generation-editing-6ad93034/` | 学术 PPT 生成与编辑 | ppt-6ad93034 |
