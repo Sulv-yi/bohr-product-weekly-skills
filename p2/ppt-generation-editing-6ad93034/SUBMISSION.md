@@ -1,64 +1,15 @@
-# 提交说明：学术 PPT 生成与多轮编辑的可回退工作流 Skill
-
 ## 好任务
 
-科研人员每隔一段时间就要把同一份材料"翻译"成幻灯片：组会、开题、中期、答辩、评审、基金申请。难点不在把段落复制进页面，而在取舍与重排——哪些结果值得单独占一页、方法压到几条、图 3 和图 4 谁先讲。而多轮修改时更常见的失败是：改一页顺手改坏母版和后面所有页；关键数字从正文抄错或按印象取整；图表位置放占位图或凭空生成的曲线；多轮迭代后无法回到上一版，也说不清哪一版是交付版。
+科研人员经常把同一份研究材料反复改成组会、答辩、评审和项目汇报版本。难点不是把论文段落粘进页面，而是取舍与重排：一页一个主张、图表引用和数字/单位与原文对齐、讲稿不重复页面、模板母版/主题不被覆盖、改一页不误伤其他页、每一轮都能比较与回退。本题固定 3 个科研案例，要求交付可编辑演示文件、页级证据映射、渲染与版本记录，并以实际效果、使用增益、创新、可靠性与生态贡献评分。
 
-本作品把问题收敛为一个可运行、可独立验证的最小工作流：**论文 → 主线 → 页级主张 → 证据与讲稿 → 可编辑 pptx**，以及在此之上的**版本化编辑**——每次修改是一组带 `reason` 的结构化操作，生成新版本 `versions/vN/`，可 `diff` 逐页逐字段对照、可 `rollback` 回退、可导出 `change_log.json` 说明"改了什么、为什么改、结果如何"。不负责论文精读、科研绘图算法与写作润色。
+这个任务值得独立完成：把材料提取、页序规划、模板槽位填充、图表数据绑定、逐页 diff、回滚与导出审计串成同一运行的可复核流程，才能支持真实多轮科研汇报。明确不做：编造数字/图号/引用、把示意图当数据、伪造模板继承或版本记录、提交制备好的二进制 PPT 答案。
 
 ## 好作品
 
-### 1. 调用方式
-
-平台安装后真实 CLI 调用：
-
-```bash
-# 生成
-PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/slides_engine.py \
-  pipeline --input /input --work /app/work --output /app/output
-# 迭代编辑
-EC=/skills/weekly-skill/scripts/edit_cycle.py
-python3 $EC init  --spec /app/work/deck_spec.json --work /app/work/edit [--template /input/template.pptx]
-python3 $EC apply --ops /app/work/ops_2.json --work /app/work/edit
-python3 $EC diff  --work /app/work/edit --from 1 --to 2 --out /app/work/diff_1_2.json
-python3 $EC log   --work /app/work/edit --out /app/output/change_log.json
-python3 $EC rollback --work /app/work/edit --to 1 --reason "压缩过度，退回"
-```
-
-依赖 `python-pptx` 与 `Pillow`。
-
-### 2. 关键流程
-
-1. 读实际输入：`case.json`（`case_id`、`task`、`output_contract`、页数/语言/受众要求）、`task.md`、论文材料、模板。
-2. 写 `deck_spec.json`：页型 title/section/bullets/two_column/image/table/statement/summary；标题是完整主张句；正文 2–4 条；每张内容页写 `source`（节/表/图/页码）与 `notes`（讲稿，不复述页面）。
-3. 渲染与检查：`build` 生成真文本占位符/文本框、table 形状、图片形状与备注栏；`check` 回读报空页/缺备注；`build_report.warnings` 记超框（估宽逐级降字号至 ≥10pt）、缺图、缺来源/讲稿、表格截断（默认 ≤9 行/页）、未用占位符；有模板时按占位符结构匹配版式并继承模板 `theme1.xml` 配色/字体。
-4. 版本化编辑：ops 支持 `set_title/set_bullet/add_bullet/remove_bullet/set_notes/set_source/set_text/set_field/replace_text/merge_theme/move_slide/delete_slide/duplicate_slide/set_layout`；`apply` 必须带 `reason`，否则拒绝（退出码 1）。
-5. 失败与回退：越界操作、`replace_text` 未命中、构建失败都让 `current` 与版本列表保持不变，只记 `apply_failed` 事件；`rollback --to N` 只移动 `current`，之后再 `apply` 生成新编号版本（parent=回退到的版本），历史链完整。
-6. 过程可审计：每版记录 `reason`、`ops`、`spec_sha256`、`deck_sha256`、`n_slides`、`warnings`、`diff_summary`；`diff` 输出逐页 `fields:[{path,from,to}]`（含 `source`/`notes` 是否被改动）；`log` 导出 `versions` 与 `events`（init/apply/apply_failed/rollback）。
-7. 交付：最终版 deck 复制到 `/app/output/deck.pptx`，附 `result.json`（顶层含契约键，`change_log` 摘要并入）、`evidence_map.json`、`build_report.json`、`check_report.json`、`template_map.json`、`change_log.json`。缺 `deck_spec.json` 时 `pipeline` 输出占位封面、`status="partial"`、退出码 2。
-
-### 3. 最小示例（合成数据，非预制答案）
-
-`examples/mini_deck/` 是 5 页合成示例；`eval/selftest.py` 中的 `edit_cycle` 用例在它上面跑"压缩第 3 页 + 总结页补局限 + 替换页脚元信息 + 改讲稿"，验证 diff 只报第 3、7 页、越界操作不改状态、rollback 后事件轨迹为 init/apply/rollback。
+入口 `SKILL.md` 先用 `extract_paper.py` 读取实际 PDF 的页面/图注候选/图片资产，检查模板和起始 PPTX 的 master/layout/theme，再把研究主线写进 `slide_plan.json`：每页有 role、标题、claim、要点、图表（实际图片/原图注/页号）、原生表格（headers/rows/source/page）、独立讲稿 notes 和证据 evidence（source/page/locator/quote）。`build_deck.py` 支持模板或 `--base-deck`，继承母版/版式/主题并用纯标准库 OOXML 生成可编辑标题/正文/图片/表格/notesSlide；图片等比放入容器，表格为原生 `a:tbl`，长文本在可读下限内适配并记录调整。随后 LibreOffice 真实导出 PDF 与逐页 PNG，19 项审计检查关系/页数/模板、主题字体颜色、边界/溢出、讲稿、证据引文/页码、图片比例、原生表格、PDF 页数和预览。多轮编辑用 `edit_deck.py` 比较前后计划与 deck，给出逐页 changed_fields、文本/备注哈希、版本历史、change_records 和可验证回滚重建；`result.json` 保留 `case_id`/完整 `output_contract`、合同字段指向真实路径，只有审计字面布尔 `all_pass=true` 且文件齐全才成功。
 
 ## 好效果
 
-### 本地真实 CLI 回归测试
+当前 `eval/selftest_result.json` 记录 **13/13 个合成用例、120/120 条断言通过**（本机 37.4 秒），全部使用临时生成的 PPTX/PDF/PNG 与合成论文，不含或声称官方案例/得分。实际观察：默认 5 页 deck 审计 19/19、5 张 PNG 预览均可解码、5/5 证据引文匹配、5 页备注、1 个嵌入图片和原生表格；自定义模板 accent1=`7A1F5C`、accent2=`2A9D8F` 与 DejaVu 字体保留；缺证据时 `evidence_mapping_valid` 失败，引文不匹配为 0/5，无渲染缺 PDF/预览并 partial，字符串 `"true"` 不被当作成功；`edit_deck.py` 对两轮计划/PPTX 检测到 **2 页修改、3 页未变、3 个字段变化**，`versions` 记录前后与回滚，回滚在历史中验证且重建文本匹配原计划；重跑 PPTX 字节一致。
 
-`eval/selftest_result.json` 最近一次运行：
-
-- 8 个用例，8 个通过，0 个失败；
-- 70 项断言，70 项通过，0 项失败；
-- 环境：Python 3.13.14、python-pptx 1.0.2、Pillow 13.0.0；
-- 引擎 6 用例 48 断言（无模板/带模板构建、版式匹配与占位符填充、图片等比与缺图告警、溢出告警、pipeline 全流程与契约键、缺 spec 的 partial 降级、表格截断）之外，新增：
-  - `template_theme_inherit`：未给 `theme` 时 `theme_source=template` 且主色等于模板 accent1；给 `spec.theme` 时 `theme_source=template+spec`、显式键生效、其余模板色保留；
-  - `edit_cycle`：`init` 建 v1 → `apply` 建 v2（7 页，`diff_summary.slides_changed=2`，deck sha 与 v1 不同，v2 含新要点/新讲稿/新页脚）→ `diff` 命名第 3、7 页 → 越界 ops 退出码 1 且 `current=2`、版本数仍为 2 → `rollback --to 1` 后 `current=1` 且 v2 保留 → 无 `reason` 的 `apply` 被拒 → `change_log.json` 的 `versions[1].reason` 与 `events=[init, apply, rollback]` 完整。
-
-这些数字是当前文件中已观察的本地结果，不是预期推断；重跑 `PYTHONDONTWRITEBYTECODE=1 python eval/selftest.py` 会重写该 JSON。通过范围只覆盖上述合成用例与断言。
-
-### 未做与未验证（如实说明）
-
-- 本机无 LibreOffice/PowerPoint，**未做像素级渲染比对**：`preview.ok=false`，溢出按字符宽度估算；换机字体替换后的版面只能由用户在目标软件核对。
-- 未获取组织方固定案例，未在官方案例上测过；没有与基础 Agent 的白板对照，不做增益宣称。
-- 版本 diff 是 spec 级结构化差异，不是 pptx 视觉 diff；引擎不做自然语言改写（换受众/换语言/压缩扩写文本由 Agent 写入 ops 并对准确性负责）。
-- 只生成真实文本/表格/图片，不造数据图，不伪造引用。
+上述均为本地合成功能验证，不是官方案例、白板对照或平台得分；未验证所有 PowerPoint 版本、复杂模板/动画、真实论文科学质量或所有图表对象。实际使用仍需人工查看 PDF/PNG 与 PPTX 并核对数字、图号、单位和讲稿。

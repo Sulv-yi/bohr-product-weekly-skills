@@ -1,0 +1,16 @@
+{
+  "case_id": "example-paper-deck-001",
+  "task": "Synthetic example only: turn a supplied paper PDF into an evidence-mapped academic deck in the supplied template.",
+  "output_contract": {
+    "presentation": "Editable PPTX",
+    "rendered_pdf": "Rendered PDF",
+    "slide_previews": "PNG slide previews",
+    "speaker_notes": "Speaker notes",
+    "evidence_mapping": "Per-slide evidence mapping",
+    "slide_plan": "Slide plan",
+    "template": "Applied template record",
+    "audit": "Deck audit",
+    "logs": "Run and render logs",
+    "result_metadata": "result.json"
+  }
+}
