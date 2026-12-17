@@ -1,0 +1,112 @@
+{
+  "deck_id": "example-paper-deck-001",
+  "title": "Synthetic Academic Deck Example",
+  "audience": "group meeting",
+  "duration_min": 10,
+  "language": "en",
+  "slides": [
+    {
+      "id": "s1",
+      "role": "title",
+      "title": "Synthetic Academic Deck Example",
+      "subtitle": "Example only — replace every field with actual paper content",
+      "notes": "Welcome. This example demonstrates the interface only; it is not a real paper.",
+      "evidence": [
+        {
+          "source": "example.pdf",
+          "page": 1,
+          "locator": "Title",
+          "quote": "Synthetic Academic Deck Example"
+        }
+      ]
+    },
+    {
+      "id": "s2",
+      "role": "methods",
+      "title": "Methods",
+      "claim": "One claim per slide, linked to a source location.",
+      "bullets": [
+        "State the actual method",
+        "Keep numbers and units verbatim",
+        "Cite the page or section"
+      ],
+      "notes": "Explain the transition from question to method without reading the bullets verbatim.",
+      "evidence": [
+        {
+          "source": "example.pdf",
+          "page": 2,
+          "locator": "Methods",
+          "quote": "One claim per slide, linked to a source location."
+        }
+      ]
+    },
+    {
+      "id": "s3",
+      "role": "result",
+      "layout": "Title and Content",
+      "title": "Key Result Figure",
+      "claim": "The figure supports the stated claim.",
+      "bullets": [
+        "Describe what the figure shows",
+        "Keep the original figure number and units"
+      ],
+      "figures": [
+        {
+          "path": "fig_example.png",
+          "source": "Fig. 1",
+          "caption": "Example figure caption from the paper (replace with actual caption)",
+          "page": 4,
+          "alt": "Example image for interface demonstration"
+        }
+      ],
+      "citation": "Fig. 1 (p. 4)",
+      "notes": "Point to the relevant panel, then state the limitation of the synthetic example.",
+      "evidence": [
+        {
+          "source": "example.pdf",
+          "page": 4,
+          "locator": "Fig. 1",
+          "quote": "Example figure caption"
+        }
+      ]
+    },
+    {
+      "id": "s4",
+      "role": "table",
+      "title": "Key Table",
+      "claim": "Native tables stay editable and traceable.",
+      "table": {
+        "headers": ["Metric", "Value"],
+        "rows": [["Example A", 1], ["Example B", 2]],
+        "source": "Table 1",
+        "page": 5
+      },
+      "citation": "Table 1 (p. 5)",
+      "notes": "Read the two rows and remind the audience that this is synthetic example data.",
+      "evidence": [
+        {
+          "source": "example.pdf",
+          "page": 5,
+          "locator": "Table 1",
+          "quote": "Metric Value"
+        }
+      ]
+    },
+    {
+      "id": "s5",
+      "role": "conclusion",
+      "title": "Conclusion",
+      "claim": "Summarize the paper's own contribution and limitation.",
+      "bullets": ["Actual conclusion", "Actual limitation", "Next step from the paper"],
+      "notes": "Close with the paper's own conclusion and mention what remains uncertain.",
+      "evidence": [
+        {
+          "source": "example.pdf",
+          "page": 6,
+          "locator": "Conclusion",
+          "quote": "Summarize the paper's own contribution and limitation."
+        }
+      ]
+    }
+  ]
+}

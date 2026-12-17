@@ -1,65 +1,1076 @@
 {
-  "schema_version": 1.0,
-  "suite": "slides-engine synthetic selftest",
-  "scope": "Synthetic functional verification only; no official dataset, score or benchmark claim",
-  "generated_at": "2026-12-17T13:13:39+00:00",
+  "schema_version": "1.0",
+  "package": "submission-ppt-c7b80f0d",
+  "suite": "synthetic PPT Skill selftest",
+  "synthetic_only": true,
+  "official_results": false,
+  "official_datasets_used": [],
+  "note": "All PPTX/PDF/PNG were generated in temporary directories for this selftest; no official case, prepared answer, or score is claimed.",
+  "generated_at_utc": "2026-12-17T13:59:29Z",
   "environment": {
-    "python": "3.13.14",
-    "python_pptx": "1.0.2",
-    "pillow": "13.0.0"
+    "python": "3.12.4",
+    "libreoffice": "/usr/bin/soffice",
+    "pdftoppm": "/usr/bin/pdftoppm",
+    "pdfinfo": "/usr/bin/pdfinfo",
+    "pdftotext": "/usr/bin/pdftotext",
+    "pdfimages": "/usr/bin/pdfimages"
   },
+  "totals": {
+    "cases_total": 13,
+    "cases_passed": 13,
+    "cases_failed": 0,
+    "assertions_total": 112,
+    "assertions_passed": 112,
+    "assertions_failed": 0
+  },
+  "elapsed_s": 34.36,
+  "all_pass": true,
   "cases": [
     {
-      "case": "build_no_template",
-      "exit": 0,
-      "ok": true
-    },
-    {
-      "case": "build_with_template",
-      "exit": 0,
-      "layouts": [
-        "Title Slide",
-        "Section Header",
-        "Title and Content",
-        "Two Content",
-        "Title and Content",
-        "Title Only",
-        "Title and Content"
+      "id": "T01",
+      "name": "default build + render + audit + contract mapping",
+      "status": "pass",
+      "duration_s": 3.18,
+      "assertions_total": 42,
+      "assertions_passed": 42,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "success",
+        "slides": 5,
+        "checks": 19,
+        "quotes_found": 5,
+        "previews": 5
+      },
+      "assertions": [
+        {
+          "name": "exit_zero",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "status_success",
+          "pass": true,
+          "observed": "success"
+        },
+        {
+          "name": "case_id_preserved",
+          "pass": true,
+          "observed": "synthetic-default"
+        },
+        {
+          "name": "contract_preserved_verbatim",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "unmapped_empty",
+          "pass": true,
+          "observed": []
+        },
+        {
+          "name": "presentation_path",
+          "pass": true,
+          "observed": "deck.pptx"
+        },
+        {
+          "name": "pdf_path",
+          "pass": true,
+          "observed": "slides.pdf"
+        },
+        {
+          "name": "pdf_exists",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "preview_count",
+          "pass": true,
+          "observed": 5
+        },
+        {
+          "name": "previews_exist",
+          "pass": true,
+          "observed": [
+            "previews/page-1.png",
+            "previews/page-2.png",
+            "previews/page-3.png",
+            "previews/page-4.png",
+            "previews/page-5.png"
+          ]
+        },
+        {
+          "name": "speaker_notes_path",
+          "pass": true,
+          "observed": "speaker_notes.md"
+        },
+        {
+          "name": "speaker_notes_exists",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "speaker_notes_text",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "evidence_path",
+          "pass": true,
+          "observed": "evidence_mapping.json"
+        },
+        {
+          "name": "slide_plan_path",
+          "pass": true,
+          "observed": "slide_plan.json"
+        },
+        {
+          "name": "audit_path",
+          "pass": true,
+          "observed": "deck_audit.json"
+        },
+        {
+          "name": "logs_paths",
+          "pass": true,
+          "observed": [
+            "run.log",
+            "render.log",
+            "audit_summary.txt"
+          ]
+        },
+        {
+          "name": "logs_exist",
+          "pass": true,
+          "observed": [
+            "run.log",
+            "render.log",
+            "audit_summary.txt"
+          ]
+        },
+        {
+          "name": "result_metadata_path",
+          "pass": true,
+          "observed": "result.json"
+        },
+        {
+          "name": "audit_all_pass",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "audit_check_count",
+          "pass": true,
+          "observed": {
+            "total_checks": 19,
+            "required_checks": 18,
+            "passed_required": 18,
+            "failed_required": 0,
+            "passed_all": 19,
+            "failed_checks": [],
+            "failed_required_ids": []
+          }
+        },
+        {
+          "name": "audit_required_count",
+          "pass": true,
+          "observed": {
+            "total_checks": 19,
+            "required_checks": 18,
+            "passed_required": 18,
+            "failed_required": 0,
+            "passed_all": 19,
+            "failed_checks": [],
+            "failed_required_ids": []
+          }
+        },
+        {
+          "name": "no_failed_checks",
+          "pass": true,
+          "observed": {
+            "total_checks": 19,
+            "required_checks": 18,
+            "passed_required": 18,
+            "failed_required": 0,
+            "passed_all": 19,
+            "failed_checks": [],
+            "failed_required_ids": []
+          }
+        },
+        {
+          "name": "deck_slides_5",
+          "pass": true,
+          "observed": {
+            "slides": 5,
+            "layouts": 6,
+            "masters": 1,
+            "media": 1,
+            "notes_slides": 5
+          }
+        },
+        {
+          "name": "deck_notes_5",
+          "pass": true,
+          "observed": {
+            "slides": 5,
+            "layouts": 6,
+            "masters": 1,
+            "media": 1,
+            "notes_slides": 5
+          }
+        },
+        {
+          "name": "deck_media_1",
+          "pass": true,
+          "observed": {
+            "slides": 5,
+            "layouts": 6,
+            "masters": 1,
+            "media": 1,
+            "notes_slides": 5
+          }
+        },
+        {
+          "name": "native_table_detected",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "evidence_slides_5",
+          "pass": true,
+          "observed": 5
+        },
+        {
+          "name": "quotes_checked_5",
+          "pass": true,
+          "observed": 5
+        },
+        {
+          "name": "quotes_found_5",
+          "pass": true,
+          "observed": 5
+        },
+        {
+          "name": "presentation_details_present",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "pdf_pages_5",
+          "pass": true,
+          "observed": 5
+        },
+        {
+          "name": "preview_1_decodes",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "valid": true,
+            "width": 1281,
+            "height": 720,
+            "bytes": 22597,
+            "sha256": "13861875feb0f4ff1e5a9ff706e6ca6107bfc3b4d7ba36a733644bb8364758c7",
+            "error": null,
+            "decoded_bytes": 2767680
+          }
+        },
+        {
+          "name": "preview_1_bytes",
+          "pass": true,
+          "observed": 22597
+        },
+        {
+          "name": "preview_2_decodes",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "valid": true,
+            "width": 1281,
+            "height": 720,
+            "bytes": 31122,
+            "sha256": "8a5bac2aea9d1741798288a10a71858945a160f5435a09cfa0e3ffd10798d90c",
+            "error": null,
+            "decoded_bytes": 2767680
+          }
+        },
+        {
+          "name": "preview_2_bytes",
+          "pass": true,
+          "observed": 31122
+        },
+        {
+          "name": "preview_3_decodes",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "valid": true,
+            "width": 1281,
+            "height": 720,
+            "bytes": 39889,
+            "sha256": "a61a122608698fad8a6dfb389ccb54134b306cbdb9a650ff7148e915b02e8dfb",
+            "error": null,
+            "decoded_bytes": 2767680
+          }
+        },
+        {
+          "name": "preview_3_bytes",
+          "pass": true,
+          "observed": 39889
+        },
+        {
+          "name": "preview_4_decodes",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "valid": true,
+            "width": 1281,
+            "height": 720,
+            "bytes": 27993,
+            "sha256": "882da83c39a94bc027f687353781e50a81e06372f5cebbdb0a37a60d7f8fd515",
+            "error": null,
+            "decoded_bytes": 2767680
+          }
+        },
+        {
+          "name": "preview_4_bytes",
+          "pass": true,
+          "observed": 27993
+        },
+        {
+          "name": "preview_5_decodes",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "valid": true,
+            "width": 1281,
+            "height": 720,
+            "bytes": 29730,
+            "sha256": "b6c6873c84431a6dddfc780190b6a57d80cfe076ab1b66921f4ce0dc1d00fba1",
+            "error": null,
+            "decoded_bytes": 2767680
+          }
+        },
+        {
+          "name": "preview_5_bytes",
+          "pass": true,
+          "observed": 29730
+        }
       ]
     },
     {
-      "case": "image_and_overflow",
-      "exit": 0,
-      "warnings": 2
+      "id": "T02",
+      "name": "custom template master/layout/theme application",
+      "status": "pass",
+      "duration_s": 3.07,
+      "assertions_total": 13,
+      "assertions_passed": 13,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "audit_checks": 19,
+        "accent1": "7A1F5C"
+      },
+      "assertions": [
+        {
+          "name": "exit_zero",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "status_success",
+          "pass": true,
+          "observed": "success"
+        },
+        {
+          "name": "template_source_copied",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "template_contract_path",
+          "pass": true,
+          "observed": "source/template.pptx"
+        },
+        {
+          "name": "audit_all_pass",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "theme_name_preserved",
+          "pass": true,
+          "observed": "Synthetic Custom Template"
+        },
+        {
+          "name": "accent1_preserved",
+          "pass": true,
+          "observed": {
+            "dk1": "000000",
+            "lt1": "FFFFFF",
+            "dk2": "1F2937",
+            "lt2": "F3F6FA",
+            "accent1": "7A1F5C",
+            "accent2": "2A9D8F",
+            "accent3": "548235",
+            "accent4": "BF8F00",
+            "accent5": "C55A11",
+            "accent6": "7030A0",
+            "hlink": "0563C1",
+            "folHlink": "954F72"
+          }
+        },
+        {
+          "name": "accent2_preserved",
+          "pass": true,
+          "observed": {
+            "dk1": "000000",
+            "lt1": "FFFFFF",
+            "dk2": "1F2937",
+            "lt2": "F3F6FA",
+            "accent1": "7A1F5C",
+            "accent2": "2A9D8F",
+            "accent3": "548235",
+            "accent4": "BF8F00",
+            "accent5": "C55A11",
+            "accent6": "7030A0",
+            "hlink": "0563C1",
+            "folHlink": "954F72"
+          }
+        },
+        {
+          "name": "major_font_preserved",
+          "pass": true,
+          "observed": {
+            "majorFont_latin": "DejaVu Serif",
+            "majorFont_ea": "DejaVu Sans",
+            "majorFont_cs": "",
+            "minorFont_latin": "DejaVu Sans",
+            "minorFont_ea": "DejaVu Sans",
+            "minorFont_cs": ""
+          }
+        },
+        {
+          "name": "template_layouts_present",
+          "pass": true,
+          "observed": 6
+        },
+        {
+          "name": "all_slides_use_template_layouts",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "two_layouts_used",
+          "pass": true,
+          "observed": [
+            {
+              "part": "ppt/slideLayouts/slideLayout1.xml",
+              "name": "Title Slide",
+              "type": "title",
+              "slides": [
+                "s1"
+              ]
+            },
+            {
+              "part": "ppt/slideLayouts/slideLayout2.xml",
+              "name": "Title and Content",
+              "type": "obj",
+              "slides": [
+                "s2",
+                "s3",
+                "s4",
+                "s5"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "failed_checks_zero",
+          "pass": true,
+          "observed": {
+            "total_checks": 19,
+            "required_checks": 19,
+            "passed_required": 19,
+            "failed_required": 0,
+            "passed_all": 19,
+            "failed_checks": [],
+            "failed_required_ids": []
+          }
+        }
+      ]
     },
     {
-      "case": "pipeline",
-      "exit": 0,
-      "status": "success"
+      "id": "T03",
+      "name": "missing evidence fails audit and status",
+      "status": "pass",
+      "duration_s": 3.0,
+      "assertions_total": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "partial",
+        "failed": [
+          "evidence_mapping_valid"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "exit_nonzero",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "status_not_success",
+          "pass": true,
+          "observed": "partial"
+        },
+        {
+          "name": "audit_not_pass",
+          "pass": true,
+          "observed": false
+        },
+        {
+          "name": "evidence_check_failed",
+          "pass": true,
+          "observed": [
+            "evidence_mapping_valid"
+          ]
+        },
+        {
+          "name": "error_mentions_evidence",
+          "pass": true,
+          "observed": [
+            "audit check failed: evidence_mapping_valid"
+          ]
+        }
+      ]
     },
     {
-      "case": "missing_spec",
-      "exit": 2,
-      "status": "partial"
+      "id": "T04",
+      "name": "missing speaker notes recorded and synthesized",
+      "status": "pass",
+      "duration_s": 3.02,
+      "assertions_total": 6,
+      "assertions_passed": 6,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "success",
+        "notes_synthesized": [
+          "s3"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "exit_zero_with_fallback",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "status_success",
+          "pass": true,
+          "observed": "success"
+        },
+        {
+          "name": "notes_check_passed",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "synthesis_recorded",
+          "pass": true,
+          "observed": [
+            "s3"
+          ]
+        },
+        {
+          "name": "fallback_note_in_notes_file",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "evidence_still_in_notes",
+          "pass": true,
+          "observed": null
+        }
+      ]
     },
     {
-      "case": "table_truncation",
-      "exit": 0,
-      "warnings": 1
+      "id": "T05",
+      "name": "missing figure source fails honestly",
+      "status": "pass",
+      "duration_s": 2.92,
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "partial",
+        "errors": 2
+      },
+      "assertions": [
+        {
+          "name": "exit_nonzero",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "status_not_success",
+          "pass": true,
+          "observed": "partial"
+        },
+        {
+          "name": "errors_recorded",
+          "pass": true,
+          "observed": [
+            "audit check failed: images_embedded_and_aspect_preserved",
+            "{\"type\": \"figure_missing\", \"slide\": \"s3\", \"path\": \"does_not_exist.png\", \"detail\": \"image file not found or not readable\"}"
+          ]
+        },
+        {
+          "name": "error_mentions_figure",
+          "pass": true,
+          "observed": [
+            "audit check failed: images_embedded_and_aspect_preserved",
+            "{\"type\": \"figure_missing\", \"slide\": \"s3\", \"path\": \"does_not_exist.png\", \"detail\": \"image file not found or not readable\"}"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T06",
+      "name": "paper quote mismatch detected",
+      "status": "pass",
+      "duration_s": 3.0,
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "partial",
+        "quotes_found": 0,
+        "quotes_checked": 5
+      },
+      "assertions": [
+        {
+          "name": "exit_nonzero",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "status_partial",
+          "pass": true,
+          "observed": "partial"
+        },
+        {
+          "name": "quotes_not_found",
+          "pass": true,
+          "observed": [
+            0,
+            5
+          ]
+        },
+        {
+          "name": "evidence_check_failed",
+          "pass": true,
+          "observed": [
+            "evidence_mapping_valid"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T07",
+      "name": "no-render produces partial, not success",
+      "status": "pass",
+      "duration_s": 0.61,
+      "assertions_total": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "partial",
+        "failed": [
+          "pdf_export_page_count",
+          "previews_decode_and_match_aspect"
+        ]
+      },
+      "assertions": [
+        {
+          "name": "exit_nonzero",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "status_partial",
+          "pass": true,
+          "observed": "partial"
+        },
+        {
+          "name": "pdf_absent",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "pdf_check_failed",
+          "pass": true,
+          "observed": [
+            "pdf_export_page_count",
+            "previews_decode_and_match_aspect"
+          ]
+        },
+        {
+          "name": "limitations_mention_render",
+          "pass": true,
+          "observed": [
+            "render skipped by --no-render; PDF previews were not produced",
+            "render not performed: --no-render"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "T08",
+      "name": "finalizer rejects string all_pass",
+      "status": "pass",
+      "duration_s": 3.36,
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "status": "partial",
+        "exit": 1
+      },
+      "assertions": [
+        {
+          "name": "base_build_success",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "finalize_exit_nonzero",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "finalize_status_partial",
+          "pass": true,
+          "observed": "partial"
+        },
+        {
+          "name": "literal_bool_not_accepted_as_true",
+          "pass": true,
+          "observed": false
+        }
+      ]
+    },
+    {
+      "id": "T09",
+      "name": "paper extraction from real synthetic PDF",
+      "status": "pass",
+      "duration_s": 1.84,
+      "assertions_total": 8,
+      "assertions_passed": 8,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "captions": 2
+      },
+      "assertions": [
+        {
+          "name": "soffice_available",
+          "pass": true,
+          "observed": "/usr/bin/soffice"
+        },
+        {
+          "name": "pdf_created",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "extract_exit_zero",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "page_count_positive",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "full_text_has_title",
+          "pass": true,
+          "observed": "Synthetic Paper\nFigure 1. Synthetic test figure\n\nTable 1. Example values\n"
+        },
+        {
+          "name": "captions_detected",
+          "pass": true,
+          "observed": [
+            "Figure 1",
+            "Table 1"
+          ]
+        },
+        {
+          "name": "pages_list",
+          "pass": true,
+          "observed": 1
+        },
+        {
+          "name": "missing_pdf_exit_2",
+          "pass": true,
+          "observed": 2
+        }
+      ]
+    },
+    {
+      "id": "T10",
+      "name": "package text-only portability",
+      "status": "pass",
+      "duration_s": 0.68,
+      "assertions_total": 8,
+      "assertions_passed": 8,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "files": 16,
+        "max_bytes": 164533,
+        "total_bytes": 345651
+      },
+      "assertions": [
+        {
+          "name": "no_binary_artifacts",
+          "pass": true,
+          "observed": []
+        },
+        {
+          "name": "no_pycache_in_package",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "file_count_le_50",
+          "pass": true,
+          "observed": 16
+        },
+        {
+          "name": "max_file_lt_500kb",
+          "pass": true,
+          "observed": 164533
+        },
+        {
+          "name": "total_lt_2mb",
+          "pass": true,
+          "observed": 345651
+        },
+        {
+          "name": "all_text_utf8",
+          "pass": true,
+          "observed": []
+        },
+        {
+          "name": "scripts_exist",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "paper_audit_script",
+          "pass": true,
+          "observed": null
+        }
+      ]
+    },
+    {
+      "id": "T11",
+      "name": "missing template fatal handling",
+      "status": "pass",
+      "duration_s": 0.26,
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "exit": 2
+      },
+      "assertions": [
+        {
+          "name": "exit_2",
+          "pass": true,
+          "observed": 2
+        },
+        {
+          "name": "error_mentions_template",
+          "pass": true,
+          "observed": "ERROR: template file not found: <tmp>/12_missing_template/in/nope.pptx\n"
+        },
+        {
+          "name": "result_json_written",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "status_failed",
+          "pass": true,
+          "observed": "failed"
+        }
+      ]
+    },
+    {
+      "id": "T12",
+      "name": "deterministic PPTX bytes",
+      "status": "pass",
+      "duration_s": 6.06,
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "deck_sha_prefix": "d9199c3ec0cab45d"
+      },
+      "assertions": [
+        {
+          "name": "both_exit_zero",
+          "pass": true,
+          "observed": [
+            0,
+            0
+          ]
+        },
+        {
+          "name": "deck_bytes_deterministic",
+          "pass": true,
+          "observed": [
+            "d9199c3ec0cab45d",
+            "d9199c3ec0cab45d"
+          ]
+        },
+        {
+          "name": "same_audit_total",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "both_audit_pass",
+          "pass": true,
+          "observed": null
+        }
+      ]
+    },
+    {
+      "id": "T13",
+      "name": "package-specific paper/edit/template checks",
+      "status": "pass",
+      "duration_s": 3.36,
+      "assertions_total": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "error": null,
+      "observed": {
+        "paper_audit_exit": 0
+      },
+      "assertions": [
+        {
+          "name": "build_success",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "paper_audit_exit_zero",
+          "pass": true,
+          "observed": 0
+        },
+        {
+          "name": "paper_audit_file",
+          "pass": true,
+          "observed": null
+        },
+        {
+          "name": "paper_audit_all_pass",
+          "pass": true,
+          "observed": true
+        },
+        {
+          "name": "paper_audit_checks_ge_19",
+          "pass": true,
+          "observed": {
+            "total_checks": 20,
+            "required_checks": 19,
+            "passed_required": 19,
+            "failed_required": 0,
+            "passed_all": 20,
+            "failed_checks": [],
+            "failed_required_ids": []
+          }
+        }
+      ]
     }
   ],
-  "summary": {
-    "case_total": 6,
-    "assertion_total": 48,
-    "assertions_passed": 48,
-    "assertions_failed": 0,
-    "all_pass": true
+  "observed_metrics": {
+    "T01": {
+      "status": "success",
+      "slides": 5,
+      "checks": 19,
+      "quotes_found": 5,
+      "previews": 5
+    },
+    "T02": {
+      "audit_checks": 19,
+      "accent1": "7A1F5C"
+    },
+    "T03": {
+      "status": "partial",
+      "failed": [
+        "evidence_mapping_valid"
+      ]
+    },
+    "T04": {
+      "status": "success",
+      "notes_synthesized": [
+        "s3"
+      ]
+    },
+    "T05": {
+      "status": "partial",
+      "errors": 2
+    },
+    "T06": {
+      "status": "partial",
+      "quotes_found": 0,
+      "quotes_checked": 5
+    },
+    "T07": {
+      "status": "partial",
+      "failed": [
+        "pdf_export_page_count",
+        "previews_decode_and_match_aspect"
+      ]
+    },
+    "T08": {
+      "status": "partial",
+      "exit": 1
+    },
+    "T09": {
+      "captions": 2
+    },
+    "T10": {
+      "files": 16,
+      "max_bytes": 164533,
+      "total_bytes": 345651
+    },
+    "T11": {
+      "exit": 2
+    },
+    "T12": {
+      "deck_sha_prefix": "d9199c3ec0cab45d"
+    },
+    "T13": {
+      "paper_audit_exit": 0
+    }
   },
-  "failures": [],
-  "duration_s": 13.39,
   "limitations": [
-    "仅验证合成 spec/模板上的引擎功能（版式匹配、占位符填充、表格/图片/备注/来源、检查与告警）",
-    "未获取官方论文/模板案例；未验证 PowerPoint/LibreOffice 的真实渲染像素（无 soffice 时不导出预览）",
-    "文本溢出为字符宽度估算；复杂母版/主题继承仅按占位符类型与名称匹配，未逐一验证所有模板家族"
+    "Synthetic fixtures only; not official cases, papers, templates, datasets or scores.",
+    "LibreOffice rendering tests opening/conversion/page count; it does not certify presentation science or aesthetic quality.",
+    "Font availability depends on the runtime; audit reports fallback/missing fonts instead of claiming universal availability.",
+    "No embedded PPX/PDF/PNG files are placed in the submitted Skill package; runtime artifacts are temporary/output only."
   ]
 }
