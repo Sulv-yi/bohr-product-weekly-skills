@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "allowed_assets": [
+    {
+      "id": "asset-cell",
+      "name": "Cell icon",
+      "kind": "icon"
+    },
+    {
+      "id": "asset-membrane",
+      "name": "Membrane shape",
+      "kind": "shape"
+    }
+  ],
+  "required_objects": [
+    {
+      "id": "cell",
+      "required_count": 1
+    },
+    {
+      "id": "membrane",
+      "required_count": 1
+    }
+  ],
+  "object_asset_map": [
+    {
+      "object": "cell",
+      "asset": "asset-cell",
+      "count": 1
+    },
+    {
+      "object": "membrane",
+      "asset": "asset-membrane",
+      "count": 1
+    }
+  ]
+}

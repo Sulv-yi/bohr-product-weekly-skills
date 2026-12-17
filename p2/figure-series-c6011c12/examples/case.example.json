@@ -1,0 +1,12 @@
+{
+  "case_id": "example-series-001",
+  "task": "Example only: unify two synthetic figures using one style config and asset mapping.",
+  "output_contract": {
+    "style_config_result": "Reusable style configuration file.",
+    "asset_mapping_result": "Reusable object-to-asset mapping file.",
+    "series_figures": "Editable SVG files for the series.",
+    "series_images": "PNG preview files for the series.",
+    "style_audit_result": "Series style and mapping audit report.",
+    "result_metadata": "result.json"
+  }
+}

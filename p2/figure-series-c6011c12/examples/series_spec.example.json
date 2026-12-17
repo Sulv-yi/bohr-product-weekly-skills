@@ -1,0 +1,125 @@
+{
+  "series_id": "example-series",
+  "figures": [
+    {
+      "id": "fig-a",
+      "file_name": "fig_a.svg",
+      "width": 640,
+      "height": 400,
+      "title": "Example Series A",
+      "required_labels": [
+        "Control",
+        "Treated"
+      ],
+      "required_objects": [
+        "cell",
+        "membrane"
+      ],
+      "elements": [
+        {
+          "id": "box-a",
+          "type": "rounded_rect",
+          "x": 60,
+          "y": 110,
+          "width": 170,
+          "height": 90,
+          "radius": 14,
+          "fill": "primary",
+          "stroke": "neutral",
+          "stroke_width": "regular"
+        },
+        {
+          "id": "arrow-a",
+          "type": "arrow",
+          "x1": 250,
+          "y1": 155,
+          "x2": 390,
+          "y2": 155,
+          "stroke": "accent",
+          "stroke_width": "arrow",
+          "head_size": 12
+        },
+        {
+          "id": "label-control",
+          "type": "text",
+          "x": 145,
+          "y": 160,
+          "text": "Control",
+          "font_size": "label",
+          "fill": "neutral",
+          "anchor": "middle"
+        },
+        {
+          "id": "label-treated",
+          "type": "text",
+          "x": 505,
+          "y": 160,
+          "text": "Treated",
+          "font_size": "label",
+          "fill": "neutral",
+          "anchor": "middle"
+        }
+      ]
+    },
+    {
+      "id": "fig-b",
+      "file_name": "fig_b.svg",
+      "width": 640,
+      "height": 400,
+      "title": "Example Series B",
+      "required_labels": [
+        "Control",
+        "Treated"
+      ],
+      "required_objects": [
+        "cell",
+        "membrane"
+      ],
+      "elements": [
+        {
+          "id": "box-b",
+          "type": "rounded_rect",
+          "x": 70,
+          "y": 180,
+          "width": 170,
+          "height": 90,
+          "radius": 14,
+          "fill": "primary",
+          "stroke": "neutral",
+          "stroke_width": "regular"
+        },
+        {
+          "id": "arrow-b",
+          "type": "arrow",
+          "x1": 260,
+          "y1": 225,
+          "x2": 390,
+          "y2": 225,
+          "stroke": "accent",
+          "stroke_width": "arrow",
+          "head_size": 12
+        },
+        {
+          "id": "label-control-b",
+          "type": "text",
+          "x": 155,
+          "y": 230,
+          "text": "Control",
+          "font_size": "label",
+          "fill": "neutral",
+          "anchor": "middle"
+        },
+        {
+          "id": "label-treated-b",
+          "type": "text",
+          "x": 505,
+          "y": 230,
+          "text": "Treated",
+          "font_size": "label",
+          "fill": "neutral",
+          "anchor": "middle"
+        }
+      ]
+    }
+  ]
+}

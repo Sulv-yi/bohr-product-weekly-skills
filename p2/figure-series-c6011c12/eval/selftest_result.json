@@ -1,0 +1,1309 @@
+{
+  "schema_version": "1.0",
+  "test": "synthetic CLI selftest",
+  "generated_by": "eval/selftest.py",
+  "generated_at": "2026-12-17T12:43:22+00:00",
+  "synthetic_only": true,
+  "official_score_claimed": false,
+  "portable": true,
+  "environment": {
+    "python_version": "3.12.4",
+    "platform_system": "Linux",
+    "pillow_version": "12.2.0",
+    "cairosvg_available": false,
+    "cairosvg_version": null,
+    "configured_font_family": "DejaVu Sans",
+    "resolved_font_file": "DejaVuSans.ttf",
+    "font_fallback": false
+  },
+  "totals": {
+    "cases_total": 18,
+    "cases_passed": 18,
+    "cases_failed": 0,
+    "assertions_total": 106,
+    "assertions_passed": 106,
+    "assertions_failed": 0,
+    "all_pass": true,
+    "duration_ms": 4021.3
+  },
+  "observed_metrics": {
+    "workflow": {
+      "figures": 2,
+      "canvas": [
+        960,
+        600
+      ],
+      "render_manifest_bytes": 24876,
+      "svg_bytes": [
+        3664,
+        5632
+      ],
+      "png_bytes": [
+        17219,
+        16473
+      ],
+      "svg_text_elements": [
+        6,
+        4
+      ],
+      "svg_vector_elements": [
+        11,
+        8
+      ],
+      "font_family_requested": "DejaVu Sans",
+      "resolved_font_file": "DejaVuSans.ttf",
+      "font_fallback": false,
+      "cairosvg_available": false,
+      "elements_per_figure": [
+        17,
+        12
+      ],
+      "audit_total_checks": 80,
+      "audit_passed_checks": 80,
+      "audit_failed_checks": 0,
+      "audit_mapping_checks": 13,
+      "audit_series_checks": 11,
+      "audit_colors": [
+        "#1F4E79",
+        "#2E75B6",
+        "#333333",
+        "#C55A11",
+        "#FFFFFF"
+      ],
+      "audit_font_families": [
+        "DejaVu Sans"
+      ],
+      "audit_font_sizes": [
+        15.0,
+        18.0,
+        30.0
+      ],
+      "audit_stroke_widths": [
+        1.0,
+        2.0,
+        3.0
+      ],
+      "audit_required_label_matches": 8,
+      "finalize_status": "success",
+      "final_figures": 2,
+      "final_required_files": 9,
+      "final_result_bytes": 13876,
+      "final_contract_keys": 12,
+      "final_output_files": [
+        "asset_mapping.json",
+        "fig_01.png",
+        "fig_01.svg",
+        "fig_02.png",
+        "fig_02.svg",
+        "result.json",
+        "series_manifest.json",
+        "style_audit.json",
+        "style_config.json"
+      ]
+    },
+    "package": {
+      "files_scanned": 6,
+      "max_file_bytes": 91443,
+      "text_files": [
+        "eval/selftest.py",
+        "eval/selftest_result.json",
+        "requirements.txt",
+        "scripts/finalize_result.py",
+        "scripts/render_series.py",
+        "scripts/style_audit.py"
+      ]
+    }
+  },
+  "cases": [
+    {
+      "id": "render_two_figure_series",
+      "title": "Render two-figure synthetic series to editable SVG and PNG",
+      "assertions": [
+        {
+          "name": "render_exit_0",
+          "pass": true,
+          "observed": {
+            "exit": 0,
+            "stderr": ""
+          }
+        },
+        {
+          "name": "manifest_written",
+          "pass": true,
+          "observed": {
+            "exists": true
+          }
+        },
+        {
+          "name": "manifest_two_figures",
+          "pass": true,
+          "observed": {
+            "figure_count": 2,
+            "ids": [
+              "series-a",
+              "series-b"
+            ]
+          }
+        },
+        {
+          "name": "manifest_all_rendered",
+          "pass": true,
+          "observed": {
+            "all_rendered": true
+          }
+        },
+        {
+          "name": "all_svg_png_files_exist",
+          "pass": true,
+          "observed": {
+            "files": [
+              "fig_01.svg",
+              "fig_02.svg",
+              "fig_01.png",
+              "fig_02.png"
+            ]
+          }
+        },
+        {
+          "name": "all_svg_valid_editable_with_text",
+          "pass": true,
+          "observed": {
+            "svg": [
+              {
+                "id": "series-a",
+                "bytes": 3664,
+                "text_elements": 6,
+                "vector_elements": 11,
+                "images": 1,
+                "viewBox": "0 0 960 600",
+                "escaped": true
+              },
+              {
+                "id": "series-b",
+                "bytes": 5632,
+                "text_elements": 4,
+                "vector_elements": 8,
+                "images": 1,
+                "viewBox": "0 0 960 600",
+                "escaped": false
+              }
+            ]
+          }
+        },
+        {
+          "name": "all_png_decode_at_canvas_size",
+          "pass": true,
+          "observed": {
+            "png": [
+              {
+                "id": "series-a",
+                "bytes": 17219,
+                "size": [
+                  960,
+                  600
+                ],
+                "format": "PNG",
+                "mode": "RGB"
+              },
+              {
+                "id": "series-b",
+                "bytes": 16473,
+                "size": [
+                  960,
+                  600
+                ],
+                "format": "PNG",
+                "mode": "RGB"
+              }
+            ]
+          }
+        },
+        {
+          "name": "all_manifest_hashes_match_files",
+          "pass": true,
+          "observed": {
+            "matches": true
+          }
+        },
+        {
+          "name": "xml_text_is_escaped",
+          "pass": true,
+          "observed": {
+            "escaped": true,
+            "raw_markup_expected": "R&amp;D &lt;Stage&gt;"
+          }
+        },
+        {
+          "name": "raster_asset_embedded_as_data_uri",
+          "pass": true,
+          "observed": {
+            "embedded": true
+          }
+        },
+        {
+          "name": "png_and_jpeg_assets_embedded",
+          "pass": true,
+          "observed": {
+            "embedded_mimes": [
+              "image/jpeg",
+              "image/png"
+            ]
+          }
+        },
+        {
+          "name": "renderer_records_font_resolution",
+          "pass": true,
+          "observed": {
+            "normal": {
+              "requested_family": "DejaVu Sans",
+              "file": "DejaVuSans.ttf",
+              "fallback": false,
+              "note": "fontconfig exact family match"
+            },
+            "bold": {
+              "requested_family": "DejaVu Sans",
+              "file": "DejaVuSans-Bold.ttf",
+              "fallback": false,
+              "note": "fontconfig exact family match"
+            }
+          }
+        },
+        {
+          "name": "no_font_fallback_or_recorded",
+          "pass": true,
+          "observed": {
+            "font_fallback": false,
+            "font_file": "DejaVuSans.ttf"
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 13,
+      "assertions_passed": 13,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_success_consistency",
+      "title": "Audit pass: palette, fonts, sizes, strokes, labels and mapping",
+      "assertions": [
+        {
+          "name": "audit_exit_0",
+          "pass": true,
+          "observed": {
+            "exit": 0,
+            "stderr": ""
+          }
+        },
+        {
+          "name": "audit_all_pass_literal_true",
+          "pass": true,
+          "observed": {
+            "all_pass": true
+          }
+        },
+        {
+          "name": "audit_no_failed_checks",
+          "pass": true,
+          "observed": {
+            "total": 80,
+            "passed": 80,
+            "failed": 0
+          }
+        },
+        {
+          "name": "audit_two_figures_pass",
+          "pass": true,
+          "observed": {
+            "figures_total": 2,
+            "figures_passed": 2
+          }
+        },
+        {
+          "name": "audit_mapping_pass",
+          "pass": true,
+          "observed": {
+            "mapping_pass": true
+          }
+        },
+        {
+          "name": "audit_series_pass",
+          "pass": true,
+          "observed": {
+            "series_pass": true
+          }
+        },
+        {
+          "name": "palette_union_within_configured",
+          "pass": true,
+          "observed": {
+            "colors": [
+              "#1F4E79",
+              "#2E75B6",
+              "#333333",
+              "#C55A11",
+              "#FFFFFF"
+            ],
+            "allowed": [
+              "#1F4E79",
+              "#2E75B6",
+              "#333333",
+              "#C55A11",
+              "#FFFFFF"
+            ],
+            "unconfigured": []
+          }
+        },
+        {
+          "name": "font_family_union_consistent",
+          "pass": true,
+          "observed": {
+            "fonts": [
+              "DejaVu Sans"
+            ],
+            "unconfigured": []
+          }
+        },
+        {
+          "name": "font_sizes_union_consistent",
+          "pass": true,
+          "observed": {
+            "sizes": [
+              15.0,
+              18.0,
+              30.0
+            ],
+            "unconfigured": []
+          }
+        },
+        {
+          "name": "stroke_widths_union_consistent",
+          "pass": true,
+          "observed": {
+            "widths": [
+              1.0,
+              2.0,
+              3.0
+            ],
+            "unconfigured": []
+          }
+        },
+        {
+          "name": "series_style_sets_reported",
+          "pass": true,
+          "observed": {
+            "color_count": 5,
+            "font_size_count": 3,
+            "stroke_count": 3
+          }
+        },
+        {
+          "name": "all_required_labels_matched",
+          "pass": true,
+          "observed": {
+            "matched_label_checks": 8,
+            "expected": 8
+          }
+        },
+        {
+          "name": "mapping_coverage_counts",
+          "pass": true,
+          "observed": {
+            "allowed": 3,
+            "required": 3,
+            "mapped": 3
+          }
+        },
+        {
+          "name": "mapping_no_missing_duplicate_unknown",
+          "pass": true,
+          "observed": {
+            "missing": [],
+            "duplicates": [],
+            "unknown_objects": [],
+            "unknown_assets": [],
+            "count_mismatches": []
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 14,
+      "assertions_passed": 14,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "finalize_contract_success",
+      "title": "Finalize success: contract roles, actual paths, hashes and preservation",
+      "assertions": [
+        {
+          "name": "finalize_exit_0",
+          "pass": true,
+          "observed": {
+            "exit": 0,
+            "stderr": ""
+          }
+        },
+        {
+          "name": "result_json_written",
+          "pass": true,
+          "observed": {
+            "exists": true,
+            "bytes": 13876
+          }
+        },
+        {
+          "name": "status_success",
+          "pass": true,
+          "observed": {
+            "status": "success"
+          }
+        },
+        {
+          "name": "audit_all_pass_literal_true",
+          "pass": true,
+          "observed": {
+            "audit_all_pass": true
+          }
+        },
+        {
+          "name": "case_id_preserved",
+          "pass": true,
+          "observed": {
+            "case_id": "synthetic-series-001"
+          }
+        },
+        {
+          "name": "output_contract_preserved_verbatim",
+          "pass": true,
+          "observed": {
+            "equal": true
+          }
+        },
+        {
+          "name": "all_contract_keys_promoted",
+          "pass": true,
+          "observed": {
+            "missing": [],
+            "promoted": 12
+          }
+        },
+        {
+          "name": "semantic_contract_keys_map_actual_files",
+          "pass": true,
+          "observed": {
+            "mismatches": {},
+            "expected": {
+              "style_config_result": "style_config.json",
+              "asset_mapping_result": "asset_mapping.json",
+              "figure_assets_result": "asset_mapping.json",
+              "asset_mapping": "asset_mapping.json",
+              "style_audit_result": "style_audit.json",
+              "series_manifest": "series_manifest.json",
+              "result_metadata": "result.json",
+              "result": "result.json",
+              "custom_notes": "result.json"
+            }
+          }
+        },
+        {
+          "name": "plural_figure_fields_are_lists_of_paths",
+          "pass": true,
+          "observed": {
+            "series_figures": [
+              "fig_01.svg",
+              "fig_02.svg"
+            ],
+            "figure_list": [
+              "fig_01.svg",
+              "fig_02.svg"
+            ]
+          }
+        },
+        {
+          "name": "series_images_are_png_paths",
+          "pass": true,
+          "observed": {
+            "series_images": [
+              "fig_01.png",
+              "fig_02.png"
+            ]
+          }
+        },
+        {
+          "name": "semantic_fields_not_generic_result_json",
+          "pass": true,
+          "observed": {
+            "style_config_result": "style_config.json",
+            "figure_assets_result": "asset_mapping.json",
+            "series_figures": [
+              "fig_01.svg",
+              "fig_02.svg"
+            ],
+            "series_images": [
+              "fig_01.png",
+              "fig_02.png"
+            ]
+          }
+        },
+        {
+          "name": "generic_fallback_tracked",
+          "pass": true,
+          "observed": {
+            "unmapped": [
+              "custom_notes"
+            ],
+            "result": "result.json"
+          }
+        },
+        {
+          "name": "figures_list_has_actual_svg_png_paths",
+          "pass": true,
+          "observed": {
+            "figure_count": 2,
+            "paths": [
+              {
+                "svg": "fig_01.svg",
+                "png": "fig_01.png"
+              },
+              {
+                "svg": "fig_02.svg",
+                "png": "fig_02.png"
+              }
+            ]
+          }
+        },
+        {
+          "name": "figure_hashes_match_output_files",
+          "pass": true,
+          "observed": {
+            "matches": true
+          }
+        },
+        {
+          "name": "all_required_files_present",
+          "pass": true,
+          "observed": {
+            "required_files": [
+              "style_config.json",
+              "asset_mapping.json",
+              "series_manifest.json",
+              "style_audit.json",
+              "fig_01.svg",
+              "fig_01.png",
+              "fig_02.svg",
+              "fig_02.png",
+              "result.json"
+            ],
+            "missing": []
+          }
+        },
+        {
+          "name": "sources_include_hashes",
+          "pass": true,
+          "observed": {
+            "source_sections": [
+              "asset_mapping",
+              "audit",
+              "case",
+              "figures",
+              "manifest",
+              "renderer",
+              "style_config"
+            ]
+          }
+        },
+        {
+          "name": "result_has_no_absolute_temp_paths",
+          "pass": true,
+          "observed": {
+            "hits": []
+          }
+        },
+        {
+          "name": "errors_empty_on_success",
+          "pass": true,
+          "observed": {
+            "errors": []
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 18,
+      "assertions_passed": 18,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "render_rejects_unconfigured_color",
+      "title": "Renderer rejects an unconfigured arbitrary element color",
+      "assertions": [
+        {
+          "name": "render_unconfigured_color_nonzero",
+          "pass": true,
+          "observed": {
+            "exit": 2
+          }
+        },
+        {
+          "name": "render_unconfigured_color_message",
+          "pass": true,
+          "observed": {
+            "stderr": "ERROR: figure[series-a].elements[0](rounded_rect).fill uses unconfigured color '#FF00FF'; use palette roles ['accent', 'neutral', 'primary', 'secondary'] or configured hex values ['#1F4E79', '#2E75B6', '#333333', '#C55A11', '#FFFFFF']\n"
+          }
+        },
+        {
+          "name": "render_unconfigured_color_no_manifest",
+          "pass": true,
+          "observed": {
+            "manifest_exists": false
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_rejects_unconfigured_color",
+      "title": "Audit fails an unconfigured SVG color",
+      "assertions": [
+        {
+          "name": "audit_unconfigured_color_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1,
+            "stderr": ""
+          }
+        },
+        {
+          "name": "audit_unconfigured_color_all_pass_false",
+          "pass": true,
+          "observed": {
+            "all_pass": false
+          }
+        },
+        {
+          "name": "audit_unconfigured_color_reported",
+          "pass": true,
+          "observed": {
+            "unconfigured": [
+              "#FF00FF"
+            ],
+            "found": [
+              "#1F4E79",
+              "#2E75B6",
+              "#333333",
+              "#C55A11",
+              "#FF00FF",
+              "#FFFFFF"
+            ]
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_rejects_unconfigured_font",
+      "title": "Audit fails an unconfigured font family",
+      "assertions": [
+        {
+          "name": "audit_unconfigured_font_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "audit_unconfigured_font_all_pass_false",
+          "pass": true,
+          "observed": {
+            "all_pass": false
+          }
+        },
+        {
+          "name": "audit_unconfigured_font_reported",
+          "pass": true,
+          "observed": {
+            "unconfigured": [
+              "Comic Sans MS"
+            ],
+            "found": [
+              "Comic Sans MS"
+            ]
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_rejects_missing_required_label",
+      "title": "Audit fails a missing required label",
+      "assertions": [
+        {
+          "name": "audit_missing_label_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "audit_missing_label_all_pass_false",
+          "pass": true,
+          "observed": {
+            "all_pass": false
+          }
+        },
+        {
+          "name": "audit_missing_label_check_failed",
+          "pass": true,
+          "observed": {
+            "failed_label_checks": 1
+          }
+        },
+        {
+          "name": "audit_missing_label_aggregate_reports_missing",
+          "pass": true,
+          "observed": {
+            "aggregate": {
+              "required": 6,
+              "matched": 5,
+              "missing": [
+                "This Label Is Missing"
+              ]
+            }
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_rejects_png_dimension_mismatch",
+      "title": "Audit fails a PNG whose dimensions do not match SVG viewBox",
+      "assertions": [
+        {
+          "name": "audit_png_mismatch_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "audit_png_mismatch_all_pass_false",
+          "pass": true,
+          "observed": {
+            "all_pass": false
+          }
+        },
+        {
+          "name": "audit_png_mismatch_measured",
+          "pass": true,
+          "observed": {
+            "delta_width": -160.0,
+            "delta_height": -100.0,
+            "measured": 800.0,
+            "required": {
+              "width": 960.0,
+              "height": 600.0,
+              "tolerance_px": 1.0
+            }
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "audit_rejects_missing_figure_files",
+      "title": "Audit fails missing SVG and PNG figure files",
+      "assertions": [
+        {
+          "name": "audit_missing_files_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "audit_missing_files_all_pass_false",
+          "pass": true,
+          "observed": {
+            "all_pass": false
+          }
+        },
+        {
+          "name": "audit_missing_svg_reported",
+          "pass": true,
+          "observed": {
+            "svg_missing_checks": [
+              "series-a"
+            ]
+          }
+        },
+        {
+          "name": "audit_missing_png_reported",
+          "pass": true,
+          "observed": {
+            "png_missing_checks": [
+              "series-b"
+            ]
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "mapping_missing_and_duplicate",
+      "title": "Mapping audit fails missing and duplicate object coverage",
+      "assertions": [
+        {
+          "name": "mapping_missing_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "mapping_missing_all_pass_false",
+          "pass": true,
+          "observed": {
+            "audit_all_pass": false,
+            "mapping_all_pass": false
+          }
+        },
+        {
+          "name": "mapping_missing_object_detected",
+          "pass": true,
+          "observed": {
+            "missing": [
+              "vesicle"
+            ]
+          }
+        },
+        {
+          "name": "mapping_duplicate_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "mapping_duplicate_all_pass_false",
+          "pass": true,
+          "observed": {
+            "audit_all_pass": false,
+            "mapping_all_pass": false
+          }
+        },
+        {
+          "name": "mapping_duplicate_object_detected",
+          "pass": true,
+          "observed": {
+            "duplicates": [
+              "nucleus"
+            ]
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 6,
+      "assertions_passed": 6,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "mapping_unknown_asset_and_object",
+      "title": "Mapping audit fails unknown asset references and unknown objects",
+      "assertions": [
+        {
+          "name": "mapping_unknown_asset_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1,
+            "all_pass": false
+          }
+        },
+        {
+          "name": "mapping_unknown_asset_detected",
+          "pass": true,
+          "observed": {
+            "unknown_assets": [
+              "asset-ghost"
+            ]
+          }
+        },
+        {
+          "name": "mapping_unknown_object_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1,
+            "all_pass": false
+          }
+        },
+        {
+          "name": "mapping_unknown_object_detected",
+          "pass": true,
+          "observed": {
+            "unknown_objects": [
+              "ghost-object"
+            ]
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "mapping_count_and_unreadable",
+      "title": "Mapping audit fails count mismatch; unreadable mapping exits 2",
+      "assertions": [
+        {
+          "name": "mapping_count_mismatch_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1,
+            "all_pass": false
+          }
+        },
+        {
+          "name": "mapping_count_mismatch_detected",
+          "pass": true,
+          "observed": {
+            "count_mismatches": [
+              {
+                "object": "vesicle",
+                "required": 2,
+                "measured": 1
+              }
+            ]
+          }
+        },
+        {
+          "name": "mapping_missing_file_exit_2",
+          "pass": true,
+          "observed": {
+            "exit": 2,
+            "stderr": "ERROR: unreadable input: cannot read does_not_exist.json: [Errno 2] No such file or directory: '<tmp>/maps/does_not_exist.json'\n"
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "finalize_missing_audit",
+      "title": "Finalize fails without audit but preserves case and contract",
+      "assertions": [
+        {
+          "name": "finalize_missing_audit_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "finalize_missing_audit_result_written",
+          "pass": true,
+          "observed": {
+            "exists": true
+          }
+        },
+        {
+          "name": "finalize_missing_audit_not_success",
+          "pass": true,
+          "observed": {
+            "status": "failed"
+          }
+        },
+        {
+          "name": "finalize_missing_audit_all_pass_false",
+          "pass": true,
+          "observed": {
+            "audit_all_pass": false
+          }
+        },
+        {
+          "name": "finalize_missing_audit_case_id_and_contract_preserved",
+          "pass": true,
+          "observed": {
+            "case_id": "synthetic-series-001"
+          }
+        },
+        {
+          "name": "finalize_missing_audit_lists_style_audit_json",
+          "pass": true,
+          "observed": {
+            "missing": [
+              "style_audit.json"
+            ]
+          }
+        },
+        {
+          "name": "finalize_missing_audit_errors_nonempty",
+          "pass": true,
+          "observed": {
+            "errors": [
+              "input not found: does_not_exist.json"
+            ]
+          }
+        },
+        {
+          "name": "finalize_missing_audit_contract_keys_still_present",
+          "pass": true,
+          "observed": {
+            "missing_keys": []
+          }
+        },
+        {
+          "name": "finalize_missing_audit_style_path_still_real",
+          "pass": true,
+          "observed": {
+            "style_config_result": "style_config.json",
+            "exists": true
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 9,
+      "assertions_passed": 9,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "finalize_nonliteral_audit",
+      "title": "Finalize requires literal boolean all_pass=true",
+      "assertions": [
+        {
+          "name": "finalize_nonliteral_audit_exit_1",
+          "pass": true,
+          "observed": {
+            "exit": 1
+          }
+        },
+        {
+          "name": "finalize_nonliteral_audit_not_success",
+          "pass": true,
+          "observed": {
+            "status": "partial"
+          }
+        },
+        {
+          "name": "finalize_nonliteral_audit_all_pass_false",
+          "pass": true,
+          "observed": {
+            "audit_all_pass": false
+          }
+        },
+        {
+          "name": "finalize_nonliteral_audit_error_mentions_literal",
+          "pass": true,
+          "observed": {
+            "errors": [
+              "audit all_pass is not the literal boolean true"
+            ]
+          }
+        },
+        {
+          "name": "finalize_nonliteral_audit_case_preserved",
+          "pass": true,
+          "observed": {
+            "case_id": "synthetic-series-001"
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "finalize_unreadable_case",
+      "title": "Finalize exits 2 for an unreadable case",
+      "assertions": [
+        {
+          "name": "finalize_unreadable_case_exit_2",
+          "pass": true,
+          "observed": {
+            "exit": 2,
+            "stderr": "ERROR: unreadable/invalid case: case file not found: no_such_case.json\n"
+          }
+        },
+        {
+          "name": "finalize_unreadable_case_no_result",
+          "pass": true,
+          "observed": {
+            "result_exists": false
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 2,
+      "assertions_passed": 2,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "svg_asset_cairosvg_fallback",
+      "title": "SVG raster asset uses cairosvg when present, otherwise honest error",
+      "assertions": [
+        {
+          "name": "svg_asset_without_cairosvg_nonzero",
+          "pass": true,
+          "observed": {
+            "exit": 1,
+            "cairosvg_available": false
+          }
+        },
+        {
+          "name": "svg_asset_without_cairosvg_honest_error",
+          "pass": true,
+          "observed": {
+            "stderr": "ERROR: figure[svg-asset-fig].elements[1](image) SVG raster asset 'tiny.svg' requires optional cairosvg, which is not installed; supply PNG/JPEG instead\n"
+          }
+        },
+        {
+          "name": "svg_asset_without_cairosvg_no_manifest",
+          "pass": true,
+          "observed": {
+            "manifest_exists": false
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 3,
+      "assertions_passed": 3,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "agent_authored_manifest",
+      "title": "Audit accepts an independently authored manifest with alternate path keys",
+      "assertions": [
+        {
+          "name": "agent_manifest_audit_exit_0",
+          "pass": true,
+          "observed": {
+            "exit": 0,
+            "stderr": ""
+          }
+        },
+        {
+          "name": "agent_manifest_all_pass_true",
+          "pass": true,
+          "observed": {
+            "all_pass": true
+          }
+        },
+        {
+          "name": "agent_manifest_ids_and_paths_read",
+          "pass": true,
+          "observed": {
+            "ids": [
+              "agent-a",
+              "agent-b"
+            ],
+            "paths": [
+              "work/fig_01.svg",
+              "work/fig_02.svg"
+            ]
+          }
+        },
+        {
+          "name": "agent_manifest_required_labels_matched",
+          "pass": true,
+          "observed": {
+            "matched": 3,
+            "expected": 3
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 4,
+      "assertions_passed": 4,
+      "assertions_failed": 0,
+      "all_pass": true
+    },
+    {
+      "id": "package_text_only_and_temp_cleanup",
+      "title": "Package remains text-only and temporary runtime outputs are cleaned",
+      "assertions": [
+        {
+          "name": "temp_runtime_directory_cleaned",
+          "pass": true,
+          "observed": {
+            "exists": false
+          }
+        },
+        {
+          "name": "package_has_no_image_or_binary_files",
+          "pass": true,
+          "observed": {
+            "prohibited_files": [],
+            "files_scanned": 6
+          }
+        },
+        {
+          "name": "package_files_are_utf8_text",
+          "pass": true,
+          "observed": {
+            "non_utf8": []
+          }
+        },
+        {
+          "name": "package_files_under_500kb",
+          "pass": true,
+          "observed": {
+            "oversized": [],
+            "max_bytes": 91443
+          }
+        },
+        {
+          "name": "selftest_output_stays_in_package",
+          "pass": true,
+          "observed": {
+            "report_will_be_written_to": "eval/selftest_result.json"
+          }
+        }
+      ],
+      "status": "pass",
+      "assertions_total": 5,
+      "assertions_passed": 5,
+      "assertions_failed": 0,
+      "all_pass": true
+    }
+  ],
+  "limitations": [
+    "All fixtures, figures and expected checks are synthetic; this report does not claim any official case score or benchmark result.",
+    "Pillow rendering and installed fonts vary by environment; dimensions, counts and pass/fail claims are observed in this runtime.",
+    "The audit validates structure/style/mapping consistency, not scientific correctness, glyph shaping, or pixel-level visual similarity.",
+    "Cairosvg is optional and absent in this runtime; SVG raster-asset handling that needs it is reported as an explicit fallback/failure."
+  ]
+}

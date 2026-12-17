@@ -1,0 +1,28 @@
+{
+  "style_name": "example-series-style",
+  "background": "#FFFFFF",
+  "palette": {
+    "primary": "#1F4E79",
+    "secondary": "#2E75B6",
+    "accent": "#C55A11",
+    "neutral": "#333333"
+  },
+  "font_family": "DejaVu Sans",
+  "font_sizes": {
+    "title": 28,
+    "heading": 20,
+    "label": 16,
+    "body": 14,
+    "small": 12
+  },
+  "stroke_widths": {
+    "thin": 1,
+    "regular": 2,
+    "thick": 3,
+    "arrow": 2
+  },
+  "line_join": "round",
+  "line_cap": "round",
+  "line_height": 1.25,
+  "text_color": "neutral"
+}
