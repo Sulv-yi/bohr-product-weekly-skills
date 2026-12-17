@@ -1,3 +1,9 @@
-python-pptx>=0.6.21
-Pillow>=9.0
-# 可选：系统安装 LibreOffice(soffice) 后可自动导出 PDF 预览
+# Runtime requirements for this text-only PPT skill package.
+# Python: >=3.10 (tested on 3.12). All package scripts use only the Python standard library.
+# No third-party Python package is required. Pillow is optional (improves text-width estimation).
+# System CLI tools (checked at runtime; if absent the build writes an honest partial result):
+#   - LibreOffice (soffice) >= 7.x for PPTX -> PDF rendering (tested with 24.2)
+#   - pdfinfo, pdftotext, pdfimages, pdftoppm from poppler-utils
+#   - fc-match from fontconfig for font availability reporting
+# Optional fallback for PDF text extraction when pdftotext is unavailable: pypdf.
+# Network is never required and is not used.

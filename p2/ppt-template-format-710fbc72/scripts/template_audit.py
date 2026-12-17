@@ -1,300 +1,423 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""template_audit.py — 模板套用 / 版式约束 / 字体配色 / 图表适配 / 批量一致性 的逐页审计。
+"""template_audit.py - template inheritance / placeholder / theme / batch consistency audit.
 
-用法：
-  python scripts/template_audit.py --pptx deck.pptx --template template.pptx --out template_audit.json [--spec deck_spec.json] [--strict]
+Runs deck_core.audit_deck and adds template-specific checks:
+  * template master/layout/theme parts are byte-identical in the deck
+  * every slide layout belongs to a template master/theme
+  * cloned placeholders keep layout geometry (text exact, pictures contained, tables aligned)
+  * themed runs only (no arbitrary fonts/colors), theme equals template theme
+  * batch consistency: readable minimum sizes, notes on every slide, slide bounds, sizes
 
-检查项（每项都写到 JSON 的 checks 下，问题汇总到 issues）：
-  template_layouts   每页是否使用了模板中真实存在的版式（母版/版式继承可查）
-  theme_preserved    deck 的 theme1.xml 是否与模板逐字节一致（主题字体与配色未被覆盖）
-  bounds             所有形状是否在页面版心内（±0.02in 容差）
-  picture_aspect     图片显示宽高比 vs 原图像素宽高比（>2% 记变形）
-  fonts              出现的字体是否都在模板主题字体 / spec 主题字体白名单内
-  font_sizes         文本字号分布与最小字号（<10pt 记可读性问题）
-  text_overflow_est  文本按字符宽度估算的行高是否超出形状高度（估算，非像素渲染）
-  table_shapes       表格形状的位置/尺寸与行列数（是否超出版心）
-  footer_page        内容页是否有页码与来源页脚
-  title_consistency  同一版式下标题位置是否一致（批量一致性）
-
-退出码：0 通过；1 存在 error（或 --strict 下存在 warning）。
+Exit codes: 0 all checks pass, 1 audit failed, 2 fatal missing inputs.
 """
+from __future__ import annotations
+
 import argparse
-import datetime as dt
-import hashlib
 import json
 import os
-import statistics
 import sys
-import zipfile
+import time
 
-from pptx import Presentation
-from pptx.util import Emu
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import deck_core
 
-EMU_IN = 914400
-
-
-def sha_bytes(b):
-    return hashlib.sha256(b).hexdigest()
+PACKAGE_NAME = "submission-ppt-710fbc72"
+TOL = 2
 
 
-def theme_zip_hash(path):
-    try:
-        z = zipfile.ZipFile(path)
-        names = [n for n in z.namelist() if n.startswith("ppt/theme/theme") and n.endswith(".xml")]
-        if not names:
-            return None
-        return sha_bytes(z.read(sorted(names)[0]))
-    except Exception:
+def _read_json(path):
+    with open(path, "r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _rect_close(a, b, tol=TOL):
+    if a is None or b is None:
+        return False
+    return all(abs(int(a[i]) - int(b[i])) <= tol for i in range(4))
+
+
+def _contains(outer, inner, tol=TOL):
+    if outer is None or inner is None:
+        return False
+    ox, oy, ow, oh = outer
+    ix, iy, iw, ih = inner
+    return ix >= ox - tol and iy >= oy - tol and ix + iw <= ox + ow + tol and iy + ih <= oy + oh + tol
+
+
+def _ph_match(slide_ph, layout, deck_model):
+    """Find matching layout placeholder by type + idx (or title type class)."""
+    if not slide_ph:
         return None
+    lp = None
+    for s in deck_model.get("slides") or []:
+        pass
+    phs = layout.get("placeholders") or []
+    t = slide_ph.get("type")
+    idx = slide_ph.get("idx")
+    cands = [p for p in phs if p.get("type") == t]
+    if not cands and t == "ctrTitle":
+        cands = [p for p in phs if p.get("type") == "title"]
+    if not cands and t == "title":
+        cands = [p for p in phs if p.get("type") == "ctrTitle"]
+    if idx is not None:
+        exact = [p for p in cands if p.get("idx") == idx]
+        if exact:
+            cands = exact
+    # body/obj are interchangeable content placeholders
+    if not cands and t in ("body", "obj"):
+        cands = [p for p in phs if p.get("type") in ("body", "obj")]
+        if idx is not None:
+            exact = [p for p in cands if p.get("idx") == idx]
+            if exact:
+                cands = exact
+    return cands[0] if cands else None
 
 
-def _inches(v):
-    return round((v or 0) / EMU_IN, 3)
+def run_template_audit(template, deck, plan, pdf=None, previews=None, paper_source=None,
+                       out=None, plan_path=None, render_log=None, search_dirs=None):
+    t0 = time.time()
+    search = list(search_dirs or [])
+    for p in (plan_path, deck, template):
+        if p:
+            d = os.path.dirname(os.path.abspath(p))
+            if d not in search:
+                search.append(d)
+    if render_log is None:
+        cand = os.path.join(os.path.dirname(os.path.abspath(deck)), "render.log")
+        if os.path.isfile(cand):
+            render_log = cand
+    base = deck_core.audit_deck(deck, pdf, previews, plan, paper_source=paper_source, outdir=None,
+                                template=template, preserve_from=template, render_log=render_log,
+                                search_dirs=search, plan_path=plan_path)
+    tm = deck_core.load_deck_model(template)
+    dm = deck_core.load_deck_model(deck)
+    checks = []
 
+    def add(cid, name, required, passed, measured, detail=""):
+        checks.append({"id": cid, "name": name, "required": bool(required), "pass": bool(passed),
+                       "measured": measured, "detail": detail})
 
-def _iter_runs(shape):
-    if not getattr(shape, "has_text_frame", False) or not shape.has_text_frame:
-        return
-    for p in shape.text_frame.paragraphs:
-        for r in p.runs:
-            yield r
-
-
-def _ea_font(run):
-    try:
-        ns = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
-        rPr = run._r.find("{http://schemas.openxmlformats.org/drawingml/2006/main}rPr")
-        if rPr is None:
-            return None
-        ea = rPr.find(ns + "ea")
-        return ea.get("typeface") if ea is not None else None
-    except Exception:
-        return None
-
-
-def audit(pptx_path, template_path, spec=None):
-    prs = Presentation(pptx_path)
-    tpl = Presentation(template_path) if template_path else None
-    W, H = prs.slide_width / EMU_IN, prs.slide_height / EMU_IN
-    out = {"schema": "template_audit/1.0", "pptx": os.path.abspath(pptx_path), "pptx_sha256": sha_bytes(open(pptx_path, "rb").read()),
-           "template": os.path.abspath(template_path) if template_path else None,
-           "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
-           "slide_size_in": [round(W, 3), round(H, 3)], "checks": {}, "issues": []}
-
-    def issue(check, severity, msg, slide=None):
-        it = {"check": check, "severity": severity, "message": msg}
-        if slide is not None:
-            it["slide"] = slide
-        out["issues"].append(it)
-
-    # ---------- 1. 模板版式继承 ----------
-    if tpl is not None:
-        tpl_layouts = [l.name for l in tpl.slide_layouts]
-        used, bad = [], []
-        for i, s in enumerate(prs.slides, 1):
-            nm = s.slide_layout.name
-            used.append({"slide": i, "layout": nm})
-            if nm not in tpl_layouts:
-                bad.append({"slide": i, "layout": nm})
-                issue("template_layouts", "error", "版式 %r 不在模板版式清单中" % nm, i)
-        out["checks"]["template_layouts"] = {
-            "template_layout_count": len(tpl_layouts), "template_layouts": tpl_layouts,
-            "used": used, "unknown": bad,
-            "unique_layouts_used": sorted(set(u["layout"] for u in used)),
-            "master_count_deck": len(prs.slide_masters), "master_count_template": len(tpl.slide_masters),
-            "ok": not bad,
-        }
-        # ---------- 2. 主题保留 ----------
-        hd, ht = theme_zip_hash(pptx_path), theme_zip_hash(template_path)
-        same = (hd is not None and hd == ht)
-        out["checks"]["theme_preserved"] = {"deck_theme_sha256": hd, "template_theme_sha256": ht, "identical": same,
-                                            "ok": same}
-        if not same:
-            issue("theme_preserved", "error", "deck 的 theme1.xml 与模板不一致（主题字体/配色可能被改写）")
-    else:
-        out["checks"]["template_layouts"] = {"ok": None, "note": "未提供模板，跳过模板继承检查"}
-        out["checks"]["theme_preserved"] = {"ok": None, "note": "未提供模板，跳过主题一致性检查"}
-
-    # ---------- 字体白名单 ----------
-    allowed = set()
-    if spec and isinstance(spec.get("theme"), dict):
-        allowed |= set((spec["theme"].get("fonts") or {}).values())
-    if tpl is not None:
-        try:
-            sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-            import slides_engine  # noqa: E402
-            allowed |= set(slides_engine._template_theme(template_path).get("fonts", {}).values())
-        except Exception:
-            pass
-    allowed |= {"Calibri", "Microsoft YaHei"}
-    allowed.discard(None)
-    allowed.discard("")
-
-    bounds, aspects, fonts_used, sizes, overflow, tables, titles = [], [], {}, {}, [], [], []
-    footer = {"slides_missing_page_number": [], "slides_missing_source": []}
-    spec_slides = (spec or {}).get("slides") or []
-
-    for i, s in enumerate(prs.slides, 1):
-        txt_all = "\n".join(sh.text_frame.text for sh in s.shapes if getattr(sh, "has_text_frame", False) and sh.has_text_frame)
-        # 3. bounds
-        for sh in s.shapes:
-            l, t = _inches(sh.left), _inches(sh.top)
-            w, h = _inches(sh.width), _inches(sh.height)
-            if l < -0.02 or t < -0.02 or l + w > W + 0.02 or t + h > H + 0.02:
-                bounds.append({"slide": i, "shape": sh.name, "box_in": [l, t, w, h], "type": sh.shape_type is not None and str(sh.shape_type)})
-                issue("bounds", "error", "形状 %r 超出版心: %s" % (sh.name, [l, t, w, h]), i)
-            if w <= 0 or h <= 0:
-                bounds.append({"slide": i, "shape": sh.name, "box_in": [l, t, w, h], "zero_size": True})
-                issue("bounds", "warning", "形状 %r 尺寸为 0" % sh.name, i)
-        # 4. 图片比例 & 9. 表格
-        for sh in s.shapes:
-            if sh.__class__.__name__ == "Picture":
-                try:
-                    px_w, px_h = sh.image.size
-                    native = px_w / float(px_h)
-                    shown = sh.width / float(sh.height)
-                    dev = abs(shown - native) / native
-                    aspects.append({"slide": i, "shape": sh.name, "native_ratio": round(native, 4), "shown_ratio": round(shown, 4),
-                                    "deviation": round(dev, 4), "ok": dev <= 0.02})
-                    if dev > 0.02:
-                        issue("picture_aspect", "error", "图片 %r 比例偏差 %.1f%%（原生 %.3f → 显示 %.3f）" % (sh.name, dev * 100, native, shown), i)
-                except Exception:
-                    aspects.append({"slide": i, "shape": sh.name, "ok": None, "note": "无法读取原图尺寸"})
-            if getattr(sh, "has_table", False) and sh.has_table:
-                tb = sh.table
-                tables.append({"slide": i, "shape": sh.name, "rows": len(tb.rows), "cols": len(tb.columns),
-                               "box_in": [_inches(sh.left), _inches(sh.top), _inches(sh.width), _inches(sh.height)]})
-                if len(tb.rows) < 2:
-                    issue("table_shapes", "warning", "表格 %r 少于 2 行（可能只有表头）" % sh.name, i)
-        # 5/6/7. 字体、字号、溢出估算
-        for sh in s.shapes:
-            if not getattr(sh, "has_text_frame", False) or not sh.has_text_frame:
-                continue
-            tf = sh.text_frame
-            text = tf.text
-            if not text.strip():
-                continue
-            max_pt = 0.0
-            for r in _iter_runs(sh):
-                nm = r.font.name
-                ea = _ea_font(r)
-                for f in (nm, ea):
-                    if f:
-                        fonts_used[f] = fonts_used.get(f, 0) + 1
-                        if f not in allowed:
-                            issue("fonts", "error", "字体 %r 不在模板/规范字体白名单内" % f, i)
-                if r.font.size is not None:
-                    pt = round(r.font.size.pt, 1)
-                    sizes[str(pt)] = sizes.get(str(pt), 0) + 1
-                    max_pt = max(max_pt, pt)
-                    if pt < 10:
-                        issue("font_sizes", "warning", "字号 %.1fpt < 10pt（可读性风险）" % pt, i)
-            if max_pt > 0:
-                try:
-                    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-                    import slides_engine  # noqa: E402
-                    bw = _inches(sh.width) - 0.08
-                    bh = _inches(sh.height) - 0.04
-                    lines = slides_engine._est_lines(text, max(0.3, bw), max_pt)
-                    need = lines * max_pt * 1.18 / 72.0 + 0.04
-                    if need > bh * 1.05:
-                        overflow.append({"slide": i, "shape": sh.name, "est_lines": lines, "need_in": round(need, 2),
-                                         "box_h_in": round(bh, 2), "font_pt": max_pt})
-                        issue("text_overflow_est", "warning", "形状 %r 估算需要 %.2fin 高，实际 %.2fin（%d 行 @%.1fpt）" % (sh.name, need, bh, lines, max_pt), i)
-                except Exception:
-                    pass
-        # 10. 标题位置
-        tshape = None
-        for sh in s.shapes:
-            if sh.is_placeholder:
-                try:
-                    if "TITLE" in str(sh.placeholder_format.type):
-                        tshape = sh
-                        break
-                except Exception:
-                    pass
-        if tshape is None:
-            for sh in s.shapes:
-                if getattr(sh, "has_text_frame", False) and sh.has_text_frame and sh.text_frame.text.strip():
-                    tshape = sh
-                    break
-        if tshape is not None and spec_slides and i <= len(spec_slides) and spec_slides[i - 1].get("type") not in ("title", "section"):
-            titles.append({"slide": i, "layout": s.slide_layout.name, "title": tshape.text_frame.text.strip()[:40] if tshape.has_text_frame else "",
-                           "left_in": _inches(tshape.left), "top_in": _inches(tshape.top)})
-        # 8. 页脚：页码 + 来源
-        has_page_no = False
-        for p in txt_all.split("\n"):
-            if p.strip() == str(i):
-                has_page_no = True
-                break
-        if not has_page_no and i > 1:  # 第 1 页按封面处理，不要求页码
-            footer["slides_missing_page_number"].append(i)
-            if spec_slides and i <= len(spec_slides) and spec_slides[i - 1].get("type") not in ("title", "section"):
-                issue("footer_page", "warning", "内容页缺页码", i)
-        stype = spec_slides[i - 1].get("type") if spec_slides and i <= len(spec_slides) else None
-        if stype not in ("title", "section") and stype is not None:
-            if "来源：" not in txt_all and "来源:" not in txt_all:
-                footer["slides_missing_source"].append(i)
-                issue("footer_page", "warning", "内容页缺“来源：”页脚", i)
-    out["checks"]["bounds"] = {"n_issues": len(bounds), "items": bounds, "ok": not any(x.get("type") for x in bounds) and not any(x.get("zero_size") for x in bounds)}
-    out["checks"]["picture_aspect"] = {"n_pictures": len(aspects), "items": aspects, "ok": all(x.get("ok") is not False for x in aspects)}
-    out["checks"]["fonts"] = {"allowed": sorted(allowed), "used": fonts_used,
-                              "ok": all(f in allowed for f in fonts_used)}
-    out["checks"]["font_sizes"] = {"distribution": dict(sorted(sizes.items(), key=lambda kv: -kv[1])),
-                                   "min_pt": min((float(k) for k in sizes), default=None),
-                                   "max_pt": max((float(k) for k in sizes), default=None),
-                                   "ok": all(float(k) >= 10 for k in sizes)}
-    out["checks"]["text_overflow_est"] = {"n_flagged": len(overflow), "items": overflow, "ok": not overflow,
-                                          "note": "字符宽度估算（CJK=1em, ASCII≈0.55em），非像素渲染"}
-    out["checks"]["table_shapes"] = {"items": tables, "ok": True}
-    out["checks"]["footer_page"] = {"cover_exempt": True, "slides_missing_page_number": footer["slides_missing_page_number"],
-                                    "slides_missing_source": footer["slides_missing_source"],
-                                    "slides_total": len(prs.slides)}
-    groups = {}
-    for t in titles:
-        groups.setdefault(t["layout"], []).append(t)
-    incons = []
-    for lay, items in groups.items():
-        if len(items) < 2:
+    # 1 template valid
+    t_ok = bool(tm.get("zip_ok")) and not tm.get("error") and bool(tm.get("masters")) and bool(tm.get("layouts")) \
+        and bool(tm.get("themes"))
+    add("template_valid_master_layout_theme",
+        "Template is a valid PPTX with masters, layouts and theme", True, t_ok,
+        {"zip_ok": bool(tm.get("zip_ok")), "error": tm.get("error"), "masters": len(tm.get("masters") or []),
+         "layouts": len(tm.get("layouts") or []), "themes": len(tm.get("themes") or {}),
+         "theme_parts": sorted((tm.get("themes") or {}).keys())})
+    # 2 layout membership
+    t_layouts = {l["part"]: l for l in tm.get("layouts") or []}
+    t_masters = {m["part"] for m in tm.get("masters") or []}
+    lay_fail = []
+    used_layouts = {}
+    for s in dm.get("slides") or []:
+        lp = (s.get("layout") or {}).get("part")
+        if lp not in t_layouts:
+            lay_fail.append({"slide": s["index"], "reason": "layout_not_in_template", "layout_part": lp})
             continue
-        mtop = statistics.median(x["top_in"] for x in items)
-        mleft = statistics.median(x["left_in"] for x in items)
-        for x in items:
-            if abs(x["top_in"] - mtop) > 0.25 or abs(x["left_in"] - mleft) > 0.25:
-                incons.append({"layout": lay, "slide": x["slide"], "title_top": x["top_in"], "title_left": x["left_in"],
-                               "median_top": round(mtop, 3), "median_left": round(mleft, 3)})
-                issue("title_consistency", "warning", "版式 %r 下标题位置偏离中位数（top %.2f vs %.2f）" % (lay, x["top_in"], mtop), x["slide"])
-    out["checks"]["title_consistency"] = {"groups": {k: len(v) for k, v in groups.items()}, "items": titles,
-                                          "inconsistent": incons, "ok": not incons}
-    errors = [x for x in out["issues"] if x["severity"] == "error"]
-    warns = [x for x in out["issues"] if x["severity"] == "warning"]
-    out["summary"] = {"errors": len(errors), "warnings": len(warns),
-                      "error_checks": sorted(set(x["check"] for x in errors)),
-                      "warning_checks": sorted(set(x["check"] for x in warns)),
-                      "passed": not errors}
-    return out
+        ent = t_layouts[lp]
+        if ent.get("master_part") not in t_masters:
+            lay_fail.append({"slide": s["index"], "reason": "layout_master_not_in_template",
+                             "master": ent.get("master_part")})
+        used_layouts[lp] = used_layouts.get(lp, 0) + 1
+    add("all_slide_layouts_from_template",
+        "Every slide references a slideLayout that belongs to the template master structure", True,
+        len(lay_fail) == 0 and len(dm.get("slides") or []) == len(plan.get("slides") or []),
+        {"slides": len(dm.get("slides") or []), "template_layouts": len(t_layouts),
+         "template_masters": len(t_masters), "used_layouts": used_layouts, "failures": lay_fail})
+    # 3 master/theme association & theme dict equality
+    assoc_fail = []
+    theme_cmp = []
+    deck_themes = dm.get("themes") or {}
+    tpl_themes = tm.get("themes") or {}
+    tpl_master_by_part = {m["part"]: m for m in tm.get("masters") or []}
+    for s in dm.get("slides") or []:
+        lp = (s.get("layout") or {}).get("part")
+        mpart = (t_layouts.get(lp) or {}).get("master_part")
+        if mpart not in tpl_master_by_part:
+            assoc_fail.append({"slide": s["index"], "reason": "master_missing", "master": mpart})
+            continue
+    for mp, ment in tpl_master_by_part.items():
+        tp = ment.get("theme_part")
+        if tp not in tpl_themes:
+            assoc_fail.append({"reason": "template_master_theme_missing", "master": mp, "theme": tp})
+            continue
+        if tp not in deck_themes:
+            assoc_fail.append({"reason": "deck_theme_missing", "theme": tp})
+            continue
+        same = (tpl_themes[tp].get("fonts") == deck_themes[tp].get("fonts") and
+                tpl_themes[tp].get("colors") == deck_themes[tp].get("colors"))
+        theme_cmp.append({"theme": tp, "fonts_equal": tpl_themes[tp].get("fonts") == deck_themes[tp].get("fonts"),
+                          "colors_equal": tpl_themes[tp].get("colors") == deck_themes[tp].get("colors")})
+        if not same:
+            assoc_fail.append({"reason": "theme_values_differ", "theme": tp})
+    add("slides_share_template_master_and_theme",
+        "All slide layouts resolve to template masters whose theme fonts/colors are inherited unchanged", True,
+        len(assoc_fail) == 0 and len(theme_cmp) > 0,
+        {"masters": sorted(tpl_master_by_part), "themes_compared": theme_cmp, "failures": assoc_fail})
+    # 4 byte-identical template parts
+    missing, mismatched, checked = [], [], 0
+    if tm.get("zip_ok"):
+        tparts = tm["parts"]
+        dparts = dm.get("parts") or {}
+        keys = [p for p in tparts if (p.startswith("ppt/slideMasters/") or p.startswith("ppt/slideLayouts/")
+                                      or p.startswith("ppt/theme/")) and p.endswith(".xml")]
+        checked = len(keys)
+        for pn in keys:
+            if pn not in dparts:
+                missing.append(pn)
+            elif deck_core.sha256_bytes(dparts[pn]) != deck_core.sha256_bytes(tparts[pn]):
+                mismatched.append(pn)
+    add("template_parts_byte_identical",
+        "Deck masters/layouts/themes are byte-identical to the template", True,
+        checked > 0 and not missing and not mismatched,
+        {"parts_checked": checked, "missing": missing, "mismatched": mismatched})
+    # 5 placeholder geometry
+    geo_fail = []
+    geo_counts = {"text": 0, "picture": 0, "table": 0, "other": 0}
+    for s in dm.get("slides") or []:
+        lp = (s.get("layout") or {}).get("part")
+        layout = t_layouts.get(lp)
+
+        def slide_ph_iter(s=s):
+            for sh in s.get("shapes") or []:
+                ph = sh.get("placeholder")
+                if ph:
+                    yield sh, ph
+
+        for sh, ph in slide_ph_iter():
+            lph = _ph_match(ph, layout or {}, dm)
+            if lph is None:
+                geo_fail.append({"slide": s["index"], "shape": sh.get("name"), "reason": "layout_placeholder_missing",
+                                 "ph": ph})
+                continue
+            lrect = lph.get("rect")
+            srect = sh.get("rect")
+            if lrect is None:
+                continue
+            if sh["kind"] == "sp":
+                geo_counts["text"] += 1
+                if not _rect_close(srect, lrect):
+                    geo_fail.append({"slide": s["index"], "shape": sh.get("name"), "kind": "text",
+                                     "reason": "geometry_changed", "slide_rect": srect, "layout_rect": lrect})
+            elif sh["kind"] == "pic":
+                geo_counts["picture"] += 1
+                if not _contains(lrect, srect):
+                    geo_fail.append({"slide": s["index"], "shape": sh.get("name"), "kind": "picture",
+                                     "reason": "picture_outside_placeholder", "slide_rect": srect,
+                                     "layout_rect": lrect})
+            elif sh["kind"] == "graphicFrame" and sh.get("table"):
+                geo_counts["table"] += 1
+                if srect is None or abs(srect[0] - lrect[0]) > TOL or abs(srect[1] - lrect[1]) > TOL \
+                        or abs(srect[2] - lrect[2]) > TOL or srect[3] > lrect[3] + TOL:
+                    geo_fail.append({"slide": s["index"], "shape": sh.get("name"), "kind": "table",
+                                     "reason": "table_not_aligned_to_placeholder", "slide_rect": srect,
+                                     "layout_rect": lrect})
+            else:
+                geo_counts["other"] += 1
+    add("placeholder_geometry_matches_layout",
+        "Cloned placeholders keep layout geometry (text exact, pictures contained, tables aligned)", True,
+        len(geo_fail) == 0,
+        {"placeholders_checked": geo_counts, "tolerance_emu": TOL, "failures": geo_fail[:15]})
+    # 6 titled slides have visible title (placeholder or custom title fallback)
+    title_fail = []
+    title_ph_slides = 0
+    custom_title_slides = 0
+    plan_slides = plan.get("slides") or []
+    for i, ms in enumerate(dm.get("slides") or []):
+        tit = ""
+        if i < len(plan_slides):
+            tit = plan_slides[i].get("title") or ""
+            if i == 0 and (plan_slides[i].get("role") or "").lower() == "title" and not tit:
+                tit = plan.get("title") or ""
+        if not tit:
+            continue
+        has_ph = False
+        has_shape = False
+        for sh in ms.get("shapes") or []:
+            if sh.get("placeholder") and sh["placeholder"].get("type") in ("title", "ctrTitle") \
+                    and (sh.get("text") or "").strip():
+                has_ph = True
+            if sh.get("name") == "Title" and (sh.get("text") or "").strip():
+                has_shape = True
+        if has_ph:
+            title_ph_slides += 1
+        elif has_shape:
+            custom_title_slides += 1
+        else:
+            title_fail.append({"slide": ms["index"], "title": str(tit)[:60]})
+    add("titled_slides_have_title",
+        "Every slide with a plan title has a visible title (cloned title placeholder or logged fallback)", True,
+        len(title_fail) == 0,
+        {"titled_slides": title_ph_slides + custom_title_slides, "title_placeholder_slides": title_ph_slides,
+         "custom_title_fallbacks": custom_title_slides, "failures": title_fail})
+    # 7 theme-only runs
+    explicit_fonts = 0
+    explicit_colors = 0
+    for s in dm.get("slides") or []:
+        data = (dm.get("parts") or {}).get(s["part"])
+        if not data:
+            continue
+        import xml.etree.ElementTree as ET
+        try:
+            root = ET.fromstring(data)
+        except ET.ParseError:
+            continue
+        for rpr in root.iter():
+            if deck_core.localname(rpr.tag) not in ("rPr", "defRPr", "endParaRPr"):
+                continue
+            for ch in rpr:
+                ln = deck_core.localname(ch.tag)
+                if ln == "latin" and ch.get("typeface") and not ch.get("typeface").startswith("+"):
+                    explicit_fonts += 1
+                if ln == "solidFill":
+                    for c2 in ch:
+                        if deck_core.localname(c2.tag) == "srgbClr":
+                            explicit_colors += 1
+    add("theme_inherited_no_run_override",
+        "Slide runs inherit theme fonts/colors (no explicit typeface or srgb color)", True,
+        explicit_fonts == 0 and explicit_colors == 0,
+        {"explicit_latin_typefaces": explicit_fonts, "explicit_srgb_colors": explicit_colors})
+    # 8 batch consistency / readable sizes
+    batch_fail = []
+    min_body = 999.0
+    min_title = 999.0
+    min_table = 999.0
+    min_any = 999.0
+    notes_ok = 0
+    bounds = 0
+    W = (dm.get("presentation") or {}).get("slide_w") or deck_core.SLIDE_W
+    H = (dm.get("presentation") or {}).get("slide_h") or deck_core.SLIDE_H
+    for s in dm.get("slides") or []:
+        np_ = s.get("notes_part")
+        if np_ and np_ in (dm.get("parts") or {}) and (s.get("notes_text") or "").strip():
+            notes_ok += 1
+        for sh in s.get("shapes") or []:
+            r = sh.get("rect")
+            if r and (r[0] < 0 or r[1] < 0 or r[0] + r[2] > W + 5 or r[1] + r[3] > H + 5):
+                bounds += 1
+                batch_fail.append({"slide": s["index"], "reason": "shape_out_of_bounds", "shape": sh.get("name")})
+            if sh["kind"] == "sp":
+                name = sh.get("name") or ""
+                for p in sh.get("paragraphs") or []:
+                    sz = p.get("size_pt")
+                    if sz is None and p.get("runs"):
+                        vals = [rr.get("size_pt") for rr in p["runs"] if rr.get("size_pt")]
+                        sz = max(vals) if vals else None
+                    if sz is None or not (p.get("text") or "").strip():
+                        continue
+                    min_any = min(min_any, sz)
+                    if name == "Title":
+                        min_title = min(min_title, sz)
+                        if sz < 20.0:
+                            batch_fail.append({"slide": s["index"], "reason": "title_font_too_small", "pt": sz})
+                    elif name in ("Content Text", "Content Placeholder", "Subtitle"):
+                        min_body = min(min_body, sz)
+                        if sz < deck_core.MIN_BODY_PT:
+                            batch_fail.append({"slide": s["index"], "reason": "body_font_too_small",
+                                               "shape": name, "pt": sz})
+                    elif name in ("Figure Caption", "Citation Footer", "Slide Number"):
+                        if sz < 7.0:
+                            batch_fail.append({"slide": s["index"], "reason": "annotation_font_too_small",
+                                               "shape": name, "pt": sz})
+            elif sh["kind"] == "graphicFrame" and sh.get("table"):
+                for row in sh["table"]["rows"]:
+                    for cell in row["cells"]:
+                        for p in cell.get("paragraphs") or []:
+                            if p.get("size_pt"):
+                                min_table = min(min_table, p["size_pt"])
+                                min_any = min(min_any, p["size_pt"])
+                                if p["size_pt"] < deck_core.MIN_TABLE_PT:
+                                    batch_fail.append({"slide": s["index"], "reason": "table_font_too_small",
+                                                       "pt": p["size_pt"]})
+    if notes_ok != len(dm.get("slides") or []):
+        batch_fail.append({"reason": "notes_missing_on_some_slides", "with_notes": notes_ok,
+                           "slides": len(dm.get("slides") or [])})
+    add("batch_consistency_readable_and_complete",
+        "Batch: every slide has notes, in-bounds shapes and readable minimum font sizes", True,
+        len(batch_fail) == 0 and len(dm.get("slides") or []) > 0,
+        {"slides": len(dm.get("slides") or []), "notes_with_text": notes_ok, "out_of_bounds": bounds,
+         "min_body_pt": (None if min_body == 999.0 else min_body),
+         "min_title_pt": (None if min_title == 999.0 else min_title),
+         "min_table_pt": (None if min_table == 999.0 else min_table),
+         "min_any_pt": (None if min_any == 999.0 else min_any),
+         "failures": batch_fail[:15]})
+    t_failed = [c["id"] for c in checks if c["required"] and not c["pass"]]
+    all_pass = bool(base.get("all_pass") is True and len(t_failed) == 0)
+    report = {
+        "schema_version": "1.0", "package": PACKAGE_NAME,
+        "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
+        "template": {"file": os.path.basename(template), "sha256": deck_core.sha256_file(template),
+                     "masters": len(tm.get("masters") or []),
+                     "layouts": [l.get("name") for l in tm.get("layouts") or []],
+                     "theme": ({"parts": sorted((tm.get("themes") or {}).keys()),
+                                "fonts": (next(iter(tm["themes"].values()), {}) or {}).get("fonts"),
+                                "colors": (next(iter(tm["themes"].values()), {}) or {}).get("colors")})},
+        "deck": {"file": os.path.basename(deck), "sha256": deck_core.sha256_file(deck),
+                 "slide_count": len(dm.get("slides") or [])},
+        "base_audit": {"all_pass": base.get("all_pass"), "summary": base.get("summary"),
+                       "checks": [{"id": c["id"], "required": c["required"], "pass": c["pass"]}
+                                  for c in base.get("checks") or []],
+                       "failed_checks": [c["id"] for c in base.get("checks") or [] if not c["pass"]],
+                       "measured": {"evidence": (base.get("measured") or {}).get("evidence"),
+                                    "images": (base.get("measured") or {}).get("images"),
+                                    "text_fit_max_ratio": (base.get("measured") or {}).get("text_fit_max_ratio")}},
+        "template_checks": checks,
+        "summary": {"base_checks": len(base.get("checks") or []),
+                    "base_failed": [c["id"] for c in base.get("checks") or [] if not c["pass"]],
+                    "template_checks": len(checks), "template_failed": t_failed,
+                    "required_failed_total": len(t_failed) + len(base.get("summary", {}).get("failed_required_ids") or [])},
+        "all_pass": all_pass,
+        "limitations": (base.get("limitations") or []) + [
+            "Template audit verifies structural inheritance, placeholder geometry and layout consistency; it does not certify scientific quality."],
+        "duration_s": round(time.time() - t0, 3),
+    }
+    if out:
+        os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+        with open(out, "w", encoding="utf-8") as f:
+            json.dump(report, f, ensure_ascii=False, indent=2)
+    return report
 
 
-def main():
-    ap = argparse.ArgumentParser(description="模板套用与版式一致性审计")
-    ap.add_argument("--pptx", required=True)
-    ap.add_argument("--template")
-    ap.add_argument("--spec")
-    ap.add_argument("--out")
-    ap.add_argument("--strict", action="store_true", help="warning 也视为失败")
-    args = ap.parse_args()
-    spec = json.load(open(args.spec, encoding="utf-8")) if args.spec else None
-    rep = audit(args.pptx, args.template, spec)
-    out = args.out or os.path.join(os.path.dirname(os.path.abspath(args.pptx)), "template_audit.json")
-    with open(out, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(rep, f, ensure_ascii=False, indent=2)
-    ok = rep["summary"]["passed"] and (not args.strict or rep["summary"]["warnings"] == 0)
-    print(json.dumps({"ok": ok, "out": out, "errors": rep["summary"]["errors"], "warnings": rep["summary"]["warnings"],
-                      "error_checks": rep["summary"]["error_checks"], "warning_checks": rep["summary"]["warning_checks"]},
-                     ensure_ascii=False))
-    sys.exit(0 if ok else 1)
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Audit template inheritance and batch consistency of a generated deck.")
+    ap.add_argument("--template", required=True)
+    ap.add_argument("--deck", required=True)
+    ap.add_argument("--plan", required=True)
+    ap.add_argument("--pdf", default=None)
+    ap.add_argument("--previews", default=None)
+    ap.add_argument("--paper-source", dest="paper_source", default=None)
+    ap.add_argument("--out", required=True)
+    args = ap.parse_args(argv)
+    for label, p in (("template", args.template), ("deck", args.deck), ("plan", args.plan)):
+        if not p or not os.path.isfile(p):
+            sys.stderr.write("ERROR: %s not found: %s\n" % (label, p))
+            return 2
+    try:
+        plan = _read_json(args.plan)
+        paper = _read_json(args.paper_source) if args.paper_source else None
+    except Exception as e:
+        sys.stderr.write("ERROR: cannot read JSON input: %s\n" % e)
+        return 2
+    previews = args.previews
+    if previews is None:
+        cand = os.path.join(os.path.dirname(os.path.abspath(args.deck)), "previews")
+        previews = cand if os.path.isdir(cand) else None
+    pdf = args.pdf
+    if pdf is None:
+        cand = os.path.join(os.path.dirname(os.path.abspath(args.deck)), "slides.pdf")
+        pdf = cand if os.path.isfile(cand) else None
+    search = [os.path.dirname(os.path.abspath(args.plan)), os.path.dirname(os.path.abspath(args.deck)),
+              os.path.dirname(os.path.abspath(args.template))]
+    if args.paper_source:
+        search.append(os.path.dirname(os.path.abspath(args.paper_source)))
+    report = run_template_audit(args.template, args.deck, plan, pdf=pdf, previews=previews,
+                                paper_source=paper, out=args.out, plan_path=args.plan, search_dirs=search)
+    print(json.dumps({"all_pass": report["all_pass"], "summary": report["summary"],
+                      "out": os.path.basename(args.out)}, ensure_ascii=False))
+    return 0 if report["all_pass"] else 1
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

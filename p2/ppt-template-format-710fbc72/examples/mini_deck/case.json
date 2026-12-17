@@ -1,9 +1,0 @@
-{
-  "case_id": "mini-deck-example",
-  "task": "把示例论文要点做成 5 页学术汇报（封面/章节/发现/表格/总结），每页有来源与讲稿。",
-  "output_contract": {
-    "deck": "",
-    "notes": "",
-    "evidence_map": ""
-  }
-}
