@@ -24,6 +24,9 @@ Every directory below is public and readable without logging in.
 | `p2/figure-text-bilingual-f2630d48/` | 科研绘图·文字修正与中英双语排版 | challenge-f2630d48 |
 | `p2/figure-series-c6011c12/` | 科研绘图·系列图素材复用与风格统一（G01） | challenge-c6011c12 |
 | `p2/data-analysis-agent-6aefb2fd/` | 多步骤数据分析 Agent | agent-6aefb2fd |
+| `p2/ppt-paper-to-slides-c7b80f0d/` | 论文转学术 PPT | ppt-c7b80f0d |
+| `p2/ppt-generation-editing-6ad93034/` | 学术 PPT 生成与编辑 | ppt-6ad93034 |
+| `p2/ppt-template-format-710fbc72/` | 学术 PPT 模板与格式适配 | ppt-710fbc72 |
 
 Each directory is a standalone Agent Skill with `SKILL.md`, rule references, validation scripts
 and a minimal example; the P2 entries additionally carry a `SUBMISSION.md` and a `GITHUB_URL.txt`
