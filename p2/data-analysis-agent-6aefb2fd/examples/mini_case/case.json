@@ -1,0 +1,11 @@
+{
+  "case_id": "mini-example",
+  "task": "对 sample.csv 做清洗与分组比较：按 group 比较 x_val 与 y_val 的组间差异，报告清洗结果、检验方法、效应量与 95% 置信区间并解释。",
+  "output_contract": {
+    "cleaning_report": "cleaning report",
+    "group_differences": "group comparison",
+    "effect_sizes": "effect sizes",
+    "confidence_intervals": "confidence intervals",
+    "interpretation": "interpretation"
+  }
+}
