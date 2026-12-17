@@ -1,0 +1,57 @@
+{
+  "schema_version": 1.0,
+  "suite": "data-analysis-agent synthetic selftest",
+  "scope": "Synthetic functional verification only; no official dataset, score or benchmark claim",
+  "generated_at": "2026-12-17T12:59:24+00:00",
+  "environment": {
+    "python": "3.13.14",
+    "platform": "Windows-11-10.0.26300-SP0"
+  },
+  "cases": [
+    {
+      "case": "mini_case",
+      "exit": 0,
+      "status": "success"
+    },
+    {
+      "case": "coded_group",
+      "exit": 0,
+      "status": "success"
+    },
+    {
+      "case": "sqlite_units",
+      "exit": 0,
+      "status": "success"
+    },
+    {
+      "case": "no_contract",
+      "exit": 0,
+      "status": "success"
+    },
+    {
+      "case": "empty_input",
+      "exit": 1,
+      "status": "failed"
+    },
+    {
+      "case": "messy",
+      "exit": 0,
+      "status": "success"
+    }
+  ],
+  "summary": {
+    "case_total": 6,
+    "cases_failed": 0,
+    "assertion_total": 55,
+    "assertions_passed": 55,
+    "assertions_failed": 0,
+    "all_pass": true
+  },
+  "failures": [],
+  "duration_s": 8.89,
+  "limitations": [
+    "仅验证合成数据上的功能路径（清洗/分组识别/检验选择/效应量/契约映射/图/报告/失败记录）",
+    "未获取官方固定案例与白板；未验证真实科研表的全部歧义情形",
+    "非参数 p 值为正态近似；小样本时精度有限"
+  ]
+}
