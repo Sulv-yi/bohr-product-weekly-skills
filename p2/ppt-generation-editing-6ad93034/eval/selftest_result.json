@@ -1,0 +1,75 @@
+{
+  "schema_version": 1.0,
+  "suite": "academic-ppt generation-and-editing synthetic selftest",
+  "scope": "Synthetic functional verification only; no official dataset, score or benchmark claim",
+  "generated_at": "2026-12-17T13:14:04+00:00",
+  "environment": {
+    "python": "3.13.14",
+    "python_pptx": "1.0.2",
+    "pillow": "13.0.0"
+  },
+  "cases": [
+    {
+      "case": "build_no_template",
+      "exit": 0,
+      "ok": true
+    },
+    {
+      "case": "build_with_template",
+      "exit": 0,
+      "layouts": [
+        "Title Slide",
+        "Section Header",
+        "Title and Content",
+        "Two Content",
+        "Title and Content",
+        "Title Only",
+        "Title and Content"
+      ]
+    },
+    {
+      "case": "image_and_overflow",
+      "exit": 0,
+      "warnings": 2
+    },
+    {
+      "case": "pipeline",
+      "exit": 0,
+      "status": "success"
+    },
+    {
+      "case": "missing_spec",
+      "exit": 2,
+      "status": "partial"
+    },
+    {
+      "case": "table_truncation",
+      "exit": 0,
+      "warnings": 1
+    },
+    {
+      "case": "template_theme_inherit",
+      "exit": 0,
+      "theme_source": "template"
+    },
+    {
+      "case": "edit_cycle",
+      "exit": 0,
+      "versions": 2
+    }
+  ],
+  "summary": {
+    "case_total": 8,
+    "assertion_total": 70,
+    "assertions_passed": 70,
+    "assertions_failed": 0,
+    "all_pass": true
+  },
+  "failures": [],
+  "duration_s": 24.02,
+  "limitations": [
+    "仅验证合成 spec/模板上的引擎与编辑版本管理功能（版式匹配、占位符填充、模板主题继承、表格/图片/备注/来源、检查与告警、版本 diff/回退）",
+    "未获取官方论文/模板案例；未验证 PowerPoint/LibreOffice 的真实渲染像素（无 soffice 时不导出预览）",
+    "文本溢出为字符宽度估算；复杂母版/主题继承仅按占位符类型与名称匹配，未逐一验证所有模板家族"
+  ]
+}
