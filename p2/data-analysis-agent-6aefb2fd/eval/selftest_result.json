@@ -1,57 +1,377 @@
 {
-  "schema_version": 1.0,
-  "suite": "data-analysis-agent synthetic selftest",
-  "scope": "Synthetic functional verification only; no official dataset, score or benchmark claim",
-  "generated_at": "2026-12-17T12:59:24+00:00",
-  "environment": {
-    "python": "3.13.14",
-    "platform": "Windows-11-10.0.26300-SP0"
+ "suite": "synthetic-cli-selftest",
+ "synthetic_only": true,
+ "official_results": false,
+ "official_datasets_used": [],
+ "note": "All fixtures in this suite are synthetic and generated inside temporary directories. No official cases, no official datasets (Concrete/Iris/Wine) and no official SQLite databases were available or used. No official score or benchmark result is claimed.",
+ "generated_at_utc": "2026-12-17T13:15:17+00:00",
+ "environment": {
+  "python": "3.12.4",
+  "numpy": "2.3.2",
+  "scipy": "1.16.1",
+  "pandas": "2.3.1",
+  "matplotlib": "3.10.9",
+  "openpyxl": "3.1.5",
+  "statsmodels_required": false,
+  "network_used": false
+ },
+ "command": "python3 eval/selftest.py",
+ "cases_total": 26,
+ "cases_passed": 26,
+ "cases_failed": 0,
+ "assertions_total": 637,
+ "assertions_passed": 637,
+ "assertions_failed": 0,
+ "all_passed": true,
+ "observed_metrics": {
+  "cases_total": 26,
+  "cases_passed": 26,
+  "assertions_total": 637,
+  "assertions_passed": 637,
+  "assertions_failed": 0,
+  "elapsed_sec": 94.75,
+  "per_case_assertions": {
+   "T01": 233,
+   "T02": 20,
+   "T03": 24,
+   "T04": 14,
+   "T05": 24,
+   "T06": 27,
+   "T07": 15,
+   "T08": 11,
+   "T09": 10,
+   "T10": 15,
+   "T11": 10,
+   "T12": 11,
+   "T13": 48,
+   "T14": 11,
+   "T15a": 21,
+   "T15b": 18,
+   "T15c": 4,
+   "T16": 9,
+   "T17": 11,
+   "T18": 19,
+   "T19": 15,
+   "T20": 9,
+   "T21": 10,
+   "T22": 10,
+   "T23": 22,
+   "T24": 16
   },
-  "cases": [
-    {
-      "case": "mini_case",
-      "exit": 0,
-      "status": "success"
-    },
-    {
-      "case": "coded_group",
-      "exit": 0,
-      "status": "success"
-    },
-    {
-      "case": "sqlite_units",
-      "exit": 0,
-      "status": "success"
-    },
-    {
-      "case": "no_contract",
-      "exit": 0,
-      "status": "success"
-    },
-    {
-      "case": "empty_input",
-      "exit": 1,
-      "status": "failed"
-    },
-    {
-      "case": "messy",
-      "exit": 0,
-      "status": "success"
-    }
-  ],
-  "summary": {
-    "case_total": 6,
-    "cases_failed": 0,
-    "assertion_total": 55,
-    "assertions_passed": 55,
-    "assertions_failed": 0,
-    "all_pass": true
+  "observed": {
+   "T01": {
+    "elapsed_sec": 5.71,
+    "anova_F": 15.0193,
+    "anova_p": 2.5107302830605273e-05,
+    "regression_r2": 0.115975,
+    "pearson_r": -0.0881,
+    "cleaned_rows": 35
+   },
+   "T03": {
+    "auto_analyses": 9,
+    "auto_plots": 4
+   },
+   "T05": {
+    "sql_queries": 5
+   },
+   "T06": {
+    "rejected_queries": 10,
+    "safe_row_count": 12
+   },
+   "T11": {
+    "gbk_encoding": "gb18030",
+    "gbk_delimiter": ";"
+   },
+   "T12": {
+    "xlsx_sheets": 2
+   },
+   "T13": {
+    "contract_keys": 24
+   },
+   "T14": {
+    "finalize_scenarios": 5
+   },
+   "T16": {
+    "deterministic_svg": true,
+    "deterministic_png": true
+   },
+   "T18": {
+    "source_files": 2
+   }
+  }
+ },
+ "cases": [
+  {
+   "id": "T01",
+   "title": "main explicit-plan analysis with numeric reference checks",
+   "status": "pass",
+   "assertions": 233,
+   "assertions_passed": 233,
+   "assertions_failed": 0,
+   "observed": {
+    "elapsed_sec": 5.71,
+    "anova_F": 15.0193,
+    "anova_p": 2.5107302830605273e-05,
+    "regression_r2": 0.115975,
+    "pearson_r": -0.0881,
+    "cleaned_rows": 35
+   }
   },
-  "failures": [],
-  "duration_s": 8.89,
-  "limitations": [
-    "仅验证合成数据上的功能路径（清洗/分组识别/检验选择/效应量/契约映射/图/报告/失败记录）",
-    "未获取官方固定案例与白板；未验证真实科研表的全部歧义情形",
-    "非参数 p 值为正态近似；小样本时精度有限"
-  ]
+  {
+   "id": "T02",
+   "title": "two-group Welch t + Mann-Whitney + Cohen d",
+   "status": "pass",
+   "assertions": 20,
+   "assertions_passed": 20,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T03",
+   "title": "auto-plan mode labelled exploratory",
+   "status": "pass",
+   "assertions": 24,
+   "assertions_passed": 24,
+   "assertions_failed": 0,
+   "observed": {
+    "auto_analyses": 9,
+    "auto_plots": 4
+   }
+  },
+  {
+   "id": "T04",
+   "title": "inspect-only writes inventory+profile only",
+   "status": "pass",
+   "assertions": 14,
+   "assertions_passed": 14,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T05",
+   "title": "SQLite read-only SELECT/params/PRAGMA/EXPLAIN/WITH",
+   "status": "pass",
+   "assertions": 24,
+   "assertions_passed": 24,
+   "assertions_failed": 0,
+   "observed": {
+    "sql_queries": 5
+   }
+  },
+  {
+   "id": "T06",
+   "title": "SQLite DML/DDL/ATTACH/multi-statement rejected, no mutation",
+   "status": "pass",
+   "assertions": 27,
+   "assertions_passed": 27,
+   "assertions_failed": 0,
+   "observed": {
+    "rejected_queries": 10,
+    "safe_row_count": 12
+   }
+  },
+  {
+   "id": "T07",
+   "title": "missing analysis columns -> partial, no false success",
+   "status": "pass",
+   "assertions": 15,
+   "assertions_passed": 15,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T08",
+   "title": "missing dataset -> partial (one valid) / fatal (none valid)",
+   "status": "pass",
+   "assertions": 11,
+   "assertions_passed": 11,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T09",
+   "title": "empty table handled honestly",
+   "status": "pass",
+   "assertions": 10,
+   "assertions_passed": 10,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T10",
+   "title": "non-numeric values / bad types handled honestly",
+   "status": "pass",
+   "assertions": 15,
+   "assertions_passed": 15,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T11",
+   "title": "CSV encoding + delimiter detection (GBK/BOM/TSV)",
+   "status": "pass",
+   "assertions": 10,
+   "assertions_passed": 10,
+   "assertions_failed": 0,
+   "observed": {
+    "gbk_encoding": "gb18030",
+    "gbk_delimiter": ";"
+   }
+  },
+  {
+   "id": "T12",
+   "title": "JSON + XLSX multi-sheet ingestion with wrong-sheet failure",
+   "status": "pass",
+   "assertions": 11,
+   "assertions_passed": 11,
+   "assertions_failed": 0,
+   "observed": {
+    "xlsx_sheets": 2
+   }
+  },
+  {
+   "id": "T13",
+   "title": "contract semantic mapping + preservation",
+   "status": "pass",
+   "assertions": 48,
+   "assertions_passed": 48,
+   "assertions_failed": 0,
+   "observed": {
+    "contract_keys": 24
+   }
+  },
+  {
+   "id": "T14",
+   "title": "finalize_result quality gating (success/partial/failed/exit2)",
+   "status": "pass",
+   "assertions": 11,
+   "assertions_passed": 11,
+   "assertions_failed": 0,
+   "observed": {
+    "finalize_scenarios": 5
+   }
+  },
+  {
+   "id": "T15a",
+   "title": "cleaning: filter/dedup/drop_rows/zscore remove",
+   "status": "pass",
+   "assertions": 21,
+   "assertions_passed": 21,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T15b",
+   "title": "cleaning: winsorize/mean imputation/max_fraction guard",
+   "status": "pass",
+   "assertions": 18,
+   "assertions_passed": 18,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T15c",
+   "title": "cleaning: categorical mode imputation",
+   "status": "pass",
+   "assertions": 4,
+   "assertions_passed": 4,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T16",
+   "title": "deterministic rerun + portable artifacts",
+   "status": "pass",
+   "assertions": 9,
+   "assertions_passed": 9,
+   "assertions_failed": 0,
+   "observed": {
+    "deterministic_svg": true,
+    "deterministic_png": true
+   }
+  },
+  {
+   "id": "T17",
+   "title": "fatal unreadable case/plan/no-data handling",
+   "status": "pass",
+   "assertions": 11,
+   "assertions_passed": 11,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T18",
+   "title": "static hygiene: no statsmodels/network, read-only SQLite",
+   "status": "pass",
+   "assertions": 19,
+   "assertions_passed": 19,
+   "assertions_failed": 0,
+   "observed": {
+    "source_files": 2
+   }
+  },
+  {
+   "id": "T19",
+   "title": "standalone finalize_result CLI + manifest coverage",
+   "status": "pass",
+   "assertions": 15,
+   "assertions_passed": 15,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T20",
+   "title": "SQLite auto plan discovery",
+   "status": "pass",
+   "assertions": 9,
+   "assertions_passed": 9,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T21",
+   "title": "constant / all-missing columns with auto plan",
+   "status": "pass",
+   "assertions": 10,
+   "assertions_passed": 10,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T22",
+   "title": "multi-dataset CSV + SQLite cleaned files and mapping",
+   "status": "pass",
+   "assertions": 10,
+   "assertions_passed": 10,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T23",
+   "title": "bar agg median/ci95, hue sum, plain histogram, bad plot",
+   "status": "pass",
+   "assertions": 22,
+   "assertions_passed": 22,
+   "assertions_failed": 0,
+   "observed": {}
+  },
+  {
+   "id": "T24",
+   "title": "rename, between filter, collinear/constant predictor screening",
+   "status": "pass",
+   "assertions": 16,
+   "assertions_passed": 16,
+   "assertions_failed": 0,
+   "observed": {}
+  }
+ ],
+ "limitations": [
+  "Synthetic fixtures only; official Concrete/Iris/Wine datasets and official SQLite databases are not present locally and were not tested.",
+  "Statistical checks compare engine output against direct numpy/scipy reference computations on the same synthetic data; they do not validate scientific interpretations.",
+  "Excel tests use .xlsx written by openpyxl; legacy .xls is not supported by the engine.",
+  "SQLite tests use small in-memory-created on-disk databases; very large databases, locks and permission-denied cases were not simulated beyond read-only URI mode.",
+  "Determinism was checked on two runs in one environment; cross-platform byte identity of PNG/SVG is not claimed.",
+  "Power analysis, non-parametric post-hoc Dunn tests, mixed models and time-series models are out of scope; regression is OLS only.",
+  "Chinese (GBK/BOM) tests cover decoding and parsing only; plotting Chinese text depends on installed fonts and was not asserted."
+ ]
 }

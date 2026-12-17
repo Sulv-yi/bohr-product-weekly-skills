@@ -1,0 +1,17 @@
+{
+  "case_id": "example-analysis-001",
+  "task": "Synthetic example only: compare groups, test association, fit OLS, and produce a reproducible report.",
+  "output_contract": {
+    "cleaned_data": "Cleaned dataset or cleaning audit.",
+    "cleaning_log": "Cleaning rule and row-count log.",
+    "statistics": "All computed statistics.",
+    "figures": "All figure files.",
+    "report": "Human-readable report.",
+    "quality_checks": "Quality checks for evidence and report.",
+    "analysis_code": "Executed analysis code copy.",
+    "logs": "Execution log.",
+    "evidence": "Row-level evidence CSV files.",
+    "provenance": "Input hashes and environment provenance.",
+    "result_metadata": "result.json"
+  }
+}

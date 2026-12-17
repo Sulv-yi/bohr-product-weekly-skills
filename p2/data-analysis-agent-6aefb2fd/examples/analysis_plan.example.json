@@ -1,0 +1,87 @@
+{
+  "plan_id": "synthetic-measurements-example",
+  "plan_origin": "explicit",
+  "notes": "Synthetic example only; not an official case or answer.",
+  "datasets": [
+    {
+      "id": "measurements",
+      "path": "synthetic_measurements.csv",
+      "format": "csv"
+    }
+  ],
+  "cleaning": {
+    "deduplicate": true,
+    "missing": {
+      "mode": "report",
+      "columns": []
+    },
+    "outliers": {
+      "method": "iqr",
+      "action": "flag",
+      "factor": 1.5,
+      "columns": []
+    },
+    "filters": [],
+    "rename": {},
+    "coerce_numeric": true
+  },
+  "analyses": [
+    {
+      "id": "desc_all",
+      "type": "descriptive",
+      "dataset": "measurements"
+    },
+    {
+      "id": "group_response",
+      "type": "group_compare",
+      "dataset": "measurements",
+      "value": "response",
+      "group": "group",
+      "test": "auto"
+    },
+    {
+      "id": "corr_dose_response",
+      "type": "correlation",
+      "dataset": "measurements",
+      "columns": [
+        "dose_mg_l",
+        "response"
+      ],
+      "method": "pearson"
+    },
+    {
+      "id": "ols_response",
+      "type": "regression",
+      "dataset": "measurements",
+      "response": "response",
+      "predictors": [
+        "dose_mg_l"
+      ],
+      "categorical": []
+    }
+  ],
+  "plots": [
+    {
+      "id": "fig_response_hist",
+      "type": "histogram",
+      "dataset": "measurements",
+      "x": "response",
+      "bins": 8
+    },
+    {
+      "id": "fig_group_box",
+      "type": "box",
+      "dataset": "measurements",
+      "x": "response",
+      "group": "group"
+    },
+    {
+      "id": "fig_dose_scatter",
+      "type": "scatter",
+      "dataset": "measurements",
+      "x": "dose_mg_l",
+      "y": "response",
+      "group": "group"
+    }
+  ]
+}

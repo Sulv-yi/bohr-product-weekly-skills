@@ -1,0 +1,13 @@
+sample_id,group,dose_mg_l,response,note
+S01,Control,0.0,5.1,baseline
+S02,Control,0.0,4.8,baseline
+S03,Control,0.0,5.4,baseline
+S04,Control,0.0,5.0,baseline
+S05,Control,0.0,4.9,baseline
+S06,Control,0.0,5.2,baseline
+S07,Treated,2.0,6.8,low dose
+S08,Treated,2.0,7.1,low dose
+S09,Treated,2.0,6.5,low dose
+S10,Treated,2.0,7.0,low dose
+S11,Treated,2.0,6.9,low dose
+S12,Treated,2.0,7.2,low dose

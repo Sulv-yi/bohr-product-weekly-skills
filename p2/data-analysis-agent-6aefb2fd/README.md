@@ -1,48 +1,58 @@
-# 可复核科研数据分析 Skill（多步骤分析 Agent）
+# Multistep Scientific Data Analysis Skill
 
-`agent-6aefb2fd` 参赛作品。一个可被 Agent 调用的纯文本 Skill 包：把原始科研表格推进到可复核的分析结果与报告。
+一个可被 Agent 调用的多步骤科研数据分析 Skill：清点实际输入，按显式规则清洗并记录行数账本，完成描述统计、组间比较、相关和 OLS 回归、只读 SQL；生成同源 SVG/PNG 图表、Markdown/HTML 报告、质量检查与保留 `case_id`/`output_contract` 的 `result.json`。
+
+本包只提交文本资源；正式运行时生成的 CSV/PNG/SVG/DCX/数据库、日志与结果均在临时输出目录，不放进本包。
+
+## 文件
+
+- `SKILL.md`：运行时入口、步骤、计划口径、失败处理与边界。
+- `scripts/analyze_case.py`：主引擎；支持 `--inspect-only`、`--plan`、`--auto-plan`、`--seed`。
+- `scripts/finalize_result.py`：独立收尾脚本（主引擎会自动调用）。
+- `references/analysis-plan-and-statistics.md`：计划 schema、统计方法、产物和证据链。
+- `examples/`：合成 CSV、显式计划、合同和示意运行摘要（均为示例，不是官方数据/答案）。
+- `eval/selftest.py`、`eval/selftest_result.json`：合成回归与实际观察报告。
+- `requirements.txt`：pandas/numpy/scipy/matplotlib/openpyxl（不依赖 statsmodels）。
 
 ## 快速开始
 
 ```bash
-# 平台方式（Skill 包挂在 /skills/weekly-skill）
-PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/analyze.py \
-  --input /input --work /app/work --output /app/output
+python3 -m pip install -r requirements.txt
 
-# 本地示例
-python3 scripts/analyze.py --input examples/mini_case --work /tmp/work --output /tmp/out
+# 1) 只盘点输入（输出 input_inventory.json + data_profile.json）
+python3 scripts/analyze_case.py \
+  --case /input/case.json --input-dir /input \
+  --output-dir /app/output --work-dir /app/work --inspect-only
 
-# 功能自测（合成数据）
-python3 eval/selftest.py
+# 2) 按题面与实际列名写 /app/work/analysis_plan.json 后完整运行
+python3 scripts/analyze_case.py \
+  --case /input/case.json --input-dir /input \
+  --plan /app/work/analysis_plan.json \
+  --output-dir /app/output --work-dir /app/work
+
+# 3) 若需单独重做合同收尾
+python3 scripts/finalize_result.py \
+  --case /input/case.json \
+  --results /app/output/analysis_results.json \
+  --quality /app/output/quality_checks.json \
+  --manifest /app/output/artifact_manifest.json \
+  --output-dir /app/output
 ```
 
-只依赖 Python 3 标准库；`scipy`、`numpy` 可选（有则用，无则自动回退并在结果中注明）。
+退出码：`0` 全成功，`1` 部分步骤/质量检查失败但保留诚实部分产物，`2` case/计划/数据不可读。默认无计划时生成有界探索自动计划并标记 `plan_origin=auto`，不冒充题面指定分析。
 
-## 输出
+## 实际能力摘要
 
-`result.json`（`case_id`、`status`、契约字段平铺、清洗/描述/组间比较/效应量/置信区间/相关/图表/解读/质量检查/异常/局限/复现/来源）、`report.md`、`cleaned_table.csv`、`charts/figure_1.svg`、`quality_checks.json`、`run_log.json`、`reproduce.py`。
+- 输入：CSV/TSV（编码/分隔符检测）、JSON、XLSX 多 sheet、SQLite 表/schema/行数；
+- 清洗：过滤、去重、缺失报告/删行/中位数/均值/众数填补、IQR/zscore 异常标记/删除/winsorize、字段重命名、数值类型转换；每一步保存前后行数、规则、阈值和被删行证据；
+- 统计：描述统计；Welch t + Mann-Whitney（两组）或 one-way ANOVA + Kruskal-Wallis（多组），Shapiro/Levene 前提、Cohen d/Hedges g/eta²、两两比较与 Holm 校正；Pearson/Spearman 成对完整相关、Fisher CI、Holm p；numpy/scipy OLS 系数/SE/t/p/CI、R²/调整 R²/F、条件数、残差 Shapiro/Durbin-Watson/Cook；
+- SQL：只读 URI + `PRAGMA query_only`，只允许 SELECT/WITH/PRAGMA/EXPLAIN，拒绝写操作/DDL/ATTACH/多语句并核验数据库未变；
+- 图表：histogram/box/bar/scatter/line，每组保存 SVG + PNG + 底层绘图数据 CSV，manifest 记录来源数据哈希、列、聚合与 n；
+- 报告与证据：`input_inventory.json`、`analysis_plan.json`、`data_profile.json`、`cleaning_log.json`、`analysis_results.json`、`quality_checks.json`、`artifact_manifest.json`、`environment.json`、`run.log`、`report.md`/`report.html`、`evidence/`、`code/`、`case_snapshot.json`、`result.json`；
+- 合同：保留 `case_id` 与完整 `output_contract`，语义字段指向实际相对路径，成功只在质量检查字面布尔 `all_pass=true` 且核心文件齐全时成立。
 
-## 目录
+## 合成自测
 
-```
-SKILL.md                     入口说明与流程（Agent 先读它）
-SUBMISSION.md                好任务 / 好作品 / 好效果
-GITHUB_URL.txt               公开目录链接
-scripts/analyze.py           主入口（流水线 + 报告 + 图 + 质量检查）
-scripts/loader.py            输入发现/加载/字典线索
-scripts/cleaning.py          缺失/单位/去重/异常标记
-scripts/stats_core.py        标准库统计内核
-references/method-rules.md   规则与决策边界
-references/output-contract.md 字段与契约映射、退出码
-examples/mini_case/          最小示例（含示意输出说明，非官方答案）
-eval/selftest.py             合成功能自测；结果见 eval/selftest_result.json
-```
+实际运行 `python3 eval/selftest.py`：**26/26 用例、637/637 断言通过**（本机约 94 秒），全部使用临时生成的合成 CSV/JSON/XLSX/SQLite，未使用或声称官方 Concrete(1030)/Iris(150)/Wine(178) 数据与官方得分。覆盖：显式/自动/仅盘点模式、已知数值对独立 numpy/scipy 参考值的核对、五类图与底层数据、编码/分隔符/XLSX/JSON、SQL 五种只读查询与十种写操作拒绝且数据库哈希/行数不变、缺失列/空表/非数值真实处理、清洗行数账本、合同 24 键映射、质量门控、确定性重跑与无 statsmodels/网络依赖。
 
-## 自测状态
-
-`eval/selftest.py`：6 个合成案例、55/55 断言通过（`eval/selftest_result.json`）。仅功能验证，不代表官方数据集或平台得分。
-
-## 来源与版本
-
-- 版本 `analysis-agent/1.0.0`；`loader.py`/`cleaning.py`/`stats_core.py` 复用并扩展自本仓库 `p2/stats-analysis-c0e1e220`、`p2/visualization-9562cc8d` 两题的标准库统计/清洗内核。
-- 数据与方法：仅使用输入文件与本次计算结果；不预置答案、不编造数据。
+限制：不支持旧式 `.xls` 与任意嵌套 JSON 自动展平；仅 OLS，无混合/时间序列/生存/复杂加权模型；只读 SQL 关键字校验偏保守；中文字体依赖运行环境，需查看实际 PNG；自动计划只是探索基线；不验证也不声称官方案例得分。
