@@ -49,8 +49,8 @@
         },
         {
           "name": "expected_label_count",
-          "required": 6,
-          "measured": 6,
+          "required": 9,
+          "measured": 9,
           "pass": true
         },
         {
@@ -87,6 +87,54 @@
           "name": "language_zh_greek",
           "required": "zh",
           "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "language_zh_unit",
+          "required": "zh",
+          "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "language_wrap_en",
+          "required": "en",
+          "measured": "en",
+          "pass": true
+        },
+        {
+          "name": "language_wrap_zh",
+          "required": "zh",
+          "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "english_line_wrap_tolerated",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "chinese_line_wrap_tolerated",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "strict_raw_wrap_difference_retained",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "chinese_unit_scientific_terms_auto_allowed",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "wrapped_text_folded_equal",
+          "required": true,
+          "measured": true,
           "pass": true
         },
         {
@@ -213,15 +261,15 @@
           "name": "output_contract_object_verbatim",
           "required": {
             "updated_image": "更新后的图片（expected.png）",
-            "label_audit": "标签核对结果 JSON",
-            "preservation": "非目标区域像素保持报告",
+            "label_result": "标签核对结果 JSON",
+            "preservation_result": "非目标区域像素保持报告",
             "result_metadata": "result.json",
             "language": "bilingual"
           },
           "measured": {
             "updated_image": "更新后的图片（expected.png）",
-            "label_audit": "标签核对结果 JSON",
-            "preservation": "非目标区域像素保持报告",
+            "label_result": "标签核对结果 JSON",
+            "preservation_result": "非目标区域像素保持报告",
             "result_metadata": "result.json",
             "language": "bilingual"
           },
@@ -240,15 +288,21 @@
           "pass": true
         },
         {
-          "name": "label_audit_mapped_to_actual",
+          "name": "label_result_mapped_to_actual_audit_not_result_json",
           "required": true,
           "measured": true,
           "pass": true
         },
         {
-          "name": "preservation_mapped_to_actual",
+          "name": "preservation_result_mapped_to_actual_report_not_result_json",
           "required": true,
           "measured": true,
+          "pass": true
+        },
+        {
+          "name": "generic_result_field_mapped_to_result_json",
+          "required": "result.json",
+          "measured": "result.json",
           "pass": true
         },
         {
@@ -283,8 +337,8 @@
         }
       ],
       "assertion_summary": {
-        "total": 41,
-        "passed": 41,
+        "total": 50,
+        "passed": 50,
         "failed": 0
       },
       "all_pass": true
@@ -814,8 +868,8 @@
     "case_total": 10,
     "cases_passed": 10,
     "cases_failed": 0,
-    "assertion_total": 102,
-    "assertions_passed": 102,
+    "assertion_total": 111,
+    "assertions_passed": 111,
     "assertions_failed": 0,
     "all_pass": true
   },

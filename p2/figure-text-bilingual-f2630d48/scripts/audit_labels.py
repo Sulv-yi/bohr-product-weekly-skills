@@ -18,9 +18,10 @@ The input plan is UTF-8 JSON with a top-level ``labels`` list.  Each label has:
 Unplanned visible labels are records in top-level ``extra_labels``; each should
 have ``id``, ``observed_text``, and the same observation provenance field.  The
 script decodes the actual image with Pillow to obtain its canvas, but performs
-**no OCR**.  Text comparisons use Unicode NFC only: case, whitespace, punctuation,
-and all other visible characters remain significant.  Original strings are
-retained in the report.  Font/contrast notes are recorded, not scored.
+**no OCR**.  Text comparisons use Unicode NFC and fold only line-wrap whitespace: layout
+newlines/spacing may change, while case, punctuation, digits, units and all
+other visible characters remain significant.  Original strings are retained in
+the report.  Font/contrast notes are recorded, not scored.
 
 Example:
     python scripts/audit_labels.py --plan audit_plan.json \
@@ -36,6 +37,7 @@ import argparse
 import json
 import math
 from pathlib import Path
+import re
 import sys
 import unicodedata
 from typing import Any
@@ -69,6 +71,24 @@ def nfc(value: Any) -> str | None:
     return unicodedata.normalize("NFC", value) if isinstance(value, str) else None
 
 
+def fold_layout_whitespace(value: Any) -> str | None:
+    """Ignore line-wrap whitespace while retaining every visible character.
+
+    Reflowing a long label changes only layout.  Newlines and surrounding
+    horizontal whitespace are therefore folded before text comparison.  For a
+    CJK-containing label all whitespace is typographic; for other labels runs
+    of whitespace collapse to one space.  Punctuation, casing, digits, units and
+    scientific symbols are never folded.
+    """
+    text = nfc(value)
+    if text is None:
+        return None
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
+    if any(is_han(char) for char in text):
+        return "".join(char for char in text if not char.isspace())
+    return " ".join(text.split())
+
+
 def is_han(char: str) -> bool:
     code = ord(char)
     return (
@@ -79,10 +99,54 @@ def is_han(char: str) -> bool:
     )
 
 
-def language_measurement(text: Any, requirement: Any, allowed_latin_terms: Any) -> dict[str, Any]:
+def scientific_latin_terms(text: Any) -> list[str]:
+    """Extract defensible scientific Latin tokens present in the expected text.
+
+    Explicit ``allowed_latin_terms`` remains available for exceptions.  This
+    limited automatic allowance covers short units/abbreviations (mg, L, pH,
+    DNA), uppercase abbreviations, mixed-case molecular names (mRNA, eGFP) and
+    digit-bearing identifiers (EC50, CO2, H2O).  Ordinary English words such as
+    "Temperature" remain unrequested unless explicitly declared.
+    """
+    normalized = nfc(text)
+    if not normalized:
+        return []
+    tokens: list[str] = []
+    for match in re.finditer(r"[A-Za-z0-9]+", normalized):
+        token = match.group(0)
+        if not re.search(r"[A-Za-z]", token):
+            continue
+        letters = re.sub(r"[^A-Za-z]", "", token)
+        if re.search(r"\d", token):
+            allowed = True
+        elif len(letters) <= 3:
+            allowed = True
+        elif letters.isupper() and len(letters) <= 6:
+            allowed = True
+        elif (
+            len(letters) <= 8
+            and any(char.isupper() for char in letters[1:])
+            and any(char.islower() for char in letters)
+        ):
+            allowed = True
+        else:
+            allowed = False
+        if allowed and token not in tokens:
+            tokens.append(token)
+    return tokens
+
+
+def language_measurement(
+    text: Any,
+    requirement: Any,
+    allowed_latin_terms: Any,
+    expected_text: Any = None,
+) -> dict[str, Any]:
     """Report script presence; this is a mechanical check, not language ID."""
     allowed = allowed_latin_terms if isinstance(allowed_latin_terms, list) else []
-    allowed_strings = [term for term in allowed if isinstance(term, str) and term]
+    explicit_strings = [term for term in allowed if isinstance(term, str) and term]
+    expected_scientific = scientific_latin_terms(expected_text)
+    allowed_strings = list(dict.fromkeys(explicit_strings + expected_scientific))
     filtered = nfc(text) or ""
     for term in sorted((nfc(term) or "" for term in allowed_strings), key=len, reverse=True):
         filtered = filtered.replace(term, "")
@@ -145,6 +209,8 @@ def language_measurement(text: Any, requirement: Any, allowed_latin_terms: Any) 
         "other_script_name_prefixes": sorted(other_names),
         "unrequested_scripts": unrequested,
         "allowed_latin_terms": allowed_strings,
+        "explicit_allowed_latin_terms": explicit_strings,
+        "expected_text_scientific_latin_terms": expected_scientific,
         "pass": passed,
     }
 
@@ -226,6 +292,8 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
         observed_original = label.get("observed_text")
         expected_nfc = nfc(expected_original)
         observed_nfc = nfc(observed_original)
+        expected_folded = fold_layout_whitespace(expected_original)
+        observed_folded = fold_layout_whitespace(observed_original)
         present = isinstance(observed_original, str) and bool(observed_original)
         provenance = label.get(
             "observation_provenance",
@@ -238,10 +306,17 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
             "exact_text_nfc",
             expected_original,
             observed_original,
-            present and expected_nfc is not None and observed_nfc == expected_nfc,
+            present and expected_folded is not None and observed_folded == expected_folded,
             label_id,
         )
-        checks[-1].update({"required_nfc": expected_nfc, "measured_nfc": observed_nfc})
+        checks[-1].update({
+            "required_nfc": expected_nfc,
+            "measured_nfc": observed_nfc,
+            "required_content_folded": expected_folded,
+            "measured_content_folded": observed_folded,
+            "strict_raw_text_match": expected_nfc is not None and observed_nfc == expected_nfc,
+            "layout_whitespace_folded": True,
+        })
         add(
             "observation_provenance",
             sorted(PROVENANCE_VALUES),
@@ -251,7 +326,12 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
         )
 
         requirement = label.get("language")
-        language = language_measurement(observed_original, requirement, label.get("allowed_latin_terms"))
+        language = language_measurement(
+            observed_original,
+            requirement,
+            label.get("allowed_latin_terms"),
+            expected_text=expected_original,
+        )
         add("language", requirement, language, requirement in LANGUAGES and language["pass"], label_id)
 
         bbox_value = label.get("bbox")
@@ -348,7 +428,7 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
             "ocr_performed": False,
             "note": "Pillow decodes the image for dimensions only; observed_text is not OCR output.",
         },
-        "unicode_comparison": "NFC only; original strings retained; no case/whitespace/punctuation folding",
+        "unicode_comparison": "NFC plus line-wrap whitespace folding only; original strings retained; no case/punctuation/character folding",
         "labels": label_results,
         "extra_labels": extra_results,
         "checks": checks,
@@ -362,7 +442,7 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
         "limitations": [
             "No OCR is performed; accuracy depends on the supplied visual transcription.",
             "Font size and contrast notes are retained but are not numerically measured.",
-            "Language checking uses Unicode script presence, not semantic language identification; Greek letters are treated as scientific symbols; declare allowed Latin scientific tokens explicitly.",
+            "Language checking uses Unicode script presence, not semantic language identification; Greek letters are scientific symbols; short/unit/abbreviation Latin terms present in expected_text are auto-allowed, other exceptions require allowed_latin_terms.",
         ],
         "all_pass": all_pass,
     }

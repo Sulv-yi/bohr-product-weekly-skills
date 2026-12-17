@@ -59,7 +59,8 @@ Do not omit any qualifier, number, unit or scientific symbol. Do not add extra t
 
 - `observed_text` 必须来自最终图片；若标签缺失写 `null`，不要填预期文本。
 - `expected_text` 写输入给定的准确文本，含合同要求换行时可保留 `\n`。
-- 中文标签中的合法拉丁词（如 `pH`、`Treated`、`n`）放入 `allowed_latin_terms`；希腊字母/`µ` 不需要列出。
+- 中文标签中使用的短单位、缩写、数字标识符和混合大小写分子名若已在 `expected_text` 中（如 `mg/L`、`pH`、`°C`、`DNA`、`mRNA`、`EC50`），脚本自动作为科学记号放行；普通英文词（如 `Treated`）仍需放入 `allowed_latin_terms`。希腊字母/`µ` 不需要列出。
+- 长标签为排版插入或调整的换行/空白不会造成文字失败，脚本会保留原文并同时报告严格原始匹配；但错字、数字、标点、单位或科学符号变化仍会失败。
 - `font_size` 与 `contrast` 是观察备注，不是自动测量分数。
 - 发现未计划文字时列入 `extra_labels`，它会令审计失败，提示需要重做或解释。
 

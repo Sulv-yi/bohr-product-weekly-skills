@@ -86,7 +86,7 @@ def classify_contract_value(key: str, value: Any) -> str | None:
     combined = f"{key_text} {value_text}"
     extension = mentioned_extension(value_text)
 
-    if "result.json" in value_text or any(word in key_text for word in RESULT_KEY_WORDS):
+    if "result.json" in value_text:
         return "result"
     if any(word in combined for word in PRESERVATION_WORDS):
         return "preservation_report"
@@ -94,6 +94,11 @@ def classify_contract_value(key: str, value: Any) -> str | None:
         return "label_audit"
     if extension in ARTWORK_EXTENSIONS or any(word in combined for word in ARTWORK_WORDS):
         return "artwork"
+    # Generic metadata/result fields are checked last so names such as
+    # label_result, image_result or preservation_result map to their real
+    # artifact role instead of being misread as result.json.
+    if any(word in key_text for word in RESULT_KEY_WORDS):
+        return "result"
     if extension == "json":
         # A generic JSON filename is ambiguous unless its key/description names a role.
         return None

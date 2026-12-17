@@ -163,6 +163,9 @@ def case_success(temp: Path, images: list[Path]) -> dict[str, Any]:
             {"id": "nfc", "expected_text": "Café", "observed_text": composed, "language": "en", "bbox": [35, 50, 90, 64], "observation_provenance": "human_visual_transcription"},
             {"id": "en_greek", "expected_text": "Angle α / ΔG", "observed_text": "Angle α / ΔG", "language": "en", "observation_provenance": "human_visual_transcription"},
             {"id": "zh_greek", "expected_text": "角度 β / µ / μ", "observed_text": "角度 β / µ / μ", "language": "zh", "observation_provenance": "human_visual_transcription"},
+            {"id": "zh_unit", "expected_text": "浓度 (mg/L, pH 7.4, °C)", "observed_text": "浓度 (mg/L, pH 7.4, °C)", "language": "zh", "observation_provenance": "human_visual_transcription"},
+            {"id": "wrap_en", "expected_text": "Temperature (°C)", "observed_text": "Temperature\n(°C)", "language": "en", "observation_provenance": "human_visual_transcription"},
+            {"id": "wrap_zh", "expected_text": "温度（°C）", "observed_text": "温度\n（°C）", "language": "zh", "observation_provenance": "human_visual_transcription"},
         ]
     }
     plan_path = temp / "success_plan.json"
@@ -180,9 +183,18 @@ def case_success(temp: Path, images: list[Path]) -> dict[str, Any]:
     case.check("preservation_cli_success_exit", 0, preservation_code)
     case.check("multilingual_audit_all_pass", True, audit["all_pass"])
     case.check("audit_check_schema", True, valid_check_schema(audit))
-    case.check("expected_label_count", 6, len(audit["labels"]))
-    for label_id, detected in (("zh", "zh"), ("en", "en"), ("bi", "bilingual"), ("nfc", "en"), ("en_greek", "en"), ("zh_greek", "zh")):
+    case.check("expected_label_count", 9, len(audit["labels"]))
+    for label_id, detected in (("zh", "zh"), ("en", "en"), ("bi", "bilingual"), ("nfc", "en"), ("en_greek", "en"), ("zh_greek", "zh"), ("zh_unit", "zh"), ("wrap_en", "en"), ("wrap_zh", "zh")):
         case.check(f"language_{label_id}", detected, find_check(audit, "language", label_id)["measured"]["detected"])
+    case.check("english_line_wrap_tolerated", True, find_check(audit, "exact_text_nfc", "wrap_en")["pass"])
+    case.check("chinese_line_wrap_tolerated", True, find_check(audit, "exact_text_nfc", "wrap_zh")["pass"])
+    wrap_en_check = find_check(audit, "exact_text_nfc", "wrap_en")
+    case.check("strict_raw_wrap_difference_retained", False, wrap_en_check["strict_raw_text_match"])
+    zh_unit_lang = find_check(audit, "language", "zh_unit")["measured"]
+    case.check("chinese_unit_scientific_terms_auto_allowed", True,
+        {"mg", "L", "pH", "C"}.issubset(set(zh_unit_lang["expected_text_scientific_latin_terms"])))
+    case.check("wrapped_text_folded_equal", True,
+        find_check(audit, "exact_text_nfc", "wrap_en")["required_content_folded"] == find_check(audit, "exact_text_nfc", "wrap_en")["measured_content_folded"])
     nfc_check = find_check(audit, "exact_text_nfc", "nfc")
     case.check("nfc_equivalence_passes", True, nfc_check["pass"])
     case.check("nfc_original_decomposed_string_retained", composed, nfc_check["measured"])
@@ -204,8 +216,8 @@ def case_success(temp: Path, images: list[Path]) -> dict[str, Any]:
 
     contract = {
         "updated_image": "更新后的图片（expected.png）",
-        "label_audit": "标签核对结果 JSON",
-        "preservation": "非目标区域像素保持报告",
+        "label_result": "标签核对结果 JSON",
+        "preservation_result": "非目标区域像素保持报告",
         "result_metadata": "result.json",
         "language": "bilingual",
     }
@@ -221,8 +233,9 @@ def case_success(temp: Path, images: list[Path]) -> dict[str, Any]:
     case.check("output_contract_object_verbatim", contract, result["output_contract"])
     case.check("all_contract_keys_promoted", True, all(key in result for key in contract))
     case.check("artwork_mapped_to_actual", True, result["updated_image"].endswith("success_edited.png"))
-    case.check("label_audit_mapped_to_actual", True, result["label_audit"].endswith("success_label_audit.json"))
-    case.check("preservation_mapped_to_actual", True, result["preservation"].endswith("success_preservation.json"))
+    case.check("label_result_mapped_to_actual_audit_not_result_json", True, result["label_result"].endswith("success_label_audit.json"))
+    case.check("preservation_result_mapped_to_actual_report_not_result_json", True, result["preservation_result"].endswith("success_preservation.json"))
+    case.check("generic_result_field_mapped_to_result_json", "result.json", result["result_metadata"])
     case.check("result_filename_mapped", "result.json", result["result_metadata"])
     case.check("unmapped_value_preserved", "bilingual", result["language"])
     case.check("sources_present", 4, len(result["sources"]))

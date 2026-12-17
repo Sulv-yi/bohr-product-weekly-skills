@@ -36,6 +36,8 @@ python3 scripts/check_preservation.py --original /input/<原图> --edited /app/o
 python3 scripts/finalize_result.py --case /input/case.json --artwork /app/output/<图名> --label-audit /app/output/label_audit.json --preservation-report /app/output/preservation_report.json --output-dir /app/output
 ```
 
+上述 `label_audit.json` 与 `preservation_report.json` 是占位名；若输入 `output_contract` 明确给出输出核对/报告文件名，应直接生成到合同指定名称，并在 `finalize_result.py` 中传入这些真实路径。
+
 具体字段、退出码与核验口径见 `SKILL.md` 与 `references/editing-workflow.md`。
 
 ## 示例结构
@@ -76,6 +78,6 @@ python3 scripts/finalize_result.py --case /input/case.json --artwork /app/output
 
 ## 实际自测
 
-当前保留记录为 **10/10 个合成用例、102/102 条断言通过**，包括中文/英文/双语标签、NFC 等价、希腊科学符号与微符号、错字/缺标签/多余标签拒绝、未要求语言拒绝、越界与重叠检测、画布不等或非目标像素变化拒绝、合同字段保留及缺失审计时的失败语义。
+当前保留记录为 **10/10 个合成用例、111/111 条断言通过**，包括中文/英文/双语标签、NFC 等价、长标签自动换行折叠、中文标签中 `mg/L`/`pH`/`°C` 科学记号自动放行、希腊科学符号与微符号、错字/缺标签/多余标签拒绝、未要求语言拒绝、越界与重叠检测、画布不等或非目标像素变化拒绝、合同 `label_result`/`preservation_result` 映射保留及缺失审计时的失败语义。
 
 这些属于本机合成功能验证，不是官方案例结果、生图模型能力评测或平台得分。未获得本题官方 Wenyun/Wenyon 数据集；也未测试任意模型生成质量、OCR 准确率、字体美观或所有图像格式。
