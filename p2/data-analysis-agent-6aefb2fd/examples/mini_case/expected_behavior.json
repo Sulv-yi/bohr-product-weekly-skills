@@ -1,0 +1,38 @@
+{
+  "note": "示意输出（示例），不是官方测试案例答案；仅说明调用接口与预期结构",
+  "command": "python3 scripts/analyze.py --input examples/mini_case --work /tmp/work --output /tmp/out",
+  "expect": {
+    "exit_code": 0,
+    "status": "success",
+    "group_column": "group",
+    "groups": [
+      "control",
+      "low",
+      "high"
+    ],
+    "cleaning": {
+      "raw_rows": 37,
+      "duplicates_dropped": 1,
+      "clean_rows": 36,
+      "missing_cells": {
+        "y_val": 1
+      }
+    },
+    "top_level_contract_keys": [
+      "cleaning_report",
+      "group_differences",
+      "effect_sizes",
+      "confidence_intervals",
+      "interpretation"
+    ],
+    "files": [
+      "result.json",
+      "report.md",
+      "cleaned_table.csv",
+      "charts/figure_1.svg",
+      "quality_checks.json",
+      "run_log.json",
+      "reproduce.py"
+    ]
+  }
+}
