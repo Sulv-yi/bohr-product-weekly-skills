@@ -5,6 +5,7 @@
   "scripts_exercised": [
     "scripts/audit_labels.py",
     "scripts/check_preservation.py",
+    "scripts/compose_local.py",
     "scripts/finalize_result.py"
   ],
   "environment": {
@@ -13,7 +14,7 @@
   },
   "observation_provenance": "Observed strings are explicit human/agent visual-transcription fixtures; no OCR was run.",
   "runtime_artifacts": {
-    "generated_image_count": 15,
+    "generated_image_count": 19,
     "storage": "system temporary directory outside package",
     "cleanup_verified": true,
     "images_retained_in_package": 0
@@ -49,8 +50,8 @@
         },
         {
           "name": "expected_label_count",
-          "required": 9,
-          "measured": 9,
+          "required": 11,
+          "measured": 11,
           "pass": true
         },
         {
@@ -96,6 +97,18 @@
           "pass": true
         },
         {
+          "name": "language_bi_short",
+          "required": "bilingual",
+          "measured": "bilingual",
+          "pass": true
+        },
+        {
+          "name": "language_en_short",
+          "required": "en",
+          "measured": "en",
+          "pass": true
+        },
+        {
           "name": "language_wrap_en",
           "required": "en",
           "measured": "en",
@@ -105,6 +118,18 @@
           "name": "language_wrap_zh",
           "required": "zh",
           "measured": "zh",
+          "pass": true
+        },
+        {
+          "name": "bilingual_short_latin_not_stripped",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "english_short_scientific_latin_not_stripped",
+          "required": true,
+          "measured": true,
           "pass": true
         },
         {
@@ -337,8 +362,8 @@
         }
       ],
       "assertion_summary": {
-        "total": 50,
-        "passed": 50,
+        "total": 54,
+        "passed": 54,
         "failed": 0
       },
       "all_pass": true
@@ -636,6 +661,120 @@
       "all_pass": true
     },
     {
+      "id": "local_compositing",
+      "description": "Copy only declared target rectangles from an edited image onto the original; outside pixels must match the original and invalid geometry must fail.",
+      "assertions": [
+        {
+          "name": "compose_exit_zero",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "compose_output_exists",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "compose_report_status",
+          "required": "success",
+          "measured": "success",
+          "pass": true
+        },
+        {
+          "name": "compose_region_count",
+          "required": 1,
+          "measured": 1,
+          "pass": true
+        },
+        {
+          "name": "compose_outside_strategy",
+          "required": "original_canvas_pixels_preserved_exactly",
+          "measured": "original_canvas_pixels_preserved_exactly",
+          "pass": true
+        },
+        {
+          "name": "compose_canvas_preserved",
+          "required": [
+            120,
+            90
+          ],
+          "measured": [
+            120,
+            90
+          ],
+          "pass": true
+        },
+        {
+          "name": "compose_target_comes_from_edited",
+          "required": null,
+          "measured": null,
+          "pass": true
+        },
+        {
+          "name": "compose_target_replaced_not_original",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "compose_preservation_exit_zero",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "compose_outside_exactly_original",
+          "required": true,
+          "measured": true,
+          "pass": true
+        },
+        {
+          "name": "compose_outside_diff_zero",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "compose_outside_max_channel_zero",
+          "required": 0,
+          "measured": 0,
+          "pass": true
+        },
+        {
+          "name": "compose_size_mismatch_exit_2",
+          "required": 2,
+          "measured": 2,
+          "pass": true
+        },
+        {
+          "name": "compose_size_mismatch_no_output",
+          "required": false,
+          "measured": false,
+          "pass": true
+        },
+        {
+          "name": "compose_out_of_canvas_exit_2",
+          "required": 2,
+          "measured": 2,
+          "pass": true
+        },
+        {
+          "name": "compose_out_of_canvas_no_output",
+          "required": false,
+          "measured": false,
+          "pass": true
+        }
+      ],
+      "assertion_summary": {
+        "total": 16,
+        "passed": 16,
+        "failed": 0
+      },
+      "all_pass": true
+    },
+    {
       "id": "size_mismatch",
       "description": "Fail unequal image dimensions without resizing or inventing pixel metrics.",
       "assertions": [
@@ -865,11 +1004,11 @@
     }
   ],
   "summary": {
-    "case_total": 10,
-    "cases_passed": 10,
+    "case_total": 11,
+    "cases_passed": 11,
     "cases_failed": 0,
-    "assertion_total": 111,
-    "assertions_passed": 111,
+    "assertion_total": 131,
+    "assertions_passed": 131,
     "assertions_failed": 0,
     "all_pass": true
   },

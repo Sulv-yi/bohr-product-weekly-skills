@@ -60,6 +60,7 @@ Do not omit any qualifier, number, unit or scientific symbol. Do not add extra t
 - `observed_text` 必须来自最终图片；若标签缺失写 `null`，不要填预期文本。
 - `expected_text` 写输入给定的准确文本，含合同要求换行时可保留 `\n`。
 - 中文标签中使用的短单位、缩写、数字标识符和混合大小写分子名若已在 `expected_text` 中（如 `mg/L`、`pH`、`°C`、`DNA`、`mRNA`、`EC50`），脚本自动作为科学记号放行；普通英文词（如 `Treated`）仍需放入 `allowed_latin_terms`。希腊字母/`µ` 不需要列出。
+- `bilingual` 标签即使英文部分全部由短科学术语组成（例如 `酸碱度 pH`、`浓度 mg/L`），这些拉丁术语仍算作拉丁脚本，审计不会把它误判为纯中文；`en` 标签同理。
 - 长标签为排版插入或调整的换行/空白不会造成文字失败，脚本会保留原文并同时报告严格原始匹配；但错字、数字、标点、单位或科学符号变化仍会失败。
 - `font_size` 与 `contrast` 是观察备注，不是自动测量分数。
 - 发现未计划文字时列入 `extra_labels`，它会令审计失败，提示需要重做或解释。
@@ -70,12 +71,20 @@ Do not omit any qualifier, number, unit or scientific symbol. Do not add extra t
 
 `check_preservation.py` 输出示例字段：`diff_pixel_count`、`diff_pixel_ratio`、`max_channel_difference`、`diff_bbox`、`mask_area_pixels`、`mask_area_ratio`、`outside_pixel_count`。默认要求区域外改变像素数为零。文件格式转换可能导致解码像素变化，应尽量保持输出格式/压缩与输入一致；不能通过容差或扩大掩码掩盖非目标变化。
 
+若图像工具返回整幅重绘结果，使用 `compose_local.py` 只把目标矩形从编辑图贴回原图画布，再对输出执行标签审计与保持性检查：
+
+```bash
+python3 scripts/compose_local.py --original /input/<原图> --edited /app/work/<模型输出图> --targets /app/work/target_regions.json --output /app/output/<图名> --report /app/output/compose_report.json
+```
+
+该脚本不做 OCR、不补字，也不会自动判断目标框是否完整包含新文字；若新文字被目标框裁掉，应重新生成或调整排版，而不是直接合成。PNG/TIFF 等无损格式可保持框外逐像素一致；JPEG 等有损格式重新保存后仍可能有编码误差。
+
 常见失败与处理：
 
 | 现象 | 下一步 |
 |---|---|
 | 出现了额外语言或多余文本 | 以原图重新生成，明确只保留指定语言与逐字文本。 |
-| 非目标区域有细微变化 | 缩小提示中的编辑范围、检查输出格式是否改变、改用局部编辑后重试；不能扩大目标框冒充通过。 |
+| 非目标区域有细微变化 | 缩小提示中的编辑范围、检查输出格式是否改变、改用局部编辑后重试；若工具只能整幅重绘，用 `compose_local.py` 只回贴目标矩形；不能扩大目标框冒充通过。 |
 | 文字超出画布或与另一标签框重叠 | 重新换行/移动并在同一目标区域内排版，或如实记录失败。 |
 | 字体缺字或成为方框 | 换用支持所需字符的字体（若合同允许）并重新生成；不要接受乱码。 |
 | 图片尺寸不一致 | 重新生成或按工具要求保持画布；不要缩放后声称保持不变。 |

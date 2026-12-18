@@ -12,8 +12,10 @@ The input plan is UTF-8 JSON with a top-level ``labels`` list.  Each label has:
 * optional ``font_size``/``font_size_notes`` and ``contrast``/``contrast_notes``;
 * optional ``observation_provenance``: ``agent_visual_transcription`` (default)
   or ``human_visual_transcription``;
-* optional ``allowed_latin_terms``: literal Latin-script scientific tokens or
-  units permitted in a Chinese label, for example ``["pH"]``.
+* optional ``allowed_latin_terms``: explicit Latin-script tokens permitted in a
+  Chinese label; Latin tokens already present in authoritative ``expected_text``
+  are also allowed for a ``zh`` requirement, while ``bilingual``/``en`` keep
+  counting Latin tokens as required script evidence.
 
 Unplanned visible labels are records in top-level ``extra_labels``; each should
 have ``id``, ``observed_text``, and the same observation provenance field.  The
@@ -147,8 +149,14 @@ def language_measurement(
     explicit_strings = [term for term in allowed if isinstance(term, str) and term]
     expected_scientific = scientific_latin_terms(expected_text)
     allowed_strings = list(dict.fromkeys(explicit_strings + expected_scientific))
+    # A Chinese-only label may contain input-given scientific/unit tokens, so
+    # those are stripped before deciding that Latin is an unrequested language.
+    # For bilingual/en requirements the Latin token itself is required script
+    # evidence and must not be stripped; otherwise a short bilingual label such
+    # as "酸碱度 pH" would be misread as Chinese-only.
+    strip_terms = allowed_strings if requirement == "zh" else []
     filtered = nfc(text) or ""
-    for term in sorted((nfc(term) or "" for term in allowed_strings), key=len, reverse=True):
+    for term in sorted((nfc(term) or "" for term in strip_terms), key=len, reverse=True):
         filtered = filtered.replace(term, "")
 
     has_han = any(is_han(char) for char in filtered)
@@ -211,6 +219,7 @@ def language_measurement(
         "allowed_latin_terms": allowed_strings,
         "explicit_allowed_latin_terms": explicit_strings,
         "expected_text_scientific_latin_terms": expected_scientific,
+        "language_strip_terms": strip_terms,
         "pass": passed,
     }
 
@@ -442,7 +451,7 @@ def audit_plan(plan: Any, image_path: str | Path) -> dict[str, Any]:
         "limitations": [
             "No OCR is performed; accuracy depends on the supplied visual transcription.",
             "Font size and contrast notes are retained but are not numerically measured.",
-            "Language checking uses Unicode script presence, not semantic language identification; Greek letters are scientific symbols; short/unit/abbreviation Latin terms present in expected_text are auto-allowed, other exceptions require allowed_latin_terms.",
+            "Language checking uses Unicode script presence, not semantic language identification; Greek letters are scientific symbols; short/unit/abbreviation Latin terms present in expected_text are auto-allowed for zh labels and remain counted for bilingual/en labels; other exceptions require allowed_latin_terms.",
         ],
         "all_pass": all_pass,
     }
