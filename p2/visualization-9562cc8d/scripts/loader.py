@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sqlite3
 
 META_NAMES = {"case.json", "task.md", "readme.md", "dictionary.json", "data_dictionary.json",
@@ -253,6 +254,110 @@ def discover(indir):
             "tables": tables, "meta_docs": meta_docs, "files": all_files}
 
 
+def _md_tables(text):
+    """Extract simple Markdown pipe tables as (header, rows)."""
+    lines = [line.strip() for line in (text or "").splitlines()]
+    tables = []
+    i = 0
+    while i + 1 < len(lines):
+        if not (lines[i].startswith("|") and lines[i + 1].startswith("|")):
+            i += 1
+            continue
+        sep = lines[i + 1].replace("|", "").replace("-", "").replace(":", "").strip()
+        if sep:
+            i += 1
+            continue
+        header = [c.strip() for c in lines[i].strip("|").split("|")]
+        rows = []
+        j = i + 2
+        while j < len(lines) and lines[j].startswith("|"):
+            cells = [c.strip() for c in lines[j].strip("|").split("|")]
+            if any(cells):
+                rows.append(cells)
+            j += 1
+        if header and rows:
+            tables.append((header, rows))
+        i = max(j, i + 1)
+    return tables
+
+
+def _md_col_role(header):
+    h = header.strip().lower().replace("_", " ").replace("-", " ")
+    if any(k in h for k in ("字段", "列名", "变量", "field", "column", "variable", "name")):
+        return "field"
+    if any(k in h for k in ("单位", "unit")):
+        return "unit"
+    if any(k in h for k in ("缺失", "missing", "na ", "na值", "缺失码")):
+        return "missing"
+    if any(k in h for k in ("范围", "range", "valid", "约束", "qc")):
+        return "range"
+    if any(k in h for k in ("说明", "描述", "含义", "description", "note", "remark")):
+        return "description"
+    if any(k in h for k in ("类型", "type", "dtype")):
+        return "dtype"
+    return None
+
+
+def _parse_md_hints(text, hints):
+    """Parse field-level rules from Markdown dictionaries without guessing."""
+    for header, rows in _md_tables(text):
+        roles = {}
+        for idx, col in enumerate(header):
+            role = _md_col_role(col)
+            if role and role not in roles:
+                roles[role] = idx
+        if "field" not in roles:
+            continue
+        for row in rows:
+            def cell(role):
+                idx = roles.get(role)
+                return row[idx].strip() if idx is not None and idx < len(row) else ""
+            field = cell("field").strip("`* ")
+            if not field or field.lower() in ("字段", "field", "column", "name", "---"):
+                continue
+            fh = hints["fields"].setdefault(field, {})
+            for role, key in (("description", "description"), ("dtype", "type"), ("unit", "unit")):
+                val = cell(role)
+                if val and val not in ("-", "—", "NA", "N/A", "未知", "unknown"):
+                    fh[key] = val
+            unit = cell("unit")
+            if unit and unit not in ("-", "—", "NA", "N/A", "无", "none", "unknown"):
+                hints["units"][field] = unit
+            miss = cell("missing")
+            if miss and miss not in ("-", "—", "无", "none"):
+                for token in re.split(r"[,，;；、/|\s]+", miss):
+                    token = token.strip().strip("`'\"")
+                    if token and token.lower() not in ("none", "n/a", "无"):
+                        hints["missing_tokens"].append(token)
+            rng = cell("range")
+            if rng:
+                rng_clean = rng.replace("–", "-").replace("—", "-").replace("~", "-")
+                pair = re.fullmatch(r"\s*([-+]?\d+(?:\.\d+)?)\s*(?:-|to|至)\s*"
+                                    r"([-+]?\d+(?:\.\d+)?)\s*", rng_clean, re.I)
+                if pair:
+                    nums = [float(pair.group(1)), float(pair.group(2))]
+                    lo, hi = min(nums), max(nums)
+                    hints["valid_ranges"].setdefault(field, {}).update(
+                        {"min": lo, "max": hi, "source": "markdown_dictionary"})
+                elif rng_clean.strip().startswith((">=", "≥")):
+                    m = re.search(r"[-+]?(?:\d+\.?\d*|\.\d+)", rng_clean)
+                    if m:
+                        hints["valid_ranges"].setdefault(field, {}).update(
+                            {"min": float(m.group(0)), "source": "markdown_dictionary"})
+                elif rng_clean.strip().startswith(("<=", "≤")):
+                    m = re.search(r"[-+]?(?:\d+\.?\d*|\.\d+)", rng_clean)
+                    if m:
+                        hints["valid_ranges"].setdefault(field, {}).update(
+                            {"max": float(m.group(0)), "source": "markdown_dictionary"})
+                else:
+                    nums = [float(x) for x in re.findall(
+                        r"[-+]?(?:\d+\.?\d*|\.\d+)(?:[eE][-+]?\d+)?", rng_clean)]
+                    if len(nums) >= 2:
+                        lo, hi = min(nums[0], nums[1]), max(nums[0], nums[1])
+                        hints["valid_ranges"].setdefault(field, {}).update(
+                            {"min": lo, "max": hi, "source": "markdown_dictionary"})
+
+
 def gather_hints(case, meta_docs):
     """从 case.json 与字典/规则文件里抽取字段规则、单位、缺失码、问题清单、输出契约。"""
     hints = {"fields": {}, "missing_tokens": [], "sentinels": [], "units": {},
@@ -346,9 +451,8 @@ def gather_hints(case, meta_docs):
     for name, doc in (meta_docs or {}).items():
         if isinstance(doc, dict):
             merge(doc)
-        elif isinstance(doc, str) and name.lower().startswith(("dictionary", "codebook")):
-            # 简单解析 markdown 字典表：| 字段 | 单位 | 缺失码 | 范围 |
-            pass
+        elif isinstance(doc, str) and name.lower().endswith((".md", ".markdown")):
+            _parse_md_hints(doc, hints)
     # 去重非法 token
     hints["missing_tokens"] = sorted(set(t for t in hints["missing_tokens"] if t != ""))
     return hints

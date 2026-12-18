@@ -21,7 +21,7 @@ def _purpose_from_text(task_text, y_name, x_name, groups_n):
     t = (task_text or "").lower()
     kw = {
         "distribution": ["分布", "distribution", "频数", "histogram", "hist", "density"],
-        "comparison": ["比较", "差异", "compare", "comparison", "difference", "组间", "between"],
+        "comparison": ["比较", "差异", "compare", "comparison", "difference", "组间"],
         "correlation": ["相关", "correlation", "关联", "association", "relationship", "回归",
                         "regression", "拟合"],
         "trend": ["趋势", "trend", "随时间", "over time", "时间序列", "time series", "变化"],

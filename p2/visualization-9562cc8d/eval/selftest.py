@@ -215,6 +215,7 @@ class Harness:
             "chart": actual_chart,
             "effective_n": actual_n,
             "svg_exists": (output / "figure_1.svg").is_file(),
+            "preview_ok": ((result.get("figure") or {}).get("preview") or {}).get("ok") if isinstance(result, dict) else None,
             "audit_ok": audit_ok,
             "caption_missing": caption_missing,
         }
@@ -274,6 +275,22 @@ class Harness:
                 ctx.check(caption_missing == [], "no caption items missing",
                           repr(caption_missing))
                 ctx.check((output / "figure_caption.md").is_file(), "figure_caption.md exists")
+                figure_block = result.get("figure") or {}
+                preview_info = figure_block.get("preview") or {}
+                ctx.check(isinstance(preview_info, dict) and "ok" in preview_info,
+                          "preview report exists in figure block")
+                if preview_info.get("ok"):
+                    if preview_info.get("png"):
+                        ctx.check((output / "figure_1.png").is_file() and
+                                  (output / "figure_1.png").stat().st_size > 0,
+                                  "preview PNG exists when reported")
+                    if preview_info.get("pdf"):
+                        ctx.check((output / "figure_1.pdf").is_file() and
+                                  (output / "figure_1.pdf").stat().st_size > 0,
+                                  "preview PDF exists when reported")
+                else:
+                    ctx.check(bool(preview_info.get("warnings")),
+                              "preview failure is explained without fabricating a file")
             else:
                 ctx.check(bool(result.get("reason")), "failed/partial result gives an honest reason")
         ctx.check("Traceback (most recent call last)" not in stdout + stderr,
@@ -446,6 +463,22 @@ def validate_dirty(ctx, result, output, _input_dir):
     ctx.check(result["cleaned_data"]["duplicates"].get("policy") == "kept",
               "duplicate policy explicitly kept")
 
+
+
+def validate_markdown_dictionary(ctx, result, output, _input_dir):
+    columns = (result.get("cleaned_data") or {}).get("columns") or []
+    ctx.check(any(c.get("unit") == "mg/L" for c in columns),
+              "Markdown dictionary unit loaded into the cleaned column")
+    ctx.check((result.get("anomalies") or {}).get("missing_cells") == 2,
+              "Markdown dictionary missing token and out-of-range value excluded")
+    with (output / "cleaned_table.csv").open("r", encoding="utf-8-sig", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    vals = [float(r["value"]) for r in rows if r["value"] != ""]
+    ctx.check(len(vals) == 10, "valid n independently recomputed from cleaned table",
+              "n=%d" % len(vals))
+    ctx.check(150.0 not in vals, "out-of-range value is not plotted")
+    ctx.check(result["chart_choice"]["chosen"] == "strip_jitter",
+              "single-group distribution uses a labelled one-category axis")
 
 def validate_chinese(ctx, result, output, _input_dir):
     svg = (output / "figure_1.svg").read_text(encoding="utf-8")
@@ -694,6 +727,20 @@ def build_and_run(harness: Harness):
     harness.run_case("dirty_no_imputation_duplicates_kept", dirty_input,
                      case_id="dirty-missing-units-duplicates", chart="hist", n=22,
                      validator=validate_dirty)
+
+    # Markdown dictionary: units, missing token and valid range must be parsed.
+    md_input = temp / "markdown_dictionary" / "input"
+    make_case(md_input, "markdown-dictionary-rules", "Show distribution of value",
+              [{"value": v} for v in list(range(1, 11)) + ["NA", 150]],
+              ["value"], target="value")
+    (md_input / "dictionary.md").write_text(
+        "| 字段 | 单位 | 缺失码 | 有效范围 | 说明 |\n"
+        "|---|---|---|---|---|\n"
+        "| value | mg/L | NA | 0-100 | measured concentration |\n",
+        encoding="utf-8")
+    harness.run_case("markdown_dictionary_unit_missing_range", md_input,
+                     case_id="markdown-dictionary-rules", chart="strip_jitter", n=10,
+                     validator=validate_markdown_dictionary)
 
     # Chinese columns, categories and units.
     chinese_rows = []

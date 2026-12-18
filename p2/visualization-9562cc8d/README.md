@@ -2,7 +2,7 @@
 
 ## 1. 用途与范围
 
-本包提供一个可由 Agent 直接调用的命令行工作流：从实际输入目录发现科研表格与数据字典，完成字段识别、缺失和单位处理、描述或推断统计、图型选择、SVG 导出、图注生成以及磁盘 SVG 图数一致性审计。主要覆盖 `distribution`、`comparison`、`correlation`、`trend` 和 `composition` 五类目的。
+本包提供一个可由 Agent 直接调用的命令行工作流：从实际输入目录发现科研表格与数据字典，完成字段识别、缺失和单位处理、描述或推断统计、图型选择、SVG 导出、实际 SVG 的 PNG/PDF 预览、图注生成以及磁盘 SVG 图数一致性审计。主要覆盖 `distribution`、`comparison`、`correlation`、`trend` 和 `composition` 五类目的。
 
 本工作流强调保留计算依据，而不替代研究设计、领域判断或期刊终审。`status="success"` 只表示本次已实现的图数审计、可读性检查和图注完整性检查通过，不表示科学结论正确、统计假设必然成立或图件已被期刊接收。统计关联、回归和显著性结果不作因果解释。
 
@@ -20,7 +20,7 @@ references/
   export-and-caption.md               SVG 尺寸、字体、导出与图注规则
   audit-rules.md                      逐面板反解、匹配阈值与审计边界
 scripts/
-  visualize.py                        唯一主 CLI，版本 visualize/1.2
+  visualize.py                        唯一主 CLI，版本 visualize/1.3
   loader.py                           输入发现、表格读取与字典提示提取
   cleaning.py                         类型、缺失、单位、范围、异常与重复处理
   chooser.py                          图型选择、编码及可读性检查
@@ -28,6 +28,7 @@ scripts/
   charts.py                           标准库 SVG 绘图与坐标变换
   annotate.py                         轴标目、显著性和图注生成/检查
   audit.py                            磁盘 SVG 刻度与图元反解审计
+  preview.py                          实际 SVG 到 PDF/PNG 的可选预览转换
   palette.py                          Okabe–Ito 色板、形状和线型
 examples/
   mini_case/
@@ -52,6 +53,7 @@ eval/
 
 - `numpy` 可选。存在时，`stats_core.ols_regression` 可执行含截距的通用多元 OLS；当前 CLI 的两连续变量分支只构造一个自变量。`numpy` 不可用或求解失败时，该分支回退到标准库一元 `simple_slope_ci`，报告截距、斜率及斜率置信区间。
 - `scipy` 可选。存在时用于 Shapiro–Wilk、Levene 和 Tukey HSD 等路径；不可用时，代码分别采用 D'Agostino–Pearson（满足其样本量条件时）、基于中位数绝对离差的方差齐性回退、两两 Welch t 检验加 Holm 校正等已实现路径。正态性检验在样本不足或无法执行时会留下说明。
+- `preview.py` 可选调用 LibreOffice/poppler、cairosvg、rsvg-convert 或 ImageMagick 从实际 SVG 生成 `figure_1.pdf` 与 `figure_1.png`；这些转换器不是核心出图或审计的必需条件。转换器缺失、失败或超时时，`result.json.figure.preview` 记录警告，SVG 与审计仍正常交付，不伪造预览文件。
 - 因可选库是否存在可能改变统计方法或数值结果，跨环境复核时应查看 `result.json` 的 `statistics`，不能只比较图的外形。可选库不是 SVG 生成或磁盘审计的必需条件。
 
 ## 4. 输入约定
@@ -60,7 +62,7 @@ eval/
 
 1. `case.json`：至少含 `case_id`、`task` 和原始 `output_contract`；契约键会原样保留并映射到 `result.json` 顶层。
 2. `task.md`：如存在，会与 `case.json.task` 一起用于识别分析目的。
-3. JSON 数据字典或规则文件：可声明 `target`、`group_col`、`key`、`units`、`fields`、`missing_values`、`sentinels`、`valid_ranges` 等。当前不会从 Markdown 表格自动提取这些规则。
+3. JSON 数据字典或规则文件：可声明 `target`、`group_col`、`key`、`units`、`fields`、`missing_values`、`sentinels`、`valid_ranges` 等。Markdown 字典中的 pipe table 也会读取表头含 `字段/field`、`单位/unit`、`缺失码/missing`、`有效范围/range` 的列；不能替代显式 JSON 规则的完整语义，但会留下单位、缺失 token 和数值范围的提取记录。
 4. 主数据表：可靠入口为 CSV/TSV/PSV、SQLite 表或视图，以及由非空对象数组构成的 JSON 表格。分隔符可自动嗅探；SQLite 以只读方式查询。不要把 TXT 当作可靠表格入口。
 
 程序按任务文本与表头的匹配程度选择一张主表，CSV 有优先级加分；不会自动连接多表。目标、分组和 x 变量含启发式推断，未明确指定目标时可能暂取最后一个数值列，相关证据写入 `chart_choice.evidence`，使用前应人工核对。
@@ -111,13 +113,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/visualize.py \
 |---|---|
 | `result.json` | `case_id`、状态、原始及平铺契约字段、统计、异常、不确定性、来源和复现信息 |
 | `figure_1.svg` | UTF-8 文本矢量图及面板/标度元数据 |
+| `figure_1.pdf` | 从实际 SVG 渲染的矢量预览（转换器可用且成功时） |
+| `figure_1.png` | 从实际 SVG 渲染的 300 dpi 预览（转换器可用且成功时） |
 | `figure_caption.md` | 本次图件图注 |
 | `cleaned_table.csv` | 作图逐行表；缺失单元格为空，附 `_missing`、`_flags` |
 | `chart_plan.json` | 选中图型、理由、编码、轴设置、降级与被拒绝候选 |
 | `audit.json` | 从磁盘 SVG 可见刻度和图元反解的检查结果 |
 | `run_log.json` | 输入哈希、主表、参数、版本、时间与耗时 |
 | `reproduce.py` | 本次主入口代码快照 |
-| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py` | `reproduce.py` 同目录所需模块快照 |
+| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py`、`preview.py` | `reproduce.py` 同目录所需模块快照 |
 
 原始 `output_contract` 的每个键按字段名及描述映射到内部块，映射来源见 `output_contract_fields`；未命中专用语义的键列入 `unmapped_contract_keys` 并以 `summary` 兜底，不会静默省略。若契约键为 `quality_check`，其值来自规范块 `quality_checks`。
 
@@ -150,7 +154,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 eval/baseline_compare.py
 
 第一条命令会重写 `eval/selftest_result.json`，第二条会重写 `eval/baseline_result.json`；二者在临时目录生成实际输入、图件和审计产物，结束后清理临时产物。需要保留旧记录时先备份结果文件。
 
-当前 `eval/selftest_result.json` 记录：22 个本地真实 CLI 用例全部通过，587 项断言全部通过。`eval/baseline_result.json` 记录的是同一合成小例及补充探针上的本地示意性朴素均值柱对照；该朴素路径不是平台基础 Agent，也不是组织方白板。两者都不是正式平台测评，不能据此推算平台得分或相对平台基础的增益。详细结果及限制见 `SUBMISSION.md`。
+当前 `eval/selftest_result.json` 记录：23 个本地真实 CLI 用例全部通过，679 项断言全部通过。`eval/baseline_result.json` 记录的是同一合成小例及补充探针上的本地示意性朴素均值柱对照；该朴素路径不是平台基础 Agent，也不是组织方白板。两者都不是正式平台测评，不能据此推算平台得分或相对平台基础的增益。详细结果及限制见 `SUBMISSION.md`。
 
 ## 8. 方法文档与维护
 
@@ -165,6 +169,6 @@ PYTHONDONTWRITEBYTECODE=1 python3 eval/baseline_compare.py
 1. 一次只选一张主表，主要围绕一个数值 y 与一个 x/分组结构；不自动完成多表连接、任意宽表整形、复杂模型选择或 PDF 数据抽取。
 2. 分析目的与变量角色部分依赖关键词和列名，可能误选；须结合数据字典、`chart_plan.json` 和原始表人工确认。
 3. 统计方法按当前规则自动选择，小样本正态性不能可靠确认；自动回归、检验、误差线和显著性标记不构成因果证据，也不替代残差、设计和多重性审查。
-4. SVG 不嵌入字体，也不自动生成 PDF/PNG。UTF-8 文本和字体回退列表不能保证每个排版环境都有全部 glyph；最终仍需检查字体替换、特殊符号、布局和期刊规范。矢量图没有可等同于位图分辨率的实际 dpi。
+4. SVG 不嵌入字体；程序会尝试从实际 SVG 生成 PDF/PNG 预览，但预览成功与否取决于本机转换器，失败时只记录警告。UTF-8 文本和字体回退列表不能保证每个排版环境都有全部 glyph；最终仍需检查字体替换、特殊符号、布局和期刊规范。矢量图没有可等同于位图分辨率的实际 dpi，300 dpi 预览也不能替代期刊对矢量源文件的要求。
 5. 审计只检查已实现项目。0.98 匹配率与严格小于 0.02 的逐元素归一化距离是工程判定规则，不是无误保证；最近邻匹配本身也不等于跨面板的一对一身份验证。
-6. 本地 22 例及本地朴素对照只证明所记录输入上的观察结果。正式平台固定案例尚未运行，本文不报告平台尝试分数。
+6. 本地 23 例及本地朴素对照只证明所记录输入上的观察结果；它们不替代正式平台测评，也不能用本地断言数推算平台得分。平台尝试记录以提交系统为准。

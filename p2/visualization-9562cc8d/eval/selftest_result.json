@@ -1,19 +1,19 @@
 {
   "schema": "visualize-selftest-result/v1",
-  "generated_utc": "2026-12-16T06:17:57+00:00",
+  "generated_utc": "2026-12-18T14:21:28+00:00",
   "scope": "Local real-CLI tests on synthetic temporary inputs; not a platform evaluation.",
   "platform_evaluation": "not_run",
   "standard_library_only": true,
-  "python": "3.13.14",
+  "python": "3.12.4",
   "cli": "scripts/visualize.py",
   "core_modified_by_selftest": false,
   "summary": {
     "ok": true,
-    "cases": 22,
-    "passed_cases": 22,
+    "cases": 23,
+    "passed_cases": 23,
     "failed_cases": 0,
-    "assertions": 587,
-    "passed_assertions": 587,
+    "assertions": 679,
+    "passed_assertions": 679,
     "failed_assertions": 0
   },
   "cases": [
@@ -34,6 +34,7 @@
         "chart": "strip_jitter",
         "effective_n": 6,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
@@ -47,8 +48,8 @@
         }
       },
       "assertions": {
-        "total": 47,
-        "passed": 47,
+        "total": 50,
+        "passed": 50,
         "failed": 0
       },
       "failures": [],
@@ -71,12 +72,13 @@
         "chart": "box_jitter",
         "effective_n": 150,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 22,
-        "passed": 22,
+        "total": 25,
+        "passed": 25,
         "failed": 0
       },
       "failures": [],
@@ -99,12 +101,13 @@
         "chart": "strip_jitter",
         "effective_n": 15,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 24,
-        "passed": 24,
+        "total": 27,
+        "passed": 27,
         "failed": 0
       },
       "failures": [],
@@ -127,12 +130,13 @@
         "chart": "hist",
         "effective_n": 32,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 26,
-        "passed": 26,
+        "total": 29,
+        "passed": 29,
         "failed": 0
       },
       "failures": [],
@@ -158,12 +162,13 @@
         "chart": "scatter_fit",
         "effective_n": 40,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 28,
-        "passed": 28,
+        "total": 31,
+        "passed": 31,
         "failed": 0
       },
       "failures": [],
@@ -189,12 +194,13 @@
         "chart": "scatter_fit",
         "effective_n": 40,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 28,
-        "passed": 28,
+        "total": 31,
+        "passed": 31,
         "failed": 0
       },
       "failures": [],
@@ -217,12 +223,13 @@
         "chart": "line",
         "effective_n": 12,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 26,
-        "passed": 26,
+        "total": 29,
+        "passed": 29,
         "failed": 0
       },
       "failures": [],
@@ -245,12 +252,13 @@
         "chart": "line_facet",
         "effective_n": 32,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 29,
-        "passed": 29,
+        "total": 32,
+        "passed": 32,
         "failed": 0
       },
       "failures": [],
@@ -273,12 +281,13 @@
         "chart": "dot_ranked",
         "effective_n": 80,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 26,
-        "passed": 26,
+        "total": 29,
+        "passed": 29,
         "failed": 0
       },
       "failures": [],
@@ -301,6 +310,7 @@
         "chart": "stacked_bar",
         "effective_n": 12,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
@@ -308,8 +318,8 @@
         "intentional_wrong_bar_audit_ok": false
       },
       "assertions": {
-        "total": 33,
-        "passed": 33,
+        "total": 36,
+        "passed": 36,
         "failed": 0
       },
       "failures": [],
@@ -332,12 +342,13 @@
         "chart": "stacked_bar",
         "effective_n": 6,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 27,
-        "passed": 27,
+        "total": 30,
+        "passed": 30,
         "failed": 0
       },
       "failures": [],
@@ -360,12 +371,13 @@
         "chart": "hist",
         "effective_n": 24,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 26,
-        "passed": 26,
+        "total": 29,
+        "passed": 29,
         "failed": 0
       },
       "failures": [],
@@ -388,12 +400,13 @@
         "chart": "hist",
         "effective_n": 26,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 25,
-        "passed": 25,
+        "total": 28,
+        "passed": 28,
         "failed": 0
       },
       "failures": [],
@@ -416,12 +429,42 @@
         "chart": "hist",
         "effective_n": 22,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 34,
-        "passed": 34,
+        "total": 37,
+        "passed": 37,
+        "failed": 0
+      },
+      "failures": [],
+      "ok": true
+    },
+    {
+      "name": "markdown_dictionary_unit_missing_range",
+      "input": "temporary directory; synthetic text",
+      "expected": {
+        "exit_code": 0,
+        "status": "success",
+        "chart": "strip_jitter",
+        "effective_n": 10,
+        "svg": true
+      },
+      "actual": {
+        "exit_code": 0,
+        "status": "success",
+        "case_id": "markdown-dictionary-rules",
+        "chart": "strip_jitter",
+        "effective_n": 10,
+        "svg_exists": true,
+        "preview_ok": true,
+        "audit_ok": true,
+        "caption_missing": []
+      },
+      "assertions": {
+        "total": 32,
+        "passed": 32,
         "failed": 0
       },
       "failures": [],
@@ -444,12 +487,13 @@
         "chart": "box_jitter",
         "effective_n": 16,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 28,
-        "passed": 28,
+        "total": 31,
+        "passed": 31,
         "failed": 0
       },
       "failures": [],
@@ -472,12 +516,13 @@
         "chart": "hist",
         "effective_n": 24,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 25,
-        "passed": 25,
+        "total": 28,
+        "passed": 28,
         "failed": 0
       },
       "failures": [],
@@ -500,12 +545,13 @@
         "chart": "paired_slope",
         "effective_n": 6,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 28,
-        "passed": 28,
+        "total": 31,
+        "passed": 31,
         "failed": 0
       },
       "failures": [],
@@ -531,12 +577,13 @@
         "chart": "strip_jitter",
         "effective_n": 12,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 27,
-        "passed": 27,
+        "total": 30,
+        "passed": 30,
         "failed": 0
       },
       "failures": [],
@@ -559,6 +606,7 @@
         "chart": null,
         "effective_n": null,
         "svg_exists": false,
+        "preview_ok": null,
         "audit_ok": null,
         "caption_missing": null
       },
@@ -587,6 +635,7 @@
         "chart": null,
         "effective_n": null,
         "svg_exists": false,
+        "preview_ok": null,
         "audit_ok": null,
         "caption_missing": null
       },
@@ -615,12 +664,13 @@
         "chart": "hist",
         "effective_n": 12,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 24,
-        "passed": 24,
+        "total": 27,
+        "passed": 27,
         "failed": 0
       },
       "failures": [],
@@ -643,12 +693,13 @@
         "chart": "hist",
         "effective_n": 20,
         "svg_exists": true,
+        "preview_ok": true,
         "audit_ok": true,
         "caption_missing": []
       },
       "assertions": {
-        "total": 26,
-        "passed": 26,
+        "total": 29,
+        "passed": 29,
         "failed": 0
       },
       "failures": [],

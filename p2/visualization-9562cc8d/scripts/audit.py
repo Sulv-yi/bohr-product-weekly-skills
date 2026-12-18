@@ -73,6 +73,18 @@ def parse(path):
     return root, vb, width_mm
 
 
+def metadata(root):
+    """Return the panel geometry embedded by charts.Figure, when present."""
+    for element in root.iter():
+        if _tag(element) == "metadata" and element.text:
+            try:
+                value = json.loads(element.text)
+            except (TypeError, ValueError):
+                return {}
+            return value if isinstance(value, dict) else {}
+    return {}
+
+
 def _ticks(root, axis):
     """收集刻度：[(位置px, 数值)]。只读 text 内容与锚点坐标。"""
     out = []
@@ -189,6 +201,8 @@ def check(svg_path, source_points=None, *, expect_markers=None, expect_bars=None
     返回 {"ok": bool, "checks": [...], "residual": {...}}
     """
     root, vb, width_mm = parse(svg_path)
+    meta = metadata(root)
+    meta_rects = (meta.get("panels") or []) if isinstance(meta, dict) else []
     checks = []
 
     def add(name, ok, detail):
@@ -237,8 +251,14 @@ def check(svg_path, source_points=None, *, expect_markers=None, expect_bars=None
         categorical = bool(xtick_groups) and (marked_categorical or not xt)
         fx = None if categorical else _fit(xt, log=logx)
         fy = _fit(yt, log=logy)
+        rect = None
+        if index < len(meta_rects) and isinstance(meta_rects[index], dict):
+            candidate = meta_rects[index].get("rect")
+            if isinstance(candidate, (list, tuple)) and len(candidate) == 4:
+                rect = [float(x) for x in candidate]
         panels.append({"index": index, "got": part, "xt": xt, "yt": yt,
-                       "categorical": categorical, "fx": fx, "fy": fy})
+                       "categorical": categorical, "fx": fx, "fy": fy,
+                       "rect": rect})
 
     categorical_x = all(p["categorical"] for p in panels)
     x_ok = all(p["categorical"] or p["fx"] is not None for p in panels)
@@ -403,14 +423,21 @@ def check(svg_path, source_points=None, *, expect_markers=None, expect_bars=None
         vals = [v for v in y_values if isinstance(v, (int, float))]
         if vals:
             ranges = []
-            for fy in coverage_fits:
-                ylo = _inv(fy[0], fy[1], vb[3], logy)
-                yhi = _inv(fy[0], fy[1], 0, logy)
+            for panel in panels:
+                fy = panel.get("fy")
+                if fy is None:
+                    continue
+                rect = panel.get("rect")
+                top = rect[1] if rect else 0.0
+                bottom = (rect[1] + rect[3]) if rect else vb[3]
+                ylo = _inv(fy[0], fy[1], bottom, logy)
+                yhi = _inv(fy[0], fy[1], top, logy)
                 ranges.append((min(ylo, yhi), max(ylo, yhi)))
             axis_lo = min(r[0] for r in ranges)
             axis_hi = max(r[1] for r in ranges)
-            lo_ok = min(vals) >= axis_lo - abs(axis_lo) * 1e-3
-            hi_ok = max(vals) <= axis_hi + abs(axis_hi) * 1e-3
+            coverage_tol = max(abs(axis_hi - axis_lo) * 1e-3, 1e-9)
+            lo_ok = min(vals) >= axis_lo - coverage_tol
+            hi_ok = max(vals) <= axis_hi + coverage_tol
             add("y 轴覆盖数据范围", lo_ok and hi_ok,
                 "数据 [%.4g, %.4g]，轴 [%.4g, %.4g]" % (min(vals), max(vals), axis_lo, axis_hi))
 

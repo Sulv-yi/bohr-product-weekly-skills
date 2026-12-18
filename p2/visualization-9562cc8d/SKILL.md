@@ -17,7 +17,7 @@ description: "当科研案例要求从 CSV、TSV、SQLite 或 JSON 记录表完�
 
 1. `/input/case.json`：保留 `case_id`，读取 `task` 与原始 `output_contract`；契约键必须原样保留并平铺到最终 `result.json` 顶层。
 2. `/input/task.md`：识别分布、比较、相关、趋势或构成目的，以及配对、百分比等限定词。
-3. `dictionary.json`、`data_dictionary.json`、`codebook.json`、`rules.json`、`qc_rules.json`、`field_rules.json` 等实际存在的元数据。优先确认 `target`、`group_col`、`key`、`units`、`fields`、`missing_values`、`sentinels`、`valid_ranges` 与 `output_contract`。JSON 规则可被程序直接提取；Markdown 字典可供 Agent 阅读，但当前加载器不解析 Markdown 表格规则。
+3. `dictionary.json`、`data_dictionary.json`、`codebook.json`、`rules.json`、`qc_rules.json`、`field_rules.json` 等实际存在的元数据。优先确认 `target`、`group_col`、`key`、`units`、`fields`、`missing_values`、`sentinels`、`valid_ranges` 与 `output_contract`。JSON 规则可被程序直接提取；Markdown 字典中的 pipe table 也会按表头解析字段、单位、缺失码和有效范围，但不能替代完整规则语义。
 4. 实际表格的表头、若干原始单元格及字段类型。支持 CSV/TSV/PSV、SQLite 表或视图，以及由非空对象数组构成的 JSON 表格。当前不要把 TXT 当作可靠的表格入口。
 
 CLI 会递归发现文件、识别编码和分隔符，并按任务文本与表头的匹配程度选择一张主表，CSV 有优先级加分；它不会自动连接多张表。没有显式目标列时，程序会依任务文本和列名语义推断，最后才可能暂取最后一个数值列，并在 `chart_choice.evidence` 暴露该不确定性。若字典与原始数据冲突，以实际文件和显式规则为检查依据，不补造字段、单位或观测。
@@ -32,7 +32,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 
 默认输出为 88 mm × 66 mm。双栏等尺寸需求可由维护者或调用者增加 `--width-mm 183 --target-width-mm 183`；`--height-mm` 可调整初始高度。不要为追求通过检查而修改审计阈值或源数据。
 
-本地维护时使用包内相对路径运行 `scripts/visualize.py`。基础运行只需要 Python 3 标准库。`numpy` 是可选依赖：存在时 `stats_core.ols_regression` 可执行通用多元 OLS；当前 CLI 的两连续变量分支只构造一个自变量，若 numpy 不可用或该 OLS 求解失败，会回退到标准库的一元 `simple_slope_ci`，计算截距、斜率及斜率置信区间。`scipy` 也是可选的，存在时用于部分正态性、方差齐性和 Tukey HSD 计算；不存在时使用代码中声明的回退路径。因此跨环境比较统计结果时须核对 `result.json` 中的方法记录。
+本地维护时使用包内相对路径运行 `scripts/visualize.py`。基础出图、统计与审计只需要 Python 3 标准库；PDF/PNG 预览依赖可选的 LibreOffice/poppler、cairosvg、rsvg-convert 或 ImageMagick，缺失时只记录警告。`numpy` 是可选依赖：存在时 `stats_core.ols_regression` 可执行通用多元 OLS；当前 CLI 的两连续变量分支只构造一个自变量，若 numpy 不可用或该 OLS 求解失败，会回退到标准库的一元 `simple_slope_ci`，计算截距、斜率及斜率置信区间。`scipy` 也是可选的，存在时用于部分正态性、方差齐性和 Tukey HSD 计算；不存在时使用代码中声明的回退路径。因此跨环境比较统计结果时须核对 `result.json` 中的方法记录。
 
 ## 4. 实际输出与契约映射
 
@@ -42,13 +42,15 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 |---|---|
 | `result.json` | 主结构化结果；含 `case_id`、`status`、原始 `output_contract`、契约字段、统计、异常、不确定性、来源与复现信息 |
 | `figure_1.svg` | UTF-8 矢量图，含实际面板、刻度、图元及元数据 |
+| `figure_1.pdf` | 从实际 SVG 渲染的矢量预览（转换器可用时） |
+| `figure_1.png` | 从实际 SVG 渲染的 300 dpi 预览（转换器可用时） |
 | `figure_caption.md` | 与本次图件对应的图注 |
 | `cleaned_table.csv` | 作图所用逐行表，含 `_missing` 与 `_flags`；缺失单元格保留为空 |
 | `chart_plan.json` | 已选图型、分析目的、编码、轴设置、降级及被拒绝候选 |
 | `audit.json` | 从磁盘 SVG 的可见刻度和图元反解后的检查明细 |
 | `run_log.json` | 输入哈希、主表、参数、版本、时间与耗时 |
 | `reproduce.py` | 本次入口代码快照 |
-| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py` | `reproduce.py` 所需的同目录模块快照 |
+| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py`、`preview.py` | `reproduce.py` 所需的同目录模块快照 |
 
 `result.json` 的规范内部块为 `figure`、`caption`、`chart_choice`、`statistics`、`cleaned_data`、`quality_checks`、`anomalies`、`uncertainty`、`reproducibility`、`provenance` 和 `summary`。原始 `output_contract` 的每个键按字段键及描述的语义映射到相应内部块；`output_contract_fields` 记录映射来源，`unmapped_contract_keys` 记录未命中专用语义的键，后者以 `summary` 兜底而不是省略。若契约使用 `quality_check`，其顶层值来自规范块 `quality_checks`。
 
@@ -60,7 +62,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 2. **清洗与画像**：识别数值、日期、类别；处理显式缺失码和哨兵；记录单位、范围、异常及重复；确定 y、x、分组、构成系列与有效样本量。
 3. **图型决策**：由 `chooser.py` 按目的与数据形状选图，同时记录推荐理由和被拒绝方案。详细规则见 `references/chart-selection.md`。
 4. **统计计算**：只计算当前流程实际执行的描述统计、检验、效应量、相关或回归。配对设计优先于独立组设计；趋势和构成不额外制造组间 P 值。统计结果用于描述本次数据关系，不作因果解释。
-5. **编码与导出**：位置优先于面积和角度；分组使用 Okabe–Ito 色板并辅以形状，折线另用线型；以 mm/pt 写 SVG。尺寸、字体和字体未嵌入限制见 `references/export-and-caption.md`。
+5. **编码与导出**：位置优先于面积和角度；分组使用 Okabe–Ito 色板并辅以形状，折线另用线型；以 mm/pt 写 SVG，并尝试从实际 SVG 生成 PDF/PNG 预览。尺寸、字体、预览与字体未嵌入限制见 `references/export-and-caption.md`。
 6. **图注**：写入有效 n、变量、已知单位、来源、实际统计方法及结果、实际误差或箱体的含义；对数轴、构成口径和配对单位等随图补充。
 7. **磁盘审计**：`audit.py` 逐面板从刻度重建坐标变换，反解 marker 和柱，再与源值匹配，并检查数量、字号、轴标目、范围、图例等。阈值与局限见 `references/audit-rules.md`。
 8. **交付**：核对状态、退出码、契约键和文件；如实概述异常与限制，不将局部测试或审计通过表述为平台得分。
@@ -121,6 +123,11 @@ if r.get('status') == 'success':
     for name in ('figure_1.svg', 'figure_caption.md', 'cleaned_table.csv',
                  'chart_plan.json', 'audit.json', 'run_log.json', 'reproduce.py'):
         assert (out / name).is_file(), name
+    preview = (r.get('figure') or {}).get('preview') or {}
+    if preview.get('ok'):
+        for key in ('png', 'pdf'):
+            if preview.get(key):
+                assert (out / preview[key]).is_file(), preview[key]
     a = json.loads((out / 'audit.json').read_text(encoding='utf-8'))
     q = r['quality_checks']
     assert a.get('ok') is True
@@ -150,4 +157,4 @@ PY
 
 ## 10. 边界
 
-当前实现一次选择一张主表，主要围绕一个数值 y 和一个 x/分组结构；不自动完成多表连接、任意宽表整形、复杂多变量模型选择或 PDF 数据抽取。关键词和列名启发式可能选错变量，必须结合 `chart_plan.json` 与实际字典检查。小样本正态性无法可靠确认；回归、检验和显著性标记不证明因果关系。SVG 不嵌入字体，也不自动生成 PDF/PNG；最终排版端仍需检查字体替换、 glyph 覆盖、布局和期刊规范。0.98 匹配率及 0.02 元素距离阈值是审计判定规则，不是无误保证。
+当前实现一次选择一张主表，主要围绕一个数值 y 和一个 x/分组结构；不自动完成多表连接、任意宽表整形、复杂多变量模型选择或 PDF 数据抽取。关键词和列名启发式可能选错变量，必须结合 `chart_plan.json` 与实际字典检查。小样本正态性无法可靠确认；回归、检验和显著性标记不证明因果关系。SVG 不嵌入字体；程序尝试从实际 SVG 生成 PDF/PNG 预览，转换器不可用时仅记录警告；最终排版端仍需检查字体替换、glyph 覆盖、布局和期刊规范。0.98 匹配率及 0.02 元素距离阈值是审计判定规则，不是无误保证。

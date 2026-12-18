@@ -7,6 +7,8 @@
 产物（全部文本，可提交、可复核）：
     result.json        含 case_id 与 output_contract 的全部键
     figure_1.svg       发表级矢量图（单栏 / 双栏，字号与线宽按 pt 换算）
+    figure_1.pdf       由实际 SVG 渲染的矢量预览（如本机有 LibreOffice/poppler）
+    figure_1.png       由实际 SVG 渲染的 300 dpi 预览（如本机有转换器）
     figure_caption.md  可脱离正文阅读的图注
     cleaned_table.csv  画图用的表（与图一一对应）
     chart_plan.json    选型规则、编码映射、被拒绝的图型与理由
@@ -22,6 +24,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import shutil
 import sys
 import time
@@ -33,11 +36,12 @@ import annotate                      # noqa: E402
 import audit                         # noqa: E402
 import charts                        # noqa: E402
 import chooser                       # noqa: E402
+import preview                       # noqa: E402
 import cleaning                      # noqa: E402
 import loader                        # noqa: E402
 import stats_core as sc              # noqa: E402
 
-VERSION = "visualize/1.2"
+VERSION = "visualize/1.3"
 SEED = 20261214
 
 
@@ -113,10 +117,30 @@ def _groups(clean, gcol, ycol):
 # ---------------------------------------------------------------- 变量画像
 
 Y_HINTS = ("target", "response", "result", "value", "measure", "outcome",
+           "strength", "yield", "score", "rate", "ratio", "abundance",
            "浓度", "强度", "温度", "含量", "产量", "得分", "时长")
 X_HINTS = ("time", "date", "year", "month", "day", "时间", "日期", "年份")
 GROUP_HINTS = ("group", "class", "category", "condition", "treatment", "species",
                "type", "label", "组", "类别", "处理", "品种", "类型", "分级")
+
+
+def _name_mentioned(name, text):
+    """Loose, still conservative column-name mention matching for prompts."""
+    def norm(value):
+        value = str(value or "").lower()
+        value = re.sub(r"\([^)]*\)", " ", value)
+        value = re.sub(r"[_\-\s]+", " ", value)
+        value = re.sub(r"[^0-9a-z\u4e00-\u9fff ]+", " ", value)
+        return re.sub(r"\s+", " ", value).strip()
+    n, t = norm(name), norm(text)
+    if not n or not t:
+        return False
+    if n in t:
+        return True
+    # Require at least one distinctive token; stopwords such as "value" alone
+    # remain handled by the exact branch above so covariate names do not win.
+    tokens = [w for w in n.split() if len(w) >= 4 and not w.isdigit()]
+    return any(w in t for w in tokens)
 
 
 def profile(clean, case, task_text, hints=None):
@@ -148,17 +172,19 @@ def profile(clean, case, task_text, hints=None):
         return {str(int(v)) if isinstance(v, float) and v.is_integer() else str(v)
                 for v in (r.get(c["name"]) for r in clean["records"]) if v is not None}
 
-    mentioned = [c for c in nums if c["name"].lower() in text]
+    mentioned = [c for c in nums if _name_mentioned(c["name"], text)]
     y = by_name(hints.get("target")) if by_name(hints.get("target")) in nums else None
     if y is not None:
         evidence.append("目标列 %s：数据字典/案例显式指定" % y["name"])
-    elif mentioned:
-        y = mentioned[0]
-        evidence.append("目标列 %s：任务文本点名" % y["name"])
     else:
+        # A semantic outcome match outranks an incidental covariate mentioned in
+        # the prompt ("cement and compressive strength" must not plot cement).
         y = pick(nums, Y_HINTS)
         if y is not None:
             evidence.append("目标列 %s：列名命中结局语义" % y["name"])
+        elif mentioned:
+            y = mentioned[0]
+            evidence.append("目标列 %s：任务文本点名" % y["name"])
         elif nums:
             y = nums[-1]
             evidence.append("未匹配到目标列，暂取最后一个数值列 %s；该选择列为不确定性" % y["name"])
@@ -301,15 +327,6 @@ def run_stats(clean, prof, plan=None):
         d["column"] = c["name"]
         out["descriptive"].append(d)
 
-    # 正态性/方差齐性在样本不足或无 SciPy 时会返回 p=None。
-    # None 表示「无法检验」，不能直接与 0.05 比较，也不能当作支持正态/方差齐性。
-    def p_exceeds(result, alpha=0.05):
-        if not isinstance(result, dict):
-            return False
-        p = result.get("p")
-        return (isinstance(p, (int, float)) and not isinstance(p, bool)
-                and math.isfinite(p) and p > alpha)
-
     # 配对设计必须先于独立组检验；配对数组只来自经过 ID 验证的行。
     if prof.get("paired") and prof.get("pair_id_col"):
         rows = paired_rows(clean, prof["pair_id_col"], prof["group_col"], y,
@@ -318,7 +335,7 @@ def run_stats(clean, prof, plan=None):
         b = [r["b"] for r in rows]
         differences = [v2 - v1 for v1, v2 in zip(a, b)]
         nd = sc.normality_test(differences) if len(differences) >= 8 else None
-        if len(rows) >= 2 and (nd is None or p_exceeds(nd)):
+        if len(rows) >= 2 and (nd is None or nd.get("p", 0) > 0.05):
             r = sc.ttest_paired(a, b)
             method = "配对 t 检验"
             effect = {"name": "Cohen's dz", "value": r.get("effect_dz")}
@@ -347,8 +364,8 @@ def run_stats(clean, prof, plan=None):
                 a, b = gs
                 na = sc.normality_test(a) if len(a) >= 8 else None
                 nb = sc.normality_test(b) if len(b) >= 8 else None
-                normal = bool((na is None or p_exceeds(na)) and
-                              (nb is None or p_exceeds(nb)))
+                normal = bool((na is None or na.get("p", 0) > 0.05) and
+                              (nb is None or nb.get("p", 0) > 0.05))
                 if normal:
                     r = sc.ttest_ind(a, b, equal_var=False)
                     eff = sc.cohen_d(a, b)
@@ -369,9 +386,9 @@ def run_stats(clean, prof, plan=None):
                 normals = []
                 for g in gs:
                     if len(g) >= 8:
-                        normals.append(p_exceeds(sc.normality_test(g)))
+                        normals.append(sc.normality_test(g).get("p", 0) > 0.05)
                 lev = sc.levene_test(gs) if all(len(g) >= 2 for g in gs) else None
-                if normals and all(normals) and (lev is None or p_exceeds(lev)):
+                if normals and all(normals) and (lev is None or lev.get("p", 0) > 0.05):
                     r = sc.anova_oneway(gs)
                     method, es_name = "单因素方差分析（ANOVA）", "eta^2"
                     eff = {"name": "eta^2", "value": r.get("eta_squared"),
@@ -406,7 +423,7 @@ def run_stats(clean, prof, plan=None):
             normals = []
             for arr in (xs, ys):
                 if len(arr) >= 8:
-                    normals.append(p_exceeds(sc.normality_test(arr)))
+                    normals.append(sc.normality_test(arr).get("p", 0) > 0.05)
             use = pr if (normals and all(normals)) else sr
             out["correlation"] = {"pearson": pr, "spearman": sr,
                                   "used": "pearson" if use is pr else "spearman",
@@ -518,8 +535,11 @@ def draw(clean, prof, plan, stats, width_mm=88.0, height_mm=66.0):
               "source_bars": source_bars, "n_valid": prof["n_total"]}
 
     if chart in ("box_jitter", "strip_jitter"):
-        p = fig.panel(panel_rect(width_mm, height_mm), xlabel=x, ylabel=y, yunit=yunit,
-                      logy=common["logy"], letter="A")
+        # A single-group fallback has no grouping column; still give the axis
+        # a real label instead of passing None into the SVG writer.
+        x_label = x or "all observations"
+        p = fig.panel(panel_rect(width_mm, height_mm), xlabel=x_label, ylabel=y,
+                      yunit=yunit, logy=common["logy"], letter="A")
         pairs = (_groups(clean, prof["group_col"], y) if prof.get("group_col")
                  else [(y, _values(clean, y))])
         labels = [g for g, _ in pairs]
@@ -965,7 +985,7 @@ def run(args):
         "y_name": prof["y_name"], "y_kind": "numeric", "y_unit": prof["y_unit"],
         "groups": prof["groups"], "n_total": prof["n_total"],
         "n_per_group": prof["n_per_group"], "n_series": prof["n_series"],
-        "paired": prof["paired"], "var_ratio": prof["var_ratio"],
+        "paired": prof["paired"], "purpose": prof["purpose"], "var_ratio": prof["var_ratio"],
         "has_zero_or_negative": prof["has_zero_or_negative"], "has_negative": prof["has_negative"],
         "n_categories": prof["n_categories"],
         "y_is_count": False, "group_col": prof["group_col"],
@@ -984,6 +1004,7 @@ def run(args):
 
     svg_path = os.path.join(args.output, "figure_1.svg")
     svg = fig.save(svg_path)
+    preview_report = preview.render_previews(svg_path, args.output, dpi=300)
 
     # 图注
     err_type = stats.get("error_type")
@@ -1073,7 +1094,7 @@ def run(args):
     code_path = os.path.join(args.output, "reproduce.py")
     shutil.copyfile(os.path.abspath(__file__), code_path)
     for module in ("charts.py", "chooser.py", "annotate.py", "audit.py", "cleaning.py",
-                   "loader.py", "stats_core.py", "palette.py"):
+                   "loader.py", "stats_core.py", "palette.py", "preview.py"):
         shutil.copyfile(os.path.join(HERE, module), os.path.join(args.output, module))
 
     run_log = {
@@ -1089,7 +1110,9 @@ def run(args):
         "params": {"width_mm": args.width_mm, "height_mm": args.height_mm,
                    "target_width_mm": args.target_width_mm, "seed": SEED},
         "deterministic": True,
-        "notes": "同一输入与参数重跑得到同一 SVG（除 run_log 时间戳外无随机项）",
+        "preview": preview_report,
+        "notes": "同一输入与参数重跑得到同一 SVG（除 run_log 时间戳外无随机项）；"
+                 "PNG/PDF 预览由实际 SVG 经本机转换器渲染，转换器不同可能略有像素差异",
     }
 
     blocks = {
@@ -1100,10 +1123,17 @@ def run(args):
                        "font_family": "Arial/Helvetica + 中文回退 Noto Sans CJK SC",
                        "fonts_embedded": False,
                        "fonts_note": "SVG 保存 UTF-8 文本并声明 CJK 回退字体，但不嵌入字体；渲染/排版端必须安装"
-                                     "相应中文与特殊符号字体，否则仍可能出现缺字或替换字体，须目检确认"}],
+                                     "相应中文与特殊符号字体，否则仍可能出现缺字或替换字体，须目检确认"}]
+                       + ([{"path": "figure_1.pdf", "format": "PDF（由实际 SVG 渲染的矢量预览）",
+                            "method": preview_report.get("method")}]
+                          if preview_report.get("pdf") else [])
+                       + ([{"path": "figure_1.png", "format": "PNG（由实际 SVG 渲染的 300 dpi 预览）",
+                            "dpi": preview_report.get("dpi"), "method": preview_report.get("method")}]
+                          if preview_report.get("png") else []),
             "chart": plan["chart"],
             "panels": len(fig.panels),
             "svg_bytes": len(svg.encode("utf-8")),
+            "preview": preview_report,
         },
         "caption": cap,
         "chart_choice": {"chosen": plan["chart"], "purpose": plan["purpose"],
@@ -1129,7 +1159,8 @@ def run(args):
                                                 "detail": audit.summary(ares)}},
         "plotting_code": {"main": "reproduce.py",
                           "modules": ["charts.py", "chooser.py", "annotate.py", "audit.py",
-                                      "cleaning.py", "loader.py", "stats_core.py", "palette.py"],
+                                      "cleaning.py", "loader.py", "stats_core.py", "palette.py",
+                                      "preview.py"],
                           "entry": "python3 scripts/visualize.py --input /input --output /app/output"},
         "anomalies": {
             "missing_cells": sum((c.get("n_missing") or 0) for c in prof["columns"]),
