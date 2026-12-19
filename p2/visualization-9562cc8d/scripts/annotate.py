@@ -46,6 +46,8 @@ def error_definition(err_type, n=None, ci_level=0.95):
         return "误差线为 ±1 标准差（SD）" + ("，n=%d" % n if n else "")
     if t in ("SEM", "SE", "标准误"):
         return "误差线为 ±1 标准误（SEM）" + ("，n=%d" % n if n else "")
+    if t in ("CI95_T", "TCI95"):
+        return "误差线为双侧 95% Student-t 均值置信区间（CI）" + ("，n=%d" % n if n else "")
     if t in ("CI", "CI95", "95CI"):
         return "误差线为 95%% 置信区间（CI，%s 法）" % ("bootstrap" if ci_level else "解析") + (
             "，n=%d" % n if n else "")

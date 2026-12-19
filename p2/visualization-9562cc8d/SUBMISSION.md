@@ -13,17 +13,17 @@
 平台安装目录下使用一次真实 CLI 调用：
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py \
+PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/run_case.py \
   --input /input --work /app/work --output /app/output
 ```
 
-基础运行只需要 Python 3 标准库。`numpy` 与 `scipy` 为可选依赖，存在与否会影响部分回归、正态性、方差齐性和事后检验路径，实际方法记录在 `result.json.statistics`。本地维护时使用包内 `scripts/visualize.py`，完整参数和输出见 `README.md`。
+基础运行只需要 Python 3 标准库。`numpy` 与 `scipy` 为可选依赖，存在与否会影响部分回归、正态性、方差齐性和事后检验路径，实际方法记录在 `result.json.statistics`。本地维护时主入口为包内 `scripts/run_case.py`，`scripts/visualize.py` 可直接复跑单图，完整参数和输出见 `README.md`。
 
 ### 2. 关键流程
 
 1. 读取实际 `case.json`、`task.md`、JSON 字典/规则和表头，保留 `case_id` 与原始 `output_contract`。
 2. 识别数值、日期和类别；处理显式缺失、哨兵、单位、有效范围、异常和重复。主流程不插补、不把缺失转为 0，重复观测登记但保留。
-3. 依据分布、比较、相关、趋势或构成目的选择图型，记录推荐理由、被拒绝方案与降级。小样本、类别过多、系列过多、负值构成和不可验证配对均有明确分支。
+3. 先形成任务级图件请求：多指标比较/分布逐指标出图，完整相关请求输出多变量热图，数值 class 只作分组；再依据分布、比较、相关、趋势或构成目的选择图型，记录推荐理由、被拒绝方案与降级。小样本、类别过多、系列过多、负值构成和不可验证配对均有明确分支。均值柱支持 SD、SEM 和双侧 95% Student-t 均值 CI。
 4. 只执行当前分支实现的统计，保留方法、样本量、效应量或回归记录；趋势和构成不额外制造组间 P 值，统计关联不作因果解释。
 5. 用 mm/pt 写 UTF-8 SVG，采用 Okabe–Ito 色板并辅以形状或线型；尝试用本机转换器从实际 SVG 生成 PDF/PNG 预览，失败时保留警告而不伪造文件。SVG 不嵌入字体，最终排版端仍需检查字体替换和 glyph。
 6. 生成含有效 n、已知单位、来源、实际统计、误差/箱体含义和图型特定口径的图注。
@@ -34,7 +34,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py \
 
 适用输入为一张主要科研记录表及尽可能明确的任务、JSON 字典或 Markdown 字段表。可靠表格入口是 CSV/TSV/PSV、SQLite 表/视图或非空对象数组 JSON；Markdown 字段表可提取表头明确的字段、单位、缺失码和有效范围，但不承担完整规则语义。当前不自动连接多表，也不承担任意宽表整形或 PDF 表格抽取。
 
-成功出图时交付 `result.json`、`figure_1.svg`、转换器可用时生成的 `figure_1.pdf` 与 `figure_1.png`、`figure_caption.md`、`cleaned_table.csv`、`chart_plan.json`、`audit.json`、`run_log.json`、`reproduce.py` 和所需同目录模块。默认尺寸 88 mm × 66 mm；双栏等宽需同时设置 `--width-mm 183 --target-width-mm 183`。`success` 只代表本次实现的检查通过，不能代替人工科学审查或期刊验收。
+成功出图时交付 `result.json`、`figure_1.svg`、转换器可用时生成的 `figure_1.pdf` 与 `figure_1.png`、`figure_caption.md`、带 `_row` 的 `cleaned_table.csv`、`chart_plan.json`、`audit.json`、`run_log.json`、`reproduce.py` 和所需同目录模块。多图任务另有 `figure_N.*`、逐图图注/清洗表/审计；相关热图另有逐格 `figure_map_N.json`。普通图默认尺寸 88 mm × 66 mm；双栏等宽需同时设置 `--width-mm 183 --target-width-mm 183`。`success` 只代表本次实现的检查通过，不能代替人工科学审查或期刊验收。
 
 ### 4. 最小示例（仅作接口示意，非预制答案）
 
@@ -62,6 +62,8 @@ PYTHONDONTWRITEBYTECODE=1 python3 scripts/visualize.py \
 - 包含合成小例重复运行及输出 `reproduce.py` 复跑检查，也包含故意破坏图元后的审计检查。
 
 这些数字是当前文件中已观察的本地结果，不是预期推断。测试可用 `PYTHONDONTWRITEBYTECODE=1 python3 eval/selftest.py` 重跑，该命令会重写结果 JSON。通过范围仅覆盖这些输入与断言，不能外推为所有数据、统计方法或排版环境均无错误。
+
+新增 `eval/multifigure_result.json` 记录 5 个合成端到端用例、97 项断言全部通过：三指标逐图 Student-t CI 柱图、共享词根下的完整字段名匹配、数值 class 不作为化学结局、真实组间/效应量/区间契约映射、只读 SQL 筛选与来源保护，以及四字段 $4\times4$ 成对相关矩阵和逐格文件检查。可用 `PYTHONDONTWRITEBYTECODE=1 python3 eval/multifigure_selftest.py` 重跑。这些结果验证任务覆盖逻辑，不是官方 Concrete/Iris/Wine 白板成绩。
 
 ### 2. 公平的本地示意性朴素对照
 

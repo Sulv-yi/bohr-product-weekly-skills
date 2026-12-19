@@ -18,6 +18,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 from typing import Any
 
 
@@ -51,7 +52,7 @@ def _libreoffice_pdf(svg_path: Path, out_pdf: Path) -> tuple[bool, str]:
         # parallel or a stale LibreOffice lock exists in the container.
         ok, err = _run([office, "-env:UserInstallation=file://" + str(profile),
                         "--headless", "--norestore", "--convert-to", "pdf",
-                        "--outdir", str(tmp_path), str(svg_path)], timeout=120)
+                        "--outdir", str(tmp_path), str(svg_path)], timeout=25)
         if not ok:
             return False, err
         produced = tmp_path / (svg_path.stem + ".pdf")
@@ -70,7 +71,7 @@ def _pdf_to_png(pdf_path: Path, out_png: Path, dpi: int = 300) -> tuple[bool, st
             continue
         with tempfile.TemporaryDirectory(prefix="viz-preview-pdf-") as tmp:
             base = Path(tmp) / "preview"
-            ok, err = _run([exe, *args, str(pdf_path), str(base)], timeout=120)
+            ok, err = _run([exe, *args, str(pdf_path), str(base)], timeout=20)
             if not ok:
                 return False, err
             if _copy_if_exists(base.with_suffix(".png"), out_png):
@@ -110,21 +111,22 @@ def _imagemagick(svg_path: Path, out_png: Path, out_pdf: Path) -> tuple[bool, bo
     exe = shutil.which("convert") or shutil.which("magick")
     if not exe:
         return False, False, "ImageMagick not found"
-    ok_png, err = _run([exe, "-density", "300", str(svg_path), str(out_png)], timeout=120)
+    ok_png, err = _run([exe, "-density", "300", str(svg_path), str(out_png)], timeout=15)
     png_ok = bool(ok_png and out_png.is_file() and out_png.stat().st_size > 0)
-    ok_pdf, err2 = _run([exe, "-density", "300", str(svg_path), str(out_pdf)], timeout=120)
+    ok_pdf, err2 = _run([exe, "-density", "300", str(svg_path), str(out_pdf)], timeout=15)
     pdf_ok = bool(ok_pdf and out_pdf.is_file() and out_pdf.stat().st_size > 0)
     return png_ok, pdf_ok, err or err2
 
 
 def render_previews(svg_path: str | os.PathLike[str], output_dir: str | os.PathLike[str],
-                    dpi: int = 300) -> dict[str, Any]:
+                    dpi: int = 300, budget_s: float = 45.0) -> dict[str, Any]:
     """Render figure_1.png / figure_1.pdf from an actual SVG file.
 
     Returns a report.  ``ok`` means at least one preview was produced; the
     primary SVG is never modified.  Missing converters are reported without
     raising, so the main scientific workflow can still return the vector SVG.
     """
+    started = time.monotonic()
     svg = Path(svg_path)
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -157,7 +159,12 @@ def render_previews(svg_path: str | os.PathLike[str], output_dir: str | os.PathL
     elif err:
         report["warnings"].append("LibreOffice preview failed: " + err)
 
-    # Native Python fallback when available.
+    # Native Python fallback when available. External converters are skipped
+    # once the per-figure budget is exhausted; core outputs are already safe.
+    if time.monotonic() - started >= budget_s:
+        report["warnings"].append("Preview time budget exhausted before cairosvg fallback.")
+        report["warnings"].append("Vector SVG remains the primary output.")
+        return report
     png_ok, pdf_ok, err = _cairosvg(svg, png, pdf, dpi=dpi)
     if png_ok or pdf_ok:
         report["method"] = "cairosvg"
@@ -172,6 +179,10 @@ def render_previews(svg_path: str | os.PathLike[str], output_dir: str | os.PathL
             return report
 
     # Last-resort external converters.
+    if time.monotonic() - started >= budget_s:
+        report["warnings"].append("Preview time budget exhausted before external fallbacks.")
+        report["warnings"].append("Vector SVG remains the primary output.")
+        return report
     ok_png, err = _rsvg(svg, png)
     if ok_png:
         report["png"] = png.name
@@ -181,6 +192,10 @@ def render_previews(svg_path: str | os.PathLike[str], output_dir: str | os.PathL
     if err:
         report["warnings"].append("rsvg-convert failed: " + err)
 
+    if time.monotonic() - started >= budget_s:
+        report["warnings"].append("Preview time budget exhausted before ImageMagick fallback.")
+        report["warnings"].append("Vector SVG remains the primary output.")
+        return report
     png_ok, pdf_ok, err = _imagemagick(svg, png, pdf)
     if png_ok or pdf_ok:
         report["method"] = "imagemagick"

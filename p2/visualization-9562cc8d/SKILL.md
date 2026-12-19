@@ -1,6 +1,6 @@
 ---
 name: auditable-scientific-visualization
-description: "当科研案例要求从 CSV、TSV、SQLite 或 JSON 记录表完成数据清洗、统计、图型选择、SVG 成图、独立图注及图数一致性审计时使用；尤其适用于分组比较、分布、相关、趋势、构成和可验证配对。先读数据字典与任务约束，再调用真实 CLI；不得用预制答案替代运行。"
+description: "当科研案例要求从 CSV、TSV、SQLite 或 JSON 记录表完成数据清洗、统计、图型选择、SVG/PDF/PNG 成图、独立图注及图数一致性审计时使用；支持逐指标多图、完整相关热图、分组比较、分布、趋势、构成和可验证配对。先读数据字典与任务约束，再调用真实 CLI；不得用预制答案替代运行。"
 ---
 
 # 可复核科研数据可视化
@@ -27,12 +27,24 @@ CLI 会递归发现文件、识别编码和分隔符，并按任务文本与表�
 平台将本包安装到 `/skills/weekly-skill`。在案例中直接执行以下完整命令；三个目录按平台契约固定，不需要安装依赖：
 
 ```bash
-PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --input /input --work /app/work --output /app/output
+PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/run_case.py --input /input --work /app/work --output /app/output
 ```
 
 默认输出为 88 mm × 66 mm。双栏等尺寸需求可由维护者或调用者增加 `--width-mm 183 --target-width-mm 183`；`--height-mm` 可调整初始高度。不要为追求通过检查而修改审计阈值或源数据。
 
-本地维护时使用包内相对路径运行 `scripts/visualize.py`。基础出图、统计与审计只需要 Python 3 标准库；PDF/PNG 预览依赖可选的 LibreOffice/poppler、cairosvg、rsvg-convert 或 ImageMagick，缺失时只记录警告。`numpy` 是可选依赖：存在时 `stats_core.ols_regression` 可执行通用多元 OLS；当前 CLI 的两连续变量分支只构造一个自变量，若 numpy 不可用或该 OLS 求解失败，会回退到标准库的一元 `simple_slope_ci`，计算截距、斜率及斜率置信区间。`scipy` 也是可选的，存在时用于部分正态性、方差齐性和 Tukey HSD 计算；不存在时使用代码中声明的回退路径。因此跨环境比较统计结果时须核对 `result.json` 中的方法记录。
+任务给出具体 SQL 或要求 SQLite 筛选时，先把该 SQL 原样交给只读查询器，再对查询结果运行主入口；不要自行改写成整表读取：
+
+```bash
+python3 /skills/weekly-skill/scripts/sql_query.py --input /input \
+  --database research.db --sql 'SELECT ... FROM ... WHERE ...' \
+  --output /app/work/query-input
+PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/run_case.py \
+  --input /app/work/query-input --work /app/work/query-run --output /app/output
+```
+
+查询器仅接受一条 `SELECT` 或 `WITH ... SELECT`，以 `mode=ro` 和 `query_only=ON` 打开数据库，拒绝写操作、ATTACH/PRAGMA 等逃逸路径。`query_result.csv`、`query_provenance.json` 和结果 `sources` 保留 SQL、数据库哈希与返回行数。若 SQL 仅来自任务而非明确给定，不得编造表名或过滤条件。
+
+本地维护时使用包内相对路径运行 `scripts/run_case.py`；`scripts/visualize.py` 仍是单图引擎，可用 `--target`、`--group`、`--x`、`--chart` 与 `--error` 显式调用。基础出图、统计与审计只需要 Python 3 标准库；PDF/PNG 预览依赖可选的 LibreOffice/poppler、cairosvg、rsvg-convert 或 ImageMagick，缺失时只记录警告。`numpy` 是可选依赖：存在时 `stats_core.ols_regression` 可执行通用多元 OLS；当前 CLI 的两连续变量分支只构造一个自变量，若 numpy 不可用或该 OLS 求解失败，会回退到标准库的一元 `simple_slope_ci`，计算截距、斜率及斜率置信区间。`scipy` 也是可选的，存在时用于部分正态性、方差齐性和 Tukey HSD 计算；不存在时使用代码中声明的回退路径。因此跨环境比较统计结果时须核对 `result.json` 中的方法记录。
 
 ## 4. 实际输出与契约映射
 
@@ -45,18 +57,30 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 | `figure_1.pdf` | 从实际 SVG 渲染的矢量预览（转换器可用时） |
 | `figure_1.png` | 从实际 SVG 渲染的 300 dpi 预览（转换器可用时） |
 | `figure_caption.md` | 与本次图件对应的图注 |
-| `cleaned_table.csv` | 作图所用逐行表，含 `_missing` 与 `_flags`；缺失单元格保留为空 |
+| `cleaned_table.csv` | 作图所用逐行表，含 `_row`、`_missing` 与 `_flags`；缺失单元格保留为空；多图时另有逐图 `cleaned_table_N.csv` |
 | `chart_plan.json` | 已选图型、分析目的、编码、轴设置、降级及被拒绝候选 |
 | `audit.json` | 从磁盘 SVG 的可见刻度和图元反解后的检查明细 |
 | `run_log.json` | 输入哈希、主表、参数、版本、时间与耗时 |
 | `reproduce.py` | 本次入口代码快照 |
-| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py`、`preview.py` | `reproduce.py` 所需的同目录模块快照 |
+| `charts.py`、`chooser.py`、`annotate.py`、`audit.py`、`cleaning.py`、`loader.py`、`stats_core.py`、`palette.py`、`preview.py`；多图时另有 `visualize.py`、`heatmap.py`、`sql_query.py` | `reproduce.py` 所需的同目录模块快照 |
 
-`result.json` 的规范内部块为 `figure`、`caption`、`chart_choice`、`statistics`、`cleaned_data`、`quality_checks`、`anomalies`、`uncertainty`、`reproducibility`、`provenance` 和 `summary`。原始 `output_contract` 的每个键按字段键及描述的语义映射到相应内部块；`output_contract_fields` 记录映射来源，`unmapped_contract_keys` 记录未命中专用语义的键，后者以 `summary` 兜底而不是省略。若契约使用 `quality_check`，其顶层值来自规范块 `quality_checks`。
+`result.json` 的规范内部块为 `figure`、`caption`、`chart_choice`、`statistics`、`cleaned_data`、`quality_checks`、`anomalies`、`uncertainty`、`reproducibility`、`provenance` 和 `summary`。原始 `output_contract` 的每个键按字段键及描述的语义映射到相应内部块；`output_contract_fields` 记录映射来源。`group_differences`、`effect_sizes`、`confidence_intervals` 分别映射到真实逐指标检验、效应量和均值/两两差/效应量区间，`interpretation` 使用实际图注，不再用总体 summary 冒充统计内容。其他未命中专用语义的键列入 `unmapped_contract_keys` 并以 `summary` 兜底而不是省略。若契约使用 `quality_check`，其顶层值来自规范块 `quality_checks`。
 
 `status="success"` 仅表示本次程序的图数审计、可读性检查及已实现的图注完整性检查均通过，退出码为 0；它不是科学结论正确或期刊验收的保证。审计或检查未通过时状态为 `partial`、退出码为 2，已生成文件仍需连同问题一起交付。成功后直接保留并交付程序生成的产物，不要再手工编辑 SVG、JSON、CSV 或图注。
 
-## 5. 工作流
+## 5. 多指标任务覆盖与输出组织
+
+`run_case.py` 先按任务文本和数据字典形成图件请求，再调用单图引擎；不会把“各指标”“所有化学成分”缩减为一个 y：
+
+- 单指标比较/分布保持 `figure_1.*` 的原有路径与行为。
+- 多指标比较或分布逐指标生成 `figure_1.*`、`figure_2.*`……，每图另有 `figure_caption_N.md`、`cleaned_table_N.csv`、`audit_N.json` 与 `chart_plan_N.json`；根目录 `result.json` 的 `figure.figures[]` 汇总每图状态、统计、文件和预览。
+- 任务明确出现 `correlation matrix/heatmap`、`相关矩阵/热图`、`两两相关` 或至少三个明确相关字段时，`heatmap.py` 生成一张完整相关热图。每格记录 Pearson r 或 Spearman ρ、成对完整 n、固定 $[-1,1]$ 色标及 SVG 坐标；`figure_map.json` 可逐格复算。Spearman 任务自动选择秩相关。
+- 数值编码的 `class/species/group` 只作分组，不作为额外化学/形态指标出图。任务明确写出单个字段时，使用完整字段名匹配，不能因为都含 `length` 就把 sibling 字段一并生成。
+- 任务明确要求均值柱时选择 `bar`；`SD`、`SEM` 与双侧 95% Student-t 均值 CI 分别用 `--error sd|sem|ci95` 或任务关键词确定，图注明写实际口径。可用 `--max-figures` 设置安全上限，截断时状态必须为 `partial`。
+
+多图输出的 `reproduce.py` 是本次 `run_case.py` 快照，同目录保留 `visualize.py`、`heatmap.py` 和全部依赖模块；不要用单图快照冒充多图复跑。根 `result.json` 另含 `sources`、`changes`、`contract_complete` 与 `unresolved_contract_fields`。
+
+## 6. 工作流
 
 1. **发现与留痕**：读取任务、字典、规则及原始表，保留输入标识和文件哈希。
 2. **清洗与画像**：识别数值、日期、类别；处理显式缺失码和哨兵；记录单位、范围、异常及重复；确定 y、x、分组、构成系列与有效样本量。
@@ -67,7 +91,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 7. **磁盘审计**：`audit.py` 逐面板从刻度重建坐标变换，反解 marker 和柱，再与源值匹配，并检查数量、字号、轴标目、范围、图例等。阈值与局限见 `references/audit-rules.md`。
 8. **交付**：核对状态、退出码、契约键和文件；如实概述异常与限制，不将局部测试或审计通过表述为平台得分。
 
-## 6. 图型特定的降级
+## 7. 图型特定的降级
 
 | 情形 | 实际处理 |
 |---|---|
@@ -87,7 +111,7 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 
 完整分支与阈值以 `scripts/chooser.py` 和 `scripts/visualize.py` 为准。降级只改变表达或停止不适用的编码，不等于修复了研究设计问题。
 
-## 7. 缺失、单位、日志与配对口令
+## 8. 缺失、单位、日志与配对口令
 
 - **缺失**：空白、内置缺失标记、字典声明的 `missing_values` 和显式 `sentinels` 不进入主统计或图元；不插补、不把缺失转为 0。内置数值哨兵候选还会按极端程度或重复次数启发式识别，故关键哨兵必须在字典中显式声明。清洗后的行仍保留在 `cleaned_table.csv`，原因写入 `_missing`。
 - **异常与范围**：字典/QC 范围外的数值标为无效并不进入主统计；IQR/MAD 检出的异常值只标记，默认保留。不得把“异常”自动等同于“错误”。
@@ -96,14 +120,14 @@ PYTHONDONTWRITEBYTECODE=1 python3 /skills/weekly-skill/scripts/visualize.py --in
 - **对数**：只对已确认的正值轴使用 log10；直方图对数分箱也在对数空间进行。图注须声明对数轴及非正值限制。日期趋势按真实 ordinal 天数定位，不把不等间隔改成等距类别。
 - **配对**：绝不按行号建立配对。有效配对 n 是完整对象数，而配对斜率图的观测 marker 数为 2n。任务仅出现“前后”“paired”等字样但没有可验证 ID 时，不生成配对斜率图或配对检验。
 
-## 8. 诚实失败与状态处置
+## 9. 诚实失败与状态处置
 
 - 没有可解析表格、主表无有效行或没有数值列：写 `result.json`，状态为 `failed`，给出 `reason`，退出码为 1，不生成虚假 SVG。
 - 绘图或导出异常：状态为 `partial`，`result.json` 保留原始契约键并说明原因；`/app/work/run_error.json` 保存错误与 traceback，退出码为 1。异常前已经写出的文件可能存在，但不得因此宣称完整成功。
 - 成功出图但审计、可读性或图注检查失败：状态为 `partial`，退出码为 2；交付已有证据并列出 `audit.json`、`quality_checks.readability.issues` 或 `caption_missing` 中的问题。
 - 无法判断目标、单位、配对或统计假设时，保留 `chart_choice.evidence`、`anomalies`、`uncertainty` 和统计注释中的限制。不要手工把 `partial`/`failed` 改成 `success`，不要编造缺失软件状态、科学数据、P 值或审计结果。
 
-## 9. 调用后自检
+## 10. 调用后自检
 
 先执行以下只读检查；它使用原始契约，不预设图型、样本量或案例答案：
 
@@ -133,7 +157,13 @@ if r.get('status') == 'success':
     assert a.get('ok') is True
     assert q['readability']['ok'] is True
     assert q['caption_missing'] == []
-    print('chart=', r['chart_choice']['chosen'], 'n=', r['summary']['n'], 'audit=ok')
+    if r.get('figures'):
+        assert r['figure']['count'] == len(r['figures'])
+        for f in r['figure']['files']:
+            assert (out / f['path']).is_file(), f['path']
+        assert r.get('contract_complete') is True
+    print('chart=', r['chart_choice']['chosen'], 'n=', r['summary']['n'],
+          'figures=', r.get('figure', {}).get('count', 1), 'audit=ok')
 else:
     print('reason=', r.get('reason'))
     print('limitations=', (r.get('uncertainty') or {}).get('limitations'))
@@ -153,8 +183,8 @@ print('复跑 SVG 字节一致')
 PY
 ```
 
-维护者还可在包根目录运行 `PYTHONDONTWRITEBYTECODE=1 python3 eval/selftest.py`；该命令会重写 `eval/selftest_result.json`，不是平台正式测评。当前记录、对比范围及运行方法见 `README.md` 和 `SUBMISSION.md`。
+维护者还可在包根目录运行 `PYTHONDONTWRITEBYTECODE=1 python3 eval/selftest.py` 与 `PYTHONDONTWRITEBYTECODE=1 python3 eval/multifigure_selftest.py`；命令会重写对应本地结果文件，不是平台正式测评。当前记录、对比范围及运行方法见 `README.md` 和 `SUBMISSION.md`。
 
-## 10. 边界
+## 11. 边界
 
-当前实现一次选择一张主表，主要围绕一个数值 y 和一个 x/分组结构；不自动完成多表连接、任意宽表整形、复杂多变量模型选择或 PDF 数据抽取。关键词和列名启发式可能选错变量，必须结合 `chart_plan.json` 与实际字典检查。小样本正态性无法可靠确认；回归、检验和显著性标记不证明因果关系。SVG 不嵌入字体；程序尝试从实际 SVG 生成 PDF/PNG 预览，转换器不可用时仅记录警告；最终排版端仍需检查字体替换、glyph 覆盖、布局和期刊规范。0.98 匹配率及 0.02 元素距离阈值是审计判定规则，不是无误保证。
+当前实现一次选择一张主表；普通比较/分布图每图围绕一个数值 y 和一个 x/分组结构，多指标由多图覆盖，相关矩阵支持成对完整多变量系数。只执行调用者明确提供的一条只读 SELECT/WITH 查询，不自动生成任意 SQL、多表连接、任意宽表整形、复杂多变量模型选择或 PDF 数据抽取。关键词和列名启发式可能选错变量，必须结合 `chart_plan.json` 与实际字典检查。小样本正态性无法可靠确认；相关、回归、检验和显著性标记不证明因果关系。SVG 不嵌入字体；核心结果先于预览写出，外部预览转换有每图时间预算；转换器不可用时仅记录警告。最终排版端仍需检查字体替换、glyph 覆盖、布局和期刊规范。0.98 匹配率及 0.02 元素距离阈值是审计判定规则，不是无误保证。

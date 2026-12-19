@@ -41,7 +41,7 @@ import cleaning                      # noqa: E402
 import loader                        # noqa: E402
 import stats_core as sc              # noqa: E402
 
-VERSION = "visualize/1.3"
+VERSION = "visualize/1.4"
 SEED = 20261214
 
 
@@ -125,7 +125,7 @@ GROUP_HINTS = ("group", "class", "category", "condition", "treatment", "species"
 
 
 def _name_mentioned(name, text):
-    """Loose, still conservative column-name mention matching for prompts."""
+    """Match a complete field name, never a shared token such as length."""
     def norm(value):
         value = str(value or "").lower()
         value = re.sub(r"\([^)]*\)", " ", value)
@@ -137,10 +137,12 @@ def _name_mentioned(name, text):
         return False
     if n in t:
         return True
-    # Require at least one distinctive token; stopwords such as "value" alone
-    # remain handled by the exact branch above so covariate names do not win.
-    tokens = [w for w in n.split() if len(w) >= 4 and not w.isdigit()]
-    return any(w in t for w in tokens)
+    unit_words = {"cm", "mm", "mpa", "kg", "g", "mg", "l", "ml", "day", "days"}
+    words = n.split()
+    while words and words[-1] in unit_words:
+        words.pop()
+    stem = " ".join(words)
+    return bool(stem and stem != n and stem in t)
 
 
 def profile(clean, case, task_text, hints=None):
@@ -177,17 +179,24 @@ def profile(clean, case, task_text, hints=None):
     if y is not None:
         evidence.append("目标列 %s：数据字典/案例显式指定" % y["name"])
     else:
-        # A semantic outcome match outranks an incidental covariate mentioned in
-        # the prompt ("cement and compressive strength" must not plot cement).
-        y = pick(nums, Y_HINTS)
-        if y is not None:
-            evidence.append("目标列 %s：列名命中结局语义" % y["name"])
-        elif mentioned:
+        declared_purpose = chooser._purpose_from_text(task_text, None, None, 0)
+        if declared_purpose == "distribution" and mentioned:
+            # “Show the distribution of cement” is explicit even when another
+            # column has a generic outcome name such as strength.
             y = mentioned[0]
-            evidence.append("目标列 %s：任务文本点名" % y["name"])
-        elif nums:
-            y = nums[-1]
-            evidence.append("未匹配到目标列，暂取最后一个数值列 %s；该选择列为不确定性" % y["name"])
+            evidence.append("目标列 %s：单变量分布任务明确点名" % y["name"])
+        else:
+            # For a genuine two-variable outcome question, semantic outcome
+            # names disambiguate the y role from a covariate.
+            y = pick(nums, Y_HINTS)
+            if y is not None:
+                evidence.append("目标列 %s：列名命中结局语义" % y["name"])
+            elif mentioned:
+                y = mentioned[0]
+                evidence.append("目标列 %s：任务文本点名" % y["name"])
+            elif nums:
+                y = nums[-1]
+                evidence.append("未匹配到目标列，暂取最后一个数值列 %s；该选择列为不确定性" % y["name"])
 
     preliminary_groups = []
     explicit_group = by_name(hints.get("group_col"))
@@ -234,9 +243,9 @@ def profile(clean, case, task_text, hints=None):
         xcol, xkind = gcol["name"], "category"
     elif dates and purpose == "trend":
         xcol, xkind = dates[0]["name"], "datetime"
-    elif others:
-        xcol, xkind = others[0]["name"], "numeric"
-        evidence.append("无适用分组，用 %s 作 x 轴" % xcol)
+    # A distribution/histogram has no x predictor.  Assigning the first other
+    # numeric column here would add an irrelevant regression and misleading x
+    # metadata even though the drawn histogram only uses y.
 
     series = None
     if purpose == "composition":
@@ -707,16 +716,39 @@ def draw(clean, prof, plan, stats, width_mm=88.0, height_mm=66.0):
             summaries.sort(key=lambda z: z[1]["mean"], reverse=True)
         labels = [g for g, _, _ in summaries]
         _category_axis(p, labels)
+        error_kind = (plan.get("error") or stats.get("error_type") or "SD").upper()
+        if error_kind == "CI95":
+            error_kind = "CI95_T"
+
+        def error_bounds(s, n):
+            if n <= 1:
+                return None
+            if error_kind in ("SEM", "SE") and s.get("se") is not None:
+                return s["mean"] - s["se"], s["mean"] + s["se"]
+            if error_kind in ("CI95_T", "TCI95") and s.get("ci95_mean"):
+                return tuple(s["ci95_mean"])
+            if s.get("sd") is not None and s["sd"] == s["sd"]:
+                return s["mean"] - s["sd"], s["mean"] + s["sd"]
+            return None
+
+        bounds = [error_bounds(s, n) for _, s, n in summaries]
         y_candidates = [0.0] if chart != "dot_ranked" else []
-        for _, s, n in summaries:
+        for (_, s, n), bound in zip(summaries, bounds):
             y_candidates.append(s["mean"])
-            if n > 1 and s["sd"] == s["sd"]:
-                y_candidates.extend([s["mean"] - s["sd"], s["mean"] + s["sd"]])
+            if bound:
+                y_candidates.extend(bound)
         if common["logy"]:
             y_candidates = [v for v in y_candidates if v > 0]
         p.auto_ylim(y_candidates, pad=0.12, include_zero=(chart != "dot_ranked"))
+        sig_pairs = _sig_pairs(stats, labels) if chart == "bar" else []
+        data_range = (max(y_candidates) - min(y_candidates)) or max(abs(max(y_candidates)), 1.0)
+        sig_base = max(y_candidates) + 0.06 * data_range
+        sig_step = 0.075 * data_range
+        if sig_pairs:
+            p.set_ylim(p.yscale.dmin,
+                       sig_base + len(sig_pairs[:4]) * sig_step + 0.05 * data_range)
         n_err = 0
-        for i, (g, s, n) in enumerate(summaries):
+        for i, ((g, s, n), bound) in enumerate(zip(summaries, bounds)):
             gi = 0 if chart != "bar" else i
             if chart in ("bar", "bar_ranked"):
                 p.bar(i, s["mean"], base=0.0, gi=gi, width_data=0.65)
@@ -724,19 +756,24 @@ def draw(clean, prof, plan, stats, width_mm=88.0, height_mm=66.0):
             else:
                 p.point(i, s["mean"], gi=0, size=1.35, shape="circle")
                 pts.append([i, s["mean"]])
-            if n > 1 and s["sd"] == s["sd"] and (not p.logy or s["mean"] - s["sd"] > 0):
-                p.error_bar(i, s["mean"], s["mean"] - s["sd"], s["mean"] + s["sd"], gi=gi)
+            if bound and (not p.logy or bound[0] > 0):
+                p.error_bar(i, s["mean"], bound[0], bound[1], gi=gi)
                 n_err += 1
-            yvals.extend([s["mean"], s["mean"] - s["sd"], s["mean"] + s["sd"]]
-                         if n > 1 and s["sd"] == s["sd"] else [s["mean"]])
+                yvals.extend([s["mean"], bound[0], bound[1]])
+            else:
+                yvals.append(s["mean"])
+        for k, (i1, i2, txt) in enumerate(sig_pairs[:4]):
+            p.sig_bracket(i1, i2, sig_base + k * sig_step, txt)
         return fig, pts, yvals, dict(common, labels=labels, legend=False, n_err=n_err,
-                                      error_type="SD" if n_err else None,
+                                      require_test=bool(stats.get("tests")),
+                                      error_type=error_kind if n_err else None,
                                       n_valid=sum(n for _, _, n in summaries),
                                       n_per_group={g: n for g, _, n in summaries},
                                       require_error=bool(n_err),
                                       extra=[("类别按构成合计降序排列；每类数值为原始观测之和" if composition_summary
                                               else "类别按均值降序排列；位置编码替代多类别彩虹配色")]
-                                      if chart != "bar" else ["柱高为均值，柱基线为 0"])
+                                      if chart != "bar" else
+                                      ["柱高为均值，柱基线为 0；误差线类型为 %s" % error_kind])
 
     if chart == "stacked_bar":
         groups = prof["groups"]
@@ -876,7 +913,47 @@ def hist_bins(vals, bins_via="sturges", log=False):
 
 # ---------------------------------------------------------------- 输出契约映射
 
+def statistical_subblocks(stats, caption_text=""):
+    """Expose actual inferential results for common statistical contract keys."""
+    stats = stats or {}
+    tests = list(stats.get("tests") or [])
+    descriptive = list(stats.get("descriptive") or [])
+    effects = []
+    effect_intervals = []
+    pair_intervals = []
+    for test in tests:
+        if test.get("effect_size") is not None:
+            effects.append({"comparison": test.get("comparison"),
+                            "name": test.get("effect_name"),
+                            "value": test.get("effect_size")})
+            if isinstance(test.get("effect_size"), dict) and test["effect_size"].get("ci95"):
+                effect_intervals.append({"comparison": test.get("comparison"),
+                                         "name": test.get("effect_name"),
+                                         "ci95": test["effect_size"].get("ci95")})
+        posthoc = test.get("posthoc") or {}
+        for pair in posthoc.get("pairs") or []:
+            if pair.get("ci") is not None:
+                pair_intervals.append({"comparison": test.get("comparison"),
+                                       "group_a": pair.get("group_a"), "group_b": pair.get("group_b"),
+                                       "mean_difference": pair.get("mean_diff"), "ci95": pair.get("ci")})
+    mean_intervals = [{"column": d.get("column"), "n": d.get("n"), "mean": d.get("mean"),
+                       "se": d.get("se"), "ci95_mean": d.get("ci95_mean")}
+                      for d in descriptive if d.get("ci95_mean") is not None]
+    return {
+        "group_differences": {"tests": tests, "descriptive": descriptive,
+                              "notes": stats.get("notes") or []},
+        "effect_sizes": effects,
+        "confidence_intervals": {"mean_ci95": mean_intervals, "pairwise_mean_difference_ci95": pair_intervals,
+                                 "effect_size_ci95": effect_intervals},
+        "interpretation": caption_text or "统计结果与限制见 statistics 和 uncertainty。",
+    }
+
+
 KEYMAP = [
+    ("group_differences", ("group_difference", "group_test", "组间差异", "组间检验", "差异分析")),
+    ("effect_sizes", ("effect_size", "effect-size", "效应量", "效果量")),
+    ("confidence_intervals", ("confidence_interval", "confidence-interval", "置信区间", "可信区间")),
+    ("interpretation", ("interpretation", "conclusion", "结果解释", "结论")),
     ("caption", ("caption", "图注", "说明文字", "figure legend")),
     ("plotting_code", ("code", "script", "代码", "reproduce")),
     ("statistics", ("statistic", "检验", "test", "significan", "p 值", "p-value", "误差", "error")),
@@ -945,6 +1022,10 @@ def run(args):
             task_text = ""
     task_text = task_text + " " + str(case.get("task") or "")
     hints = loader.gather_hints(case, disc.get("meta_docs") or {})
+    if getattr(args, "target", None):
+        hints["target"] = args.target
+    if getattr(args, "group", None):
+        hints["group_col"] = args.group
 
     if not disc.get("tables"):
         res = failure_result(case, "输入目录里没有可解析的表格（CSV/TSV/SQLite/JSON 表格数组）",
@@ -974,6 +1055,16 @@ def run(args):
         return 1
 
     prof = profile(clean, case, task_text, hints)
+    if getattr(args, "x", None):
+        xcol = next((c for c in clean["columns"]
+                     if c["name"].lower() == args.x.lower()
+                     or args.x.lower().startswith(c["name"].lower() + "_")), None)
+        if xcol is None:
+            raise ValueError("显式指定的 x 列不存在：%s" % args.x)
+        prof["x_name"] = xcol["name"]
+        prof["x_kind"] = "datetime" if xcol["type"] == "datetime" else xcol["type"]
+        prof["x_unit"] = xcol.get("unit") or ""
+        prof["evidence"].append("x 列 %s：调用参数显式指定" % xcol["name"])
     if not prof["y_name"]:
         res = failure_result(case, "没有可用的数值列", columns=prof["columns"])
         _dump(os.path.join(args.output, "result.json"), res)
@@ -992,7 +1083,21 @@ def run(args):
         "y_log": prof["var_ratio"] >= chooser.LOG_RATIO and not prof["has_zero_or_negative"],
     })
 
+    if getattr(args, "chart", "auto") != "auto":
+        allowed_charts = {"box_jitter", "strip_jitter", "hist", "scatter", "scatter_fit",
+                          "line", "line_facet", "bar", "bar_ranked", "dot_ranked",
+                          "stacked_bar", "paired_slope"}
+        if args.chart not in allowed_charts:
+            raise ValueError("不支持的显式图型：%s" % args.chart)
+        plan["chart"] = args.chart
+        plan["reason"] = "调用者根据任务要求显式指定图型；自动选型证据仍保留用于复核"
+        plan["explicit_override"] = True
+    if getattr(args, "error", "auto") != "auto":
+        plan["error"] = args.error
+
     stats = run_stats(clean, prof, plan)
+    if plan["chart"] == "bar" and getattr(args, "error", "auto") != "auto":
+        stats["error_type"] = {"sd": "SD", "sem": "SEM", "ci95": "CI95_T"}[args.error]
     fig, pts, yvals, draw_info = draw(clean, prof, plan, stats,
                                      width_mm=args.width_mm, height_mm=args.height_mm)
     if draw_info.get("composition"):
@@ -1004,7 +1109,9 @@ def run(args):
 
     svg_path = os.path.join(args.output, "figure_1.svg")
     svg = fig.save(svg_path)
-    preview_report = preview.render_previews(svg_path, args.output, dpi=300)
+    # Core artifacts are written before any optional external converter runs.
+    preview_report = {"ok": False, "method": None, "png": None, "pdf": None,
+                      "dpi": 300, "warnings": ["预览转换尚未执行"]}
 
     # 图注
     err_type = stats.get("error_type")
@@ -1194,6 +1301,7 @@ def run(args):
         "chart": plan["chart"], "n": draw_info.get("n_valid", prof["n_total"]),
         "figure": "figure_1.svg", "caption": cap.split("\n")[0][:120],
     }
+    blocks.update(statistical_subblocks(stats, cap))
 
     contract = case.get("output_contract") or {}
     mapped, unmapped = map_contract(contract, blocks)
@@ -1219,8 +1327,18 @@ def run(args):
             "source_files": [os.path.basename(p) for p in (disc.get("files") or [])][:30],
             "skill_version": VERSION,
         },
+        "sources": [{"path": best.get("path"), "name": best.get("name"),
+                     "kind": best.get("kind"), "access": "read-only"}],
+        "changes": [{"stage": "cleaning", "policy": clean.get("duplicates", {}).get("policy"),
+                     "unit_conversions": clean.get("unit_conversions", []),
+                     "missing_cells": sum((c.get("n_missing") or 0) for c in prof["columns"])}],
         "summary": blocks["summary"],
     }
+    if case.get("source_query"):
+        result["provenance"]["source_query"] = case["source_query"]
+        result["sources"].insert(0, dict(case["source_query"], kind="sqlite_query"))
+        result["changes"].append({"stage": "sqlite_query", "sql": case["source_query"].get("sql"),
+                                  "row_count": case["source_query"].get("row_count")})
     # 契约字段平铺到顶层，保证「output_contract 的每个键都在 result.json 里」
     for k, v in mapped.items():
         if k not in result:
@@ -1231,6 +1349,22 @@ def run(args):
         f.write(cap + "\n")
     _dump(os.path.join(args.output, "chart_plan.json"), plan)
     _dump(os.path.join(args.output, "audit.json"), ares)
+    _dump(os.path.join(args.output, "run_log.json"), run_log)
+
+    # Optional converters run only after all scientific deliverables exist.
+    # A converter crash/timeout therefore cannot erase result.json or the SVG.
+    preview_report = preview.render_previews(svg_path, args.output, dpi=300)
+    figure_files = result["figure"]["files"]
+    if preview_report.get("pdf"):
+        figure_files.append({"path": "figure_1.pdf", "format": "PDF（由实际 SVG 渲染的矢量预览）",
+                             "method": preview_report.get("method")})
+    if preview_report.get("png"):
+        figure_files.append({"path": "figure_1.png", "format": "PNG（由实际 SVG 渲染的 300 dpi 预览）",
+                             "dpi": preview_report.get("dpi"), "method": preview_report.get("method")})
+    result["figure"]["preview"] = preview_report
+    result["reproducibility"]["run_log"]["preview"] = preview_report
+    run_log["preview"] = preview_report
+    _dump(os.path.join(args.output, "result.json"), result)
     _dump(os.path.join(args.output, "run_log.json"), run_log)
 
     print("chart=%s n=%d status=%s audit=%s"
@@ -1247,6 +1381,15 @@ def main():
     ap.add_argument("--width-mm", type=float, default=88.0, help="画布宽，单栏 88 / 双栏 183")
     ap.add_argument("--height-mm", type=float, default=66.0)
     ap.add_argument("--target-width-mm", type=float, default=88.0, help="最终排版栏宽，用于字号自检")
+    ap.add_argument("--target", help="显式指定数值结局/分布列；多图调度器逐列调用")
+    ap.add_argument("--group", help="显式指定分组列")
+    ap.add_argument("--x", help="显式指定 x 列，主要用于两变量相关")
+    ap.add_argument("--chart", default="auto",
+                    choices=["auto", "box_jitter", "strip_jitter", "hist", "scatter",
+                             "scatter_fit", "line", "line_facet", "bar", "bar_ranked",
+                             "dot_ranked", "stacked_bar", "paired_slope"])
+    ap.add_argument("--error", default="auto", choices=["auto", "sd", "sem", "ci95"],
+                    help="bar 图误差线；CI95 为双侧 Student-t 均值区间")
     args = ap.parse_args()
     try:
         if args.width_mm <= 0 or args.height_mm <= 0 or args.target_width_mm <= 0:
@@ -1307,10 +1450,11 @@ def write_csv(path, clean):
     cols = [c["name"] for c in clean["columns"]]
     with open(path, "w", encoding="utf-8-sig", newline="") as f:
         w = csv.writer(f)
-        w.writerow(cols + ["_missing", "_flags"])
+        w.writerow(cols + ["_row", "_missing", "_flags"])
         for rec in clean["records"]:
             row = [rec.get(c, "") for c in cols]
-            w.writerow(row + [json.dumps(rec.get("_missing") or {}, ensure_ascii=False),
+            w.writerow(row + [rec.get("_row", ""),
+                              json.dumps(rec.get("_missing") or {}, ensure_ascii=False),
                               json.dumps(rec.get("_flags") or {}, ensure_ascii=False)[:200]])
 
 

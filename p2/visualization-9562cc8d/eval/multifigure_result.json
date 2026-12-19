@@ -1,0 +1,46 @@
+{
+ "summary": {
+  "ok": true,
+  "cases": 5,
+  "assertions": 97,
+  "failed_assertions": 0,
+  "scope": "synthetic local CLI tests; not official platform evaluation"
+ },
+ "cases": [
+  {
+   "name": "three_outcomes_with_student_t_ci",
+   "returncode": 0,
+   "status": "success",
+   "assertions": 29,
+   "failures": []
+  },
+  {
+   "name": "exact_single_trait_and_readme_negative",
+   "returncode": 0,
+   "status": "success",
+   "assertions": 13,
+   "failures": []
+  },
+  {
+   "name": "numeric_class_excluded_from_outcomes",
+   "returncode": 0,
+   "status": "success",
+   "assertions": 20,
+   "failures": []
+  },
+  {
+   "name": "read_only_sql_filter_and_provenance",
+   "returncode": 0,
+   "status": "success",
+   "assertions": 16,
+   "failures": []
+  },
+  {
+   "name": "full_pairwise_correlation_matrix",
+   "returncode": 0,
+   "status": "success",
+   "assertions": 19,
+   "failures": []
+  }
+ ]
+}

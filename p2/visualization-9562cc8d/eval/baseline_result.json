@@ -1,6 +1,6 @@
 {
   "schema": "visualize-local-baseline-comparison/v1",
-  "generated_utc": "2026-12-18T14:22:39+00:00",
+  "generated_utc": "2026-12-19T11:37:10+00:00",
   "scope": "Deterministic local real-CLI comparison; not a platform evaluation.",
   "not_platform_evaluated": true,
   "platform_evaluation": "not_run",
@@ -57,14 +57,14 @@
         "--input",
         "./examples/mini_case",
         "--work",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_work",
+        "/tmp/visualize-baseline-compare-_mitntko/mini/skill_work",
         "--output",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_output"
+        "/tmp/visualize-baseline-compare-_mitntko/mini/skill_output"
       ],
-      "shell_command": "python3 ./scripts/visualize.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-h2yrh677/mini/skill_work --output /tmp/visualize-baseline-compare-h2yrh677/mini/skill_output",
+      "shell_command": "python3 ./scripts/visualize.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-_mitntko/mini/skill_work --output /tmp/visualize-baseline-compare-_mitntko/mini/skill_output",
       "cwd": ".",
       "exit_code": 0,
-      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-h2yrh677/mini/skill_output",
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-_mitntko/mini/skill_output",
       "stderr": ""
     },
     "skill_repeat": {
@@ -74,31 +74,31 @@
         "--input",
         "./examples/mini_case",
         "--work",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_repeat_work",
+        "/tmp/visualize-baseline-compare-_mitntko/mini/skill_repeat_work",
         "--output",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_repeat_output"
+        "/tmp/visualize-baseline-compare-_mitntko/mini/skill_repeat_output"
       ],
-      "shell_command": "python3 ./scripts/visualize.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-h2yrh677/mini/skill_repeat_work --output /tmp/visualize-baseline-compare-h2yrh677/mini/skill_repeat_output",
+      "shell_command": "python3 ./scripts/visualize.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-_mitntko/mini/skill_repeat_work --output /tmp/visualize-baseline-compare-_mitntko/mini/skill_repeat_output",
       "cwd": ".",
       "exit_code": 0,
-      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-h2yrh677/mini/skill_repeat_output",
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-_mitntko/mini/skill_repeat_output",
       "stderr": ""
     },
     "skill_emitted_reproduce": {
       "argv": [
         "python3",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_output/reproduce.py",
+        "/tmp/visualize-baseline-compare-_mitntko/mini/skill_output/reproduce.py",
         "--input",
         "./examples/mini_case",
         "--work",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/reproduced_work",
+        "/tmp/visualize-baseline-compare-_mitntko/mini/reproduced_work",
         "--output",
-        "/tmp/visualize-baseline-compare-h2yrh677/mini/reproduced_output"
+        "/tmp/visualize-baseline-compare-_mitntko/mini/reproduced_output"
       ],
-      "shell_command": "python3 /tmp/visualize-baseline-compare-h2yrh677/mini/skill_output/reproduce.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-h2yrh677/mini/reproduced_work --output /tmp/visualize-baseline-compare-h2yrh677/mini/reproduced_output",
+      "shell_command": "python3 /tmp/visualize-baseline-compare-_mitntko/mini/skill_output/reproduce.py --input ./examples/mini_case --work /tmp/visualize-baseline-compare-_mitntko/mini/reproduced_work --output /tmp/visualize-baseline-compare-_mitntko/mini/reproduced_output",
       "cwd": ".",
       "exit_code": 0,
-      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-h2yrh677/mini/reproduced_output",
+      "stdout": "chart=strip_jitter n=6 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-_mitntko/mini/reproduced_output",
       "stderr": ""
     },
     "skill_targeted_probe": {
@@ -106,16 +106,16 @@
         "python3",
         "./scripts/visualize.py",
         "--input",
-        "/tmp/visualize-baseline-compare-h2yrh677/probe/input",
+        "/tmp/visualize-baseline-compare-_mitntko/probe/input",
         "--work",
-        "/tmp/visualize-baseline-compare-h2yrh677/probe/skill_work",
+        "/tmp/visualize-baseline-compare-_mitntko/probe/skill_work",
         "--output",
-        "/tmp/visualize-baseline-compare-h2yrh677/probe/skill_output"
+        "/tmp/visualize-baseline-compare-_mitntko/probe/skill_output"
       ],
-      "shell_command": "python3 ./scripts/visualize.py --input /tmp/visualize-baseline-compare-h2yrh677/probe/input --work /tmp/visualize-baseline-compare-h2yrh677/probe/skill_work --output /tmp/visualize-baseline-compare-h2yrh677/probe/skill_output",
+      "shell_command": "python3 ./scripts/visualize.py --input /tmp/visualize-baseline-compare-_mitntko/probe/input --work /tmp/visualize-baseline-compare-_mitntko/probe/skill_work --output /tmp/visualize-baseline-compare-_mitntko/probe/skill_output",
       "cwd": ".",
       "exit_code": 0,
-      "stdout": "chart=strip_jitter n=7 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-h2yrh677/probe/skill_output",
+      "stdout": "chart=strip_jitter n=7 status=success audit=全部 10 项通过\noutput -> /tmp/visualize-baseline-compare-_mitntko/probe/skill_output",
       "stderr": ""
     }
   },
@@ -203,19 +203,19 @@
       "repeat_svg_byte_identical": true,
       "emitted_reproduce_svg_byte_identical": true,
       "figure": {
-        "absolute_path_during_run": "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_output/figure_1.svg",
+        "absolute_path_during_run": "/tmp/visualize-baseline-compare-_mitntko/mini/skill_output/figure_1.svg",
         "temporary_relative_path": "mini/skill_output/figure_1.svg",
         "bytes": 7481,
         "sha256": "670c8808de04b300f27b1b23bca92f9b2791ec877378c67c8e19396915b8b674"
       },
       "result_file": {
-        "absolute_path_during_run": "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_output/result.json",
+        "absolute_path_during_run": "/tmp/visualize-baseline-compare-_mitntko/mini/skill_output/result.json",
         "temporary_relative_path": "mini/skill_output/result.json",
-        "bytes": 13100,
-        "sha256": "745fadd6accc29367f3bef29837933933d6fc933179cfb05cbf8bcda5b2f1839"
+        "bytes": 13489,
+        "sha256": "f4919481233f37ecbd82e33fe8b14d8e2f63acc31b3d54cacdb297ac200aafc1"
       },
       "audit_file": {
-        "absolute_path_during_run": "/tmp/visualize-baseline-compare-h2yrh677/mini/skill_output/audit.json",
+        "absolute_path_during_run": "/tmp/visualize-baseline-compare-_mitntko/mini/skill_output/audit.json",
         "temporary_relative_path": "mini/skill_output/audit.json",
         "bytes": 1519,
         "sha256": "90f4b26b9db3a7cd510f0028b69b3621c4f97253b1cb107391b06f1827ec84cb"
@@ -287,13 +287,13 @@
       "code_snapshot": "./eval/baseline_compare.py",
       "code_sha256": "311c017fc1cab8b20cdff69623b0013ce2da389385aaf6796371d75e5b5aada0",
       "figure": {
-        "absolute_path_during_run": "/tmp/visualize-baseline-compare-h2yrh677/mini/naive_output/naive_figure.svg",
+        "absolute_path_during_run": "/tmp/visualize-baseline-compare-_mitntko/mini/naive_output/naive_figure.svg",
         "temporary_relative_path": "mini/naive_output/naive_figure.svg",
         "bytes": 1856,
         "sha256": "8d03324b6d6352e5809766d5cd691545decc262a18b44d8c07651a9265362619"
       },
       "result_file": {
-        "absolute_path_during_run": "/tmp/visualize-baseline-compare-h2yrh677/mini/naive_output/naive_result.json",
+        "absolute_path_during_run": "/tmp/visualize-baseline-compare-_mitntko/mini/naive_output/naive_result.json",
         "temporary_relative_path": "mini/naive_output/naive_result.json",
         "bytes": 925,
         "sha256": "6015af48a1bc2b8a6fbef6ef0ebbb422fb28c73ce5844be8f4ac2fff528574d2"
@@ -653,7 +653,7 @@
     }
   },
   "artifact_disposition": {
-    "temporary_root_during_run": "/tmp/visualize-baseline-compare-h2yrh677",
+    "temporary_root_during_run": "/tmp/visualize-baseline-compare-_mitntko",
     "temporary_artifacts_deleted_after_run": true,
     "persistent_result": "./eval/baseline_result.json",
     "verification": "Rerun the comparison command; artifact hashes and observed values are regenerated from the real CLI and naive path."

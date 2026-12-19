@@ -451,7 +451,9 @@ def gather_hints(case, meta_docs):
     for name, doc in (meta_docs or {}).items():
         if isinstance(doc, dict):
             merge(doc)
-        elif isinstance(doc, str) and name.lower().endswith((".md", ".markdown")):
+        elif (isinstance(doc, str) and name.lower().endswith((".md", ".markdown"))
+              and name.lower().startswith(("dictionary", "data_dictionary", "codebook",
+                                           "field_rules", "schema", "qc_rules"))):
             _parse_md_hints(doc, hints)
     # 去重非法 token
     hints["missing_tokens"] = sorted(set(t for t in hints["missing_tokens"] if t != ""))
