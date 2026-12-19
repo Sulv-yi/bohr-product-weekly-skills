@@ -111,7 +111,8 @@ python3 scripts/build_deck.py \
 ## 第四步：人工核对与失败处理
 
 1. 打开 `slides.pdf` 与若干 `previews/page-*.png`、并抽查 `deck.pptx`：母版/版式/主题是否真实继承，文字是否溢出，图片是否等比，图号/图例/数字/单位是否与论文一致，讲稿是否对应页面且不重复。
-2. 检查 `deck_audit.json` 每项 `required/measured/pass`；失败时修复计划或真实输入，不能改 `pass`、删掉证据或宣称成功。可单独重跑证据审计：
+2. 检查 `page_gold.json`、`slide_diff.json`、`format_report.json`、`deck_history.json`：页级金标准列出每页应有的内容与数字单位并逐条核对是否出现在所引论文页；`slide_diff.json` 给出计划与成稿逐页对照（标题哈希、图片数、版式、引文命中、数字核对，`status` 为 match/deviation/unverified，未测项列在 `not_measured`）；`format_report.json` 按模板继承、字体、几何、文字适配、备注、证据、媒体、导出分组列出 required/measured/pass；`deck_history.json` 记录计划/模板/成稿哈希。出现 `deviation` 的页面回到计划修正后重建，或在 `uncertainty` 中说明。合同中的金标准、偏差、格式、版本类字段自动指向这些文件。
+3. 检查 `deck_audit.json` 每项 `required/measured/pass`；失败时修复计划或真实输入，不能改 `pass`、删掉证据或宣称成功。可单独重跑证据审计：
 
 ```bash
 python3 scripts/audit_paper_deck.py --deck /app/output/deck.pptx --pdf /app/output/slides.pdf \
@@ -119,8 +120,8 @@ python3 scripts/audit_paper_deck.py --deck /app/output/deck.pptx --pdf /app/outp
   --paper-source /app/output/paper_source.json --outdir /app/output
 ```
 
-3. 若 PDF 加密/无文本、图注无法定位、图片缺失、模板占位符不足、字体缺失、页数超限或 LibreOffice 渲染失败：保留已得内容，在 `errors`/`uncertainty` 中写明，结果状态保持 `partial`/`failed`；不得编造图号、引用、字体状态或导出文件。
-4. `result.json` 保留 `case_id` 与完整 `output_contract`，合同字段指向实际相对路径/路径列表（`presentation`、`pdf`、`previews`、`evidence_mapping`、`slide_plan`、`audit`、`logs` 等），详细检查块在 `*_details`；`unmapped_contract_keys` 应为空或如实列出。
+5. 若 PDF 加密/无文本、图注无法定位、图片缺失、模板占位符不足、字体缺失、页数超限或 LibreOffice 渲染失败：保留已得内容，在 `errors`/`uncertainty` 中写明，结果状态保持 `partial`/`failed`；不得编造图号、引用、字体状态或导出文件。
+6. `result.json` 保留 `case_id` 与完整 `output_contract`，合同字段指向实际相对路径/路径列表（`presentation`、`pdf`、`previews`、`evidence_mapping`、`slide_plan`、`audit`、`logs` 等），详细检查块在 `*_details`；`unmapped_contract_keys` 应为空或如实列出。
 
 ## 适用边界与限制
 

@@ -108,6 +108,8 @@ python3 scripts/template_audit.py \
   --out /app/output/template_audit.json
 ```
 
+收尾会另外生成四份按页记录，提交前逐项查看：`page_gold.json`（每页应包含的标题/要点/图/表/讲稿/证据及页面上出现的数字单位，并逐条核对该数字是否出现在所引论文页）；`slide_diff.json`（计划与成稿逐页对照：标题文本哈希、嵌入图片数、版式选择、引文原文命中、数字核对，`status` 为 match/deviation/unverified，未测项目单列在 `not_measured`）；`format_report.json`（按模板继承、字体、几何、文字适配、备注、证据、媒体、导出分组的 required/measured/pass，并合并 `template_audit.json`）；`deck_history.json`（计划/模板/成稿哈希与构建调整的版本记录）。`slide_diff.json` 中出现 `deviation` 的页面必须回到计划修正后重建，或在 `result.json` 的 `uncertainty` 中说明；数字不在所引页时要改引正确页或删除该数字。合同中的金标准、偏差、格式、版本类字段会自动指向这些文件，仍为 `null` 的保持如实。
+
 `adapt_template.py` 会构建 deck、渲染 `slides.pdf` 与 `previews/page-*.png`，并输出 `deck_audit.json`、`template_audit.json` 与 `result.json`。模板专项审计额外检查：模板 master/layout/theme 部件与 deck 字节一致、所有 slide layout 属于模板 master、主题字体/颜色完全一致、占位符几何保持、可读字号/边界/备注批量一致；`template_audit.json` 的 `all_pass` 为字面布尔时才算通过。退出码：0 成功，1 审计失败，2 致命输入错误。
 
 ## 第四步：人工检查与失败处理

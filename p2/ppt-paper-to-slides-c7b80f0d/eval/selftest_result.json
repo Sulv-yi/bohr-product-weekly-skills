@@ -6,7 +6,7 @@
   "official_results": false,
   "official_datasets_used": [],
   "note": "All PPTX/PDF/PNG were generated in temporary directories for this selftest; no official case, prepared answer, or score is claimed.",
-  "generated_at_utc": "2026-12-17T13:59:29Z",
+  "generated_at_utc": "2026-12-19T14:59:27Z",
   "environment": {
     "python": "3.12.4",
     "libreoffice": "/usr/bin/soffice",
@@ -23,14 +23,14 @@
     "assertions_passed": 112,
     "assertions_failed": 0
   },
-  "elapsed_s": 34.36,
+  "elapsed_s": 98.89,
   "all_pass": true,
   "cases": [
     {
       "id": "T01",
       "name": "default build + render + audit + contract mapping",
       "status": "pass",
-      "duration_s": 3.18,
+      "duration_s": 9.32,
       "assertions_total": 42,
       "assertions_passed": 42,
       "assertions_failed": 0,
@@ -360,7 +360,7 @@
       "id": "T02",
       "name": "custom template master/layout/theme application",
       "status": "pass",
-      "duration_s": 3.07,
+      "duration_s": 9.01,
       "assertions_total": 13,
       "assertions_passed": 13,
       "assertions_failed": 0,
@@ -502,7 +502,7 @@
       "id": "T03",
       "name": "missing evidence fails audit and status",
       "status": "pass",
-      "duration_s": 3.0,
+      "duration_s": 8.96,
       "assertions_total": 5,
       "assertions_passed": 5,
       "assertions_failed": 0,
@@ -549,7 +549,7 @@
       "id": "T04",
       "name": "missing speaker notes recorded and synthesized",
       "status": "pass",
-      "duration_s": 3.02,
+      "duration_s": 8.97,
       "assertions_total": 6,
       "assertions_passed": 6,
       "assertions_failed": 0,
@@ -599,7 +599,7 @@
       "id": "T05",
       "name": "missing figure source fails honestly",
       "status": "pass",
-      "duration_s": 2.92,
+      "duration_s": 8.42,
       "assertions_total": 4,
       "assertions_passed": 4,
       "assertions_failed": 0,
@@ -641,7 +641,7 @@
       "id": "T06",
       "name": "paper quote mismatch detected",
       "status": "pass",
-      "duration_s": 3.0,
+      "duration_s": 8.51,
       "assertions_total": 4,
       "assertions_passed": 4,
       "assertions_failed": 0,
@@ -683,7 +683,7 @@
       "id": "T07",
       "name": "no-render produces partial, not success",
       "status": "pass",
-      "duration_s": 0.61,
+      "duration_s": 2.02,
       "assertions_total": 5,
       "assertions_passed": 5,
       "assertions_failed": 0,
@@ -733,7 +733,7 @@
       "id": "T08",
       "name": "finalizer rejects string all_pass",
       "status": "pass",
-      "duration_s": 3.36,
+      "duration_s": 10.21,
       "assertions_total": 4,
       "assertions_passed": 4,
       "assertions_failed": 0,
@@ -769,7 +769,7 @@
       "id": "T09",
       "name": "paper extraction from real synthetic PDF",
       "status": "pass",
-      "duration_s": 1.84,
+      "duration_s": 3.88,
       "assertions_total": 8,
       "assertions_passed": 8,
       "assertions_failed": 0,
@@ -827,15 +827,15 @@
       "id": "T10",
       "name": "package text-only portability",
       "status": "pass",
-      "duration_s": 0.68,
+      "duration_s": 1.31,
       "assertions_total": 8,
       "assertions_passed": 8,
       "assertions_failed": 0,
       "error": null,
       "observed": {
-        "files": 16,
+        "files": 18,
         "max_bytes": 164533,
-        "total_bytes": 345651
+        "total_bytes": 368526
       },
       "assertions": [
         {
@@ -851,7 +851,7 @@
         {
           "name": "file_count_le_50",
           "pass": true,
-          "observed": 16
+          "observed": 18
         },
         {
           "name": "max_file_lt_500kb",
@@ -861,7 +861,7 @@
         {
           "name": "total_lt_2mb",
           "pass": true,
-          "observed": 345651
+          "observed": 368526
         },
         {
           "name": "all_text_utf8",
@@ -884,7 +884,7 @@
       "id": "T11",
       "name": "missing template fatal handling",
       "status": "pass",
-      "duration_s": 0.26,
+      "duration_s": 0.42,
       "assertions_total": 4,
       "assertions_passed": 4,
       "assertions_failed": 0,
@@ -919,7 +919,7 @@
       "id": "T12",
       "name": "deterministic PPTX bytes",
       "status": "pass",
-      "duration_s": 6.06,
+      "duration_s": 17.99,
       "assertions_total": 4,
       "assertions_passed": 4,
       "assertions_failed": 0,
@@ -960,7 +960,7 @@
       "id": "T13",
       "name": "package-specific paper/edit/template checks",
       "status": "pass",
-      "duration_s": 3.36,
+      "duration_s": 9.87,
       "assertions_total": 5,
       "assertions_passed": 5,
       "assertions_failed": 0,
@@ -1053,9 +1053,9 @@
       "captions": 2
     },
     "T10": {
-      "files": 16,
+      "files": 18,
       "max_bytes": 164533,
-      "total_bytes": 345651
+      "total_bytes": 368526
     },
     "T11": {
       "exit": 2

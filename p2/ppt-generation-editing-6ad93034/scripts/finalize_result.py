@@ -390,6 +390,50 @@ def finalize_result(case_path, deck_path=None, pdf_path=None, plan_path=None, ev
         errors.append("audit report missing or invalid: %s" % aerr)
         audit_section = {"file": rel["audit"], "all_pass": False,
                          "error": aerr or "missing"}
+    # ---- per-page gold, plan-vs-deck diff, format report, history ----
+    page_record_files = {}
+    page_record_sections = {}
+    try:
+        import page_records  # noqa: E402
+        records, page_record_files = page_records.write_records(out_dir)
+        for name, payload in records.items():
+            section = dict(page_record_files[name])
+            if name == "page_gold":
+                section.update({"slide_count": payload.get("slide_count"),
+                                "key_facts_total": payload.get("key_facts_total")})
+            elif name == "slide_diff":
+                section["summary"] = payload.get("summary")
+            elif name == "format_report":
+                section.update({"all_pass": payload.get("all_pass"),
+                                "failed_required_checks": payload.get("failed_required_checks")})
+            else:
+                section.update({"current_version": payload.get("current_version"),
+                                "versions": len(payload.get("versions") or [])})
+            page_record_sections[name] = section
+        if isinstance(manifest, dict) and isinstance(manifest.get("artifacts"), list) and rel.get("manifest"):
+            known = {a.get("role") for a in manifest["artifacts"] if isinstance(a, dict)}
+            for name, info in page_record_files.items():
+                if name not in known:
+                    manifest["artifacts"].append({"role": name, "file": info["file"],
+                                                  "sha256": info["sha256"], "bytes": info["bytes"]})
+            with open(os.path.join(out_dir, rel["manifest"]), "w", encoding="utf-8") as fh:
+                json.dump(manifest, fh, ensure_ascii=False, indent=2)
+            meta["manifest"] = {"file": rel["manifest"], "sha256": _sha256(os.path.join(out_dir, rel["manifest"])),
+                                "bytes": os.path.getsize(os.path.join(out_dir, rel["manifest"]))}
+    except Exception as e:
+        warnings.append("page records not generated: %s" % str(e)[:160])
+    # ---- entry-specific evidence files already in the output dir ----
+    extra_evidence = {}
+    for fname, keys in (("slide_diffs.json", {"slidediffs", "slidechanges", "editdiff", "editdiffs", "revisiondiff",
+                                              "editrecord", "editrecords", "slidemodifications"}),
+                        ("edit_log.json", {"editlog", "editlogs", "edithistory", "editrecordslog"}),
+                        ("paper_deck_audit.json", {"paperaudit", "paperdeckaudit", "paperverification",
+                                                   "contentaudit", "evidenceaudit", "sourceaudit"})):
+        fpath = os.path.join(out_dir, fname)
+        if os.path.isfile(fpath) and os.path.getsize(fpath) > 0:
+            extra_evidence[fname] = keys
+            page_record_files[fname[:-5]] = {"file": fname, "sha256": _sha256(fpath),
+                                             "bytes": os.path.getsize(fpath)}
     # ---- manifest errors / limitations ----
     for e in manifest.get("errors") or []:
         msg = e if isinstance(e, str) else json.dumps(e, ensure_ascii=False)
@@ -490,6 +534,8 @@ def finalize_result(case_path, deck_path=None, pdf_path=None, plan_path=None, ev
         if rel.get(key):
             artifacts.append({"role": key, "file": rel[key], "sha256": meta[key]["sha256"],
                               "bytes": meta[key]["bytes"]})
+    for name, info in page_record_files.items():
+        artifacts.append({"role": name, "file": info["file"], "sha256": info["sha256"], "bytes": info["bytes"]})
     previews = manifest.get("previews") if isinstance(manifest.get("previews"), list) else None
     if previews is None:
         if deck_summary.get("previews"):
@@ -539,6 +585,12 @@ def finalize_result(case_path, deck_path=None, pdf_path=None, plan_path=None, ev
         "skipped_contract_keys": [],
         "result_schema_version": SCHEMA_VERSION,
     }
+    for name, section in page_record_sections.items():
+        result[name] = section
+    result["page_gold_details"] = result.get("page_gold")
+    result["slide_diff_details"] = result.get("slide_diff")
+    result["format_report_details"] = result.get("format_report")
+    result["deck_history_details"] = result.get("deck_history")
     # Contract-facing values are actual relative paths / path lists. Detailed
     # inspection blocks stay available under *_details so machine consumers can
     # both locate files and inspect provenance without losing information.
@@ -576,6 +628,11 @@ def finalize_result(case_path, deck_path=None, pdf_path=None, plan_path=None, ev
         "provenance": rel.get("manifest"),
         "metadata": "result.json",
     }
+    for name, info in page_record_files.items():
+        contract_refs[name] = info["file"]
+        if name not in result:
+            result[name] = section = dict(info)
+            page_record_sections[name] = section
     for target, ref in contract_refs.items():
         if ref is None:
             continue
@@ -590,6 +647,15 @@ def finalize_result(case_path, deck_path=None, pdf_path=None, plan_path=None, ev
             result["skipped_contract_keys"].append(k)
             continue
         target = ALIASES.get(nk)
+        for fname, keys in extra_evidence.items():
+            if nk in keys:
+                target = fname[:-5]
+        if target is None and page_record_files:
+            try:
+                import page_records  # noqa: E402
+                target = page_records.contract_target(k, normalize_key)
+            except Exception:
+                target = None
         if target and target in result:
             result[k] = result[target]
         else:

@@ -10,6 +10,9 @@
 
 ## 好效果
 
-当前 `eval/selftest_result.json` 记录 **13/13 个合成用例、119/119 条断言通过**（本机 38.0 秒），全部使用临时生成的模板/PPTX/PDF/PNG 与合成论文，不含或声称官方案例/得分。实际观察：默认 5 页 deck 审计 19/19、5 张 PNG 预览、5/5 证据引文、5 页备注、1 个嵌入图片与原生表格；自定义模板 accent1=`7A1F5C`、accent2=`2A9D8F` 与 DejaVu Serif/Sans 保留且模板专项审计退出 0；使用不匹配模板审计退出 1 并报告模板部件/主题失败；`adapt_template.py` 退出 0 并生成模板专项审计；缺证据、引文不匹配（0/5）、缺图片、无渲染均返回非成功/partial；模板缺失退出 2；重跑 PPTX 字节一致。
+当前 `eval/selftest_result.json` 记录 **13/13 个合成用例、119/119 条断言通过**（本机 104.6 秒），全部使用临时生成的模板/PPTX/PDF/PNG 与合成论文，不含或声称官方案例/得分。实际观察：默认 5 页 deck 审计 19/19、5 张 PNG 预览、5/5 证据引文、5 页备注、1 个嵌入图片与原生表格；自定义模板 accent1=`7A1F5C`、accent2=`2A9D8F` 与 DejaVu Serif/Sans 保留且模板专项审计退出 0；使用不匹配模板审计退出 1 并报告模板部件/主题失败；`adapt_template.py` 退出 0 并生成模板专项审计；缺证据、引文不匹配（0/5）、缺图片、无渲染均返回非成功/partial；模板缺失退出 2；重跑 PPTX 字节一致。
+
+按页核对记录：`scripts/page_records.py` 在收尾时从 `slide_plan.json`、`evidence_mapping.json`、`deck_audit.json`、`template_audit.json`和论文页文本生成 `page_gold.json`（每页应有的内容、证据及页面上的数字单位，逐条核对是否出现在所引论文页）、`slide_diff.json`（计划对成稿逐页对照，`status` 为 match/deviation/unverified，未测项单列）、`format_report.json`（模板继承/字体/几何/文字适配/备注/证据/媒体/导出分组检查）和 `deck_history.json`（计划、模板、成稿哈希）。合同中的金标准、偏差、格式、版本类字段指向这些文件。合成用例只覆盖文件生成与字段映射，官方案例上的效果以平台评分为准。
+
 
 上述仅为本地合成功能验证，不是官方案例、白板对照或平台得分；未验证所有 PowerPoint 版本、异常模板特效、真实字体环境或科学内容质量。实际运行仍需人工打开 PDF/PNG 与 PPTX 核对模板继承、数字/图号/单位和版式。

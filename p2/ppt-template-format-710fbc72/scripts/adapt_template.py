@@ -99,17 +99,43 @@ def main(argv=None):
             _write_json(manifest_path, mf)
         except Exception:
             pass
+    # refresh page records so the format report includes the template audit
+    page_records_written = {}
+    try:
+        import page_records
+        records, page_records_written = page_records.write_records(out_dir)
+    except Exception as e:
+        page_records_written = {}
+        sys.stderr.write("WARNING: page records not refreshed: %s\n" % e)
     result_path = os.path.join(out_dir, "result.json")
     final_code = code
     if os.path.isfile(result_path):
         try:
             res = _read_json(result_path)
+            for name, info in page_records_written.items():
+                if isinstance(res.get(name + "_details"), dict):
+                    res[name + "_details"].update(info)
+                if isinstance(res.get(name), str):
+                    res[name] = info["file"]
+                arts = [a for a in res.get("artifacts", []) if a.get("role") != name]
+                arts.append({"role": name, "file": info["file"], "sha256": info["sha256"], "bytes": info["bytes"]})
+                res["artifacts"] = arts
+            if "format_report" in page_records_written:
+                res.setdefault("format_report_details", {})["all_pass"] = records["format_report"]["all_pass"]
+                res.setdefault("format_report_details", {})["failed_required_checks"] = records["format_report"]["failed_required_checks"]
             ta_summary = {"file": "template_audit.json", "sha256": audit_sha,
                           "all_pass": report["all_pass"], "summary": report["summary"],
                           "template_failed": report["summary"].get("template_failed"),
                           "base_failed": report["summary"].get("base_failed")}
-            res.setdefault("template", {})["template_audit"] = ta_summary
-            res.setdefault("audit", {})["template_audit"] = ta_summary
+            for key in ("template", "audit"):
+                holder = res.get(key + "_details") if isinstance(res.get(key + "_details"), dict) else None
+                if holder is None:
+                    holder = {} if isinstance(res.get(key), dict) else None
+                if holder is not None:
+                    holder["template_audit"] = ta_summary
+                    res[key + "_details"] = holder
+                else:
+                    res.setdefault("template_audit", ta_summary)
             arts = [a for a in res.get("artifacts", []) if a.get("role") != "template_audit"]
             arts.append({"role": "template_audit", "file": "template_audit.json",
                          "sha256": audit_sha, "bytes": os.path.getsize(audit_file)})

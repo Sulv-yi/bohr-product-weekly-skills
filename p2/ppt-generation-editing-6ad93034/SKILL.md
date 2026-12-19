@@ -84,8 +84,9 @@ python3 scripts/edit_deck.py \
 
 1. 打开 `slides.pdf` 和至少每类页面的 `previews/page-*.png`，检查母版/主题继承、文字溢出、图号/图例/数字/单位、表格内容、讲稿与页面是否对应。核对修改页与未修改页，确认没有误改其他页或母版。
 2. 查看 `deck_audit.json`（默认 19 项）：ZIP/XML、关系、页数、母版/主题、layout、主题字体/颜色、边界、文字适配、备注、证据/引文、引用、图片比例、原生表格、计划文本、PDF 页数、预览、字体可用性、渲染日志。失败时修复计划/输入，不能改 `pass`。
-3. 缺图、缺图注、引文找不到、模板/起始稿损坏、字体缺失、文本溢出、LibreOffice 失败：保留诚实 partial/failed 和 `errors`/`uncertainty`，不要伪造文件或状态。缺讲稿会被记录并合成 fallback，应回到计划补真实讲稿。
-4. `result.json` 保留 `case_id` 与完整 `output_contract`；合同字段指向真实相对路径/列表（`presentation`、`pdf`、`previews`、`speaker_notes`、`evidence_mapping`、`slide_plan`、`audit`、`logs` 等），详细块在 `*_details`；如合同包含编辑证据，应补充 `slide_diffs`/`edit_log` 路径并保持 `unmapped_contract_keys` 如实。
+3. 查看随 `result.json` 一并生成的 `page_gold.json`（每页应有的内容、证据及页面数字单位，逐条核对是否出现在所引页）、`slide_diff.json`（计划与成稿逐页对照，`status` 为 match/deviation/unverified）、`format_report.json`（模板继承/字体/几何/文字适配/备注/证据/媒体/导出分组检查）和 `deck_history.json`（计划、模板、成稿哈希）。注意 `slide_diff.json` 是计划对成稿的核对，`slide_diffs.json` 是编辑前后两稿的逐页差异，两者都要保留。出现 `deviation` 的页面回到计划修正后重建终版。
+4. 缺图、缺图注、引文找不到、模板/起始稿损坏、字体缺失、文本溢出、LibreOffice 失败：保留诚实 partial/failed 和 `errors`/`uncertainty`，不要伪造文件或状态。缺讲稿会被记录并合成 fallback，应回到计划补真实讲稿。
+5. `result.json` 保留 `case_id` 与完整 `output_contract`；合同字段指向真实相对路径/列表（`presentation`、`pdf`、`previews`、`speaker_notes`、`evidence_mapping`、`slide_plan`、`audit`、`logs` 等），详细块在 `*_details`；如合同包含编辑证据，应补充 `slide_diffs`/`edit_log` 路径并保持 `unmapped_contract_keys` 如实。
 
 ## 适用边界与限制
 

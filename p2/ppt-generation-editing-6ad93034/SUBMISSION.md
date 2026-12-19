@@ -12,4 +12,7 @@
 
 当前 `eval/selftest_result.json` 记录 **13/13 个合成用例、120/120 条断言通过**（本机 37.4 秒），全部使用临时生成的 PPTX/PDF/PNG 与合成论文，不含或声称官方案例/得分。实际观察：默认 5 页 deck 审计 19/19、5 张 PNG 预览均可解码、5/5 证据引文匹配、5 页备注、1 个嵌入图片和原生表格；自定义模板 accent1=`7A1F5C`、accent2=`2A9D8F` 与 DejaVu 字体保留；缺证据时 `evidence_mapping_valid` 失败，引文不匹配为 0/5，无渲染缺 PDF/预览并 partial，字符串 `"true"` 不被当作成功；`edit_deck.py` 对两轮计划/PPTX 检测到 **2 页修改、3 页未变、3 个字段变化**，`versions` 记录前后与回滚，回滚在历史中验证且重建文本匹配原计划；重跑 PPTX 字节一致。
 
+按页核对记录：`scripts/page_records.py` 在收尾时从 `slide_plan.json`、`evidence_mapping.json`、`deck_audit.json`和论文页文本生成 `page_gold.json`（每页应有的内容、证据及页面上的数字单位，逐条核对是否出现在所引论文页）、`slide_diff.json`（计划对成稿逐页对照，`status` 为 match/deviation/unverified，未测项单列）、`format_report.json`（模板继承/字体/几何/文字适配/备注/证据/媒体/导出分组检查）和 `deck_history.json`（计划、模板、成稿哈希）。合同中的金标准、偏差、格式、版本类字段指向这些文件。合成用例只覆盖文件生成与字段映射，官方案例上的效果以平台评分为准。
+
+
 上述均为本地合成功能验证，不是官方案例、白板对照或平台得分；未验证所有 PowerPoint 版本、复杂模板/动画、真实论文科学质量或所有图表对象。实际使用仍需人工查看 PDF/PNG 与 PPTX 并核对数字、图号、单位和讲稿。
