@@ -21,6 +21,8 @@ description: >-
 - 主脚本：
   - `scripts/analyze_case.py`：完整分析引擎（发现输入、加载、清洗、分析、图表、报告、质量检查、写 `result.json`）。
   - `scripts/finalize_result.py`：单独重跑合同映射/结果收尾时使用；`analyze_case.py` 已自动调用它。
+  - `scripts/pipeline_state.py`：每个分析与图件的指纹、产物哈希和 checkpoint/resume。
+  - `scripts/verify_outputs.py`：独立复算统计并检查报告、图件、合同、state 与 manifest，不导入主分析引擎。
 - Python 依赖见 `requirements.txt`（pandas/numpy/scipy/matplotlib/openpyxl；不依赖 statsmodels）。
 
 ## 第一步：先盘点输入，不猜字段
@@ -103,10 +105,11 @@ python3 scripts/analyze_case.py \
 python3 scripts/analyze_case.py \
   --case /input/case.json --input-dir /input \
   --plan /app/work/analysis_plan.json \
-  --output-dir /app/output --work-dir /app/work
+  --output-dir /app/output --work-dir /app/work --resume
 ```
 
 - `--plan` 缺省时可从 `case.json` 的 `analysis_plan`、输入目录的 `plan.json`/`analysis_plan.json` 读取；加 `--auto-plan` 或没有任何计划时会生成**有界探索计划**（标记 `plan_origin=auto`，每步带 `auto:true` 与探索性说明）。自动计划不能替代题面明确要求的分析。
+- `--resume` 只复用 case、计划语义、清洗表哈希、分析/绘图参数、代码哈希均匹配且声明产物仍存在并哈希一致的 checkpoint；复用步骤写 `skipped_verified`，耗时不冒充重新计算。输入、清洗、字段、计划或代码变化会失效并重算。`state.json` 每步落盘，checkpoint 在工作目录 `checkpoints/`，只使用相对路径。首次运行也可带 `--resume`。
 - 退出码：`0` 全部成功；`1` 部分步骤/质量检查失败但已保留诚实部分产物；`2` case 无法读取、计划不可读、无数据或全部数据集加载失败。
 - 运行后检查 `run.log`、`analysis_results.json`、`cleaning_log.json`、`quality_checks.json` 与 `report.md`。若某步失败，修复计划/列名/类型/查询后重跑；不得把失败从结果中删除或把 `all_pass` 改成 `true`。
 
@@ -117,6 +120,15 @@ python3 scripts/analyze_case.py \
 3. 核对报告数字与 `analysis_results.json` 一致；报告必须由同一结果对象生成，不能另写一套数。
 4. 对缺失、异常值、非数值、空表、除零、模型不收敛/共线、数据库连接/权限失败，检查是否在 `errors`/`uncertainty`/`cleaning_log` 中明确说明；没有解释的差异必须视为未完成。
 
+5. 运行独立复核，不能用主引擎自报代替：
+
+```bash
+python3 scripts/verify_outputs.py \
+  --case /input/case.json --output-dir /app/output
+```
+
+只有 `verification.json.all_pass=true` 才表示本次实现的独立检查通过。它复算描述统计、组间比较、相关与 OLS，核对报告数字、图数据、manifest 和 checkpoint 产物；不独立重放原始 SQL，也不证明研究设计或视觉编码正确。失败时修复真实上游产物，重新运行主链与复核，不修改验证器迎合结果。
+
 ## 第五步：检查输出与合同
 
 主要产物：
@@ -124,7 +136,7 @@ python3 scripts/analyze_case.py \
 - `input_inventory.json`、`analysis_plan.json`、`data_profile.json`、`cleaning_log.json`；
 - `analysis_results.json`、`quality_checks.json`、`artifact_manifest.json`、`environment.json`、`run.log`；
 - `report.md`、`report.html`、`figures/*.svg`、`figures/*.png`、`figures/*.csv`、`evidence/*.csv`；
-- `case_snapshot.json`、`code/` 中的执行脚本副本、`result.json`。
+- `case_snapshot.json`、`code/` 中的执行脚本副本、`state.json`、checkpoint、`verification.json`、`result.json`。
 
 `result.json` 必须保留 `case_id` 与完整 `output_contract`，合同字段提升到顶层并指向实际相对路径；`cleaning`/`cleaned_data` 指向清洗表或清洗日志，`statistics`/`results` 指向 `analysis_results.json`，`figures`/`charts` 指向图稿列表，`report` 指向报告，`quality_checks` 指向检查文件，`code`/`logs`/`evidence`/`provenance`/元数据指向实际证据文件；不能把语义字段误映射为 `result.json`。仅当 `quality_checks.all_pass` 为字面布尔 `true` 且核心文件/合同路径存在时 `status="success"`；否则为 `partial` 或 `failed` 并写明原因。
 
@@ -146,3 +158,4 @@ python3 scripts/finalize_result.py \
 - 只读 SQL 校验偏保守，可能拒绝包含敏感关键字的合法 SQL；跨表查询需在计划中明确连接键，不能自动猜测。
 - 图表中文字体取决于运行环境已安装字体；若缺字必须查看实际 PNG 并记录，不能声称已正常显示。
 - 自动计划只是探索性基线，不能替代题面指定方法/字段/模型；所有数据、数值和状态必须来自实际运行，绝不编造官方案例结果或平台得分。
+- checkpoint 减少重复分析/绘图，但导入、盘点、清洗、报告和质量检查仍会执行；`verification.json` 不纳入它自身所校验的 manifest，避免哈希自引用。原始 SQL 语义、科学设计、字体 glyph 和视觉合理性仍需人工审查。

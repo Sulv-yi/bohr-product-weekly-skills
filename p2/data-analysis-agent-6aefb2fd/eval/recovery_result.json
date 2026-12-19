@@ -1,0 +1,41 @@
+{
+ "summary": {
+  "ok": true,
+  "cases": 6,
+  "assertions": 26,
+  "failed_assertions": 0,
+  "scope": "synthetic local recovery/verifier tests; no official data or score"
+ },
+ "cases": [
+  {
+   "name": "initial_checkpoints",
+   "assertions": 5,
+   "failures": []
+  },
+  {
+   "name": "verified_resume",
+   "assertions": 6,
+   "failures": []
+  },
+  {
+   "name": "artifact_tamper_invalidation",
+   "assertions": 4,
+   "failures": []
+  },
+  {
+   "name": "plan_change_invalidation",
+   "assertions": 3,
+   "failures": []
+  },
+  {
+   "name": "independent_verifier_tamper",
+   "assertions": 5,
+   "failures": []
+  },
+  {
+   "name": "code_change_invalidation",
+   "assertions": 3,
+   "failures": []
+  }
+ ]
+}

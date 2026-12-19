@@ -86,4 +86,6 @@
 
 - `environment.json` 记录 Python/依赖版本、平台与种子；`run.log` 记录执行步骤和错误。
 - `artifact_manifest.json` 记录相对路径、SHA-256、字节和类别；`code/` 保存本次运行脚本副本，`case_snapshot.json` 保存输入元数据。
+- `state.json` 记录计划文件指纹、语义指纹、主引擎与 checkpoint 模块代码指纹、每步 `computed/skipped_verified/failed` 和产物哈希。步骤 checkpoint 在 `/app/work/checkpoints/`；`--resume` 不跳过导入、清洗、报告或质量检查。
+- `verify_outputs.py` 独立复算成功描述/组间/相关/OLS 结果，并核对合同、报告数字、图数据和文件哈希。`verification.json` 是外部复核报告，不进入自身校验的 manifest；其通过不覆盖原始 SQL、科学设计或视觉质量判断。
 - 局限：不支持 `.xls`、任意嵌套 JSON；OLS 不含混合效应/时间序列/生存/加权模型；统计前提检查不等于统计方法一定适用；只读 SQL 校验保守；中文字体依赖环境；自动计划仅探索；不把任何本地合成结果当作官方三案例结果或平台得分。

@@ -4,7 +4,7 @@
  "official_results": false,
  "official_datasets_used": [],
  "note": "All fixtures in this suite are synthetic and generated inside temporary directories. No official cases, no official datasets (Concrete/Iris/Wine) and no official SQLite databases were available or used. No official score or benchmark result is claimed.",
- "generated_at_utc": "2026-12-17T13:15:17+00:00",
+ "generated_at_utc": "2026-12-19T13:08:19+00:00",
  "environment": {
   "python": "3.12.4",
   "numpy": "2.3.2",
@@ -29,7 +29,7 @@
   "assertions_total": 637,
   "assertions_passed": 637,
   "assertions_failed": 0,
-  "elapsed_sec": 94.75,
+  "elapsed_sec": 100.61,
   "per_case_assertions": {
    "T01": 233,
    "T02": 20,
@@ -60,7 +60,7 @@
   },
   "observed": {
    "T01": {
-    "elapsed_sec": 5.71,
+    "elapsed_sec": 6.07,
     "anova_F": 15.0193,
     "anova_p": 2.5107302830605273e-05,
     "regression_r2": 0.115975,
@@ -109,7 +109,7 @@
    "assertions_passed": 233,
    "assertions_failed": 0,
    "observed": {
-    "elapsed_sec": 5.71,
+    "elapsed_sec": 6.07,
     "anova_F": 15.0193,
     "anova_p": 2.5107302830605273e-05,
     "regression_r2": 0.115975,

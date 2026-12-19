@@ -118,8 +118,9 @@ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 if SCRIPT_DIR not in sys.path:
     sys.path.insert(0, SCRIPT_DIR)
 import finalize_result as FR  # noqa: E402
+import pipeline_state as PS  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 ALPHA = 0.05
 DATA_EXTS = (".csv", ".tsv", ".json", ".xlsx", ".xlsm", ".db", ".sqlite", ".sqlite3")
 EXCLUDE_FILES = {
@@ -127,6 +128,7 @@ EXCLUDE_FILES = {
     "input_inventory.json", "data_profile.json", "cleaning_log.json",
     "analysis_results.json", "quality_checks.json", "artifact_manifest.json",
     "environment.json", "run.log", "report.md", "report.html", "case_snapshot.json",
+    "state.json", "verification.json",
     "requirements.txt", "SKILL.md", "README.md", "SUBMISSION.md", "GITHUB_URL.txt",
 }
 CORE_ARTIFACTS = [
@@ -4071,7 +4073,7 @@ def run_quality_checks(ctx):
         for root, dirs, names in os.walk(output_dir):
             dirs[:] = sorted(d for d in dirs if d not in ("__pycache__", ".ipynb_checkpoints"))
             for name in names:
-                if name == "artifact_manifest.json" or name.endswith(".tmp"):
+                if name in ("artifact_manifest.json", "verification.json") or name.endswith(".tmp"):
                     continue
                 on_disk.add(os.path.relpath(os.path.join(root, name), output_dir).replace(os.sep, "/"))
         unlisted = sorted(on_disk - set(listed.keys()))
@@ -4162,6 +4164,24 @@ def run_quality_checks(ctx):
         return not problems, "sql_analyses=%d problems=%s" % (n_sql, problems)
     run("sql_read_only_and_unmodified", "sql", c_sql_safety)
 
+    def c_checkpoint_state():
+        state = ctx.get("state")
+        if state is None:
+            return True, "checkpoint state not requested by this direct quality-check fixture"
+        steps = state.get("steps") or {}
+        bad_ids = [key for key, step in steps.items()
+                   if step.get("execution") not in ("computed", "skipped_verified", "failed")]
+        bad_fp = state.get("semantic_fingerprint") != PS.canonical_hash({
+            "datasets": plan.get("datasets"), "cleaning": plan.get("cleaning"),
+            "analyses": plan.get("analyses"), "plots": plan.get("plots"),
+        })
+        expected_case_id = case.get("case_id") if case.get("case_id") is not None else case.get("id")
+        return (state.get("case_id") == expected_case_id and not bad_ids and not bad_fp,
+                "steps=%d resumed=%d bad_execution=%s plan_fingerprint_match=%s" %
+                (len(steps), sum(s.get("execution") == "skipped_verified" for s in steps.values()),
+                 bad_ids, not bad_fp))
+    run("checkpoint_state_valid", "checkpoint", c_checkpoint_state)
+
     passed_n = sum(1 for c in checks if c["passed"])
     all_pass = bool(all(c["passed"] for c in checks)) if checks else False
     return {
@@ -4220,7 +4240,9 @@ def build_manifest(output_dir, figure_entries):
     for root, dirs, names in os.walk(output_dir):
         dirs[:] = sorted(d for d in dirs if d not in ("__pycache__", ".ipynb_checkpoints"))
         for name in sorted(names):
-            if name == "artifact_manifest.json" or name.endswith(".tmp"):
+            if name in ("artifact_manifest.json", "verification.json") or name.endswith(".tmp"):
+                # verification.json is written by the independent verifier after
+                # manifest validation; including it would create a hash cycle.
                 continue
             abs_p = os.path.join(root, name)
             rel = os.path.relpath(abs_p, output_dir).replace(os.sep, "/")
@@ -4330,9 +4352,10 @@ def write_code_copies(output_dir):
     target = os.path.join(code_dir, "analyze_case.py")
     if os.path.abspath(target) != here:
         shutil.copyfile(here, target)
-    fin = os.path.join(SCRIPT_DIR, "finalize_result.py")
-    if os.path.isfile(fin):
-        shutil.copyfile(fin, os.path.join(code_dir, "finalize_result.py"))
+    for module in ("finalize_result.py", "pipeline_state.py", "verify_outputs.py"):
+        src = os.path.join(SCRIPT_DIR, module)
+        if os.path.isfile(src):
+            shutil.copyfile(src, os.path.join(code_dir, module))
 
 
 def _finalize_failure(output_dir, work_dir, case, case_path, message, step, logger, env):
@@ -4419,6 +4442,8 @@ def main(argv=None):
     parser.add_argument("--plan", default=None, help="explicit analysis plan JSON")
     parser.add_argument("--auto-plan", action="store_true", help="force deterministic auto-generated exploratory plan")
     parser.add_argument("--inspect-only", action="store_true", help="write inventory + profile only, then exit 0")
+    parser.add_argument("--resume", action="store_true",
+                        help="reuse only fingerprint-matched, artifact-hash-verified analysis/figure checkpoints")
     parser.add_argument("--seed", type=int, default=0, help="random seed (recorded; analyses are deterministic)")
     args = parser.parse_args(argv)
 
@@ -4430,6 +4455,10 @@ def main(argv=None):
     case_path = args.case
     os.makedirs(output_dir, exist_ok=True)
     os.makedirs(work_dir, exist_ok=True)
+    stale_verification = os.path.join(output_dir, "verification.json")
+    if os.path.isfile(stale_verification):
+        shutil.copyfile(stale_verification, os.path.join(work_dir, "verification.previous.json"))
+        os.remove(stale_verification)
     logger = RunLogger()
     logger.add_replacements({input_dir: "<input_dir>", output_dir: "<output_dir>",
                              work_dir: "<work_dir>", case_path: "<case_path>"})
@@ -4651,6 +4680,12 @@ def main(argv=None):
     FR.write_json_atomic(os.path.join(output_dir, "data_profile.json"), profile)
 
     # ---------------------------------------------------------------- analyses
+    code_fingerprint = PS.canonical_hash({
+        "analyze_case.py": sha256_file(os.path.abspath(__file__)),
+        "pipeline_state.py": sha256_file(os.path.abspath(PS.__file__)),
+    })
+    checkpoints = PS.CheckpointManager(work_dir, output_dir, case_id, plan, VERSION,
+                                       resume=bool(args.resume), code_fingerprint=code_fingerprint)
     analyses_out = []
     errors = list(dataset_errors) + cleaning_errors
     warnings = list(cleaning_warnings)
@@ -4663,6 +4698,13 @@ def main(argv=None):
             "params": {k: v for k, v in spec.items() if k not in ("id", "type", "dataset")},
             "auto": bool(spec.get("auto", False)), "status": "ok",
         }
+        fingerprint = checkpoints.fingerprint("analysis", spec, cleaned_map, output_dir)
+        cached = checkpoints.load("analysis", aid, fingerprint)
+        if cached is not None:
+            rec = cached
+            analyses_out.append(rec)
+            logger.log("INFO", "analysis %s skipped_verified from checkpoint" % aid)
+            continue
         t0 = time.time()
         try:
             atype, ds_used, result = run_analysis(spec, cleaned_map, output_dir)
@@ -4679,6 +4721,8 @@ def main(argv=None):
             errors.append({"step": "analysis:%s" % aid, "analysis_id": aid, "type": spec.get("type"), **info})
             logger.log("ERROR", "analysis %s crashed: %s: %s" % (aid, type(e).__name__, e))
         rec["elapsed_sec"] = round(time.time() - t0, 4)
+        rec["checkpoint_status"] = "computed"
+        checkpoints.save("analysis", aid, fingerprint, rec)
         analyses_out.append(rec)
 
     # ---------------------------------------------------------------- figures
@@ -4691,26 +4735,32 @@ def main(argv=None):
         fid = unique_name(slugify(raw_id, "figure_%d" % (idx + 1)), used_fig_ids)
         spec2 = dict(spec)
         spec2["id"] = fid
+        fingerprint = checkpoints.fingerprint("figure", spec2, cleaned_map, output_dir)
+        cached = checkpoints.load("figure", fid, fingerprint)
+        if cached is not None:
+            figures_out.append(cached)
+            logger.log("INFO", "figure %s skipped_verified from checkpoint" % fid)
+            continue
         t0 = time.time()
         try:
-            entry = make_figure(spec2, cleaned_map, output_dir, work_dir)
-            entry["auto"] = bool(spec.get("auto", False))
-            entry["elapsed_sec"] = round(time.time() - t0, 4)
-            figures_out.append(entry)
-            logger.log("INFO", "figure %s (%s) ok: n=%s" % (fid, entry.get("type"), entry.get("n")))
+            rec = make_figure(spec2, cleaned_map, output_dir, work_dir)
+            rec["auto"] = bool(spec.get("auto", False))
+            rec["elapsed_sec"] = round(time.time() - t0, 4)
+            logger.log("INFO", "figure %s (%s) ok: n=%s" % (fid, rec.get("type"), rec.get("n")))
         except StepError as e:
             rec = {"id": fid, "type": spec.get("type"), "dataset": spec.get("dataset"),
                    "auto": bool(spec.get("auto", False)), "status": "failed", "error": e.info}
-            figures_out.append(rec)
             errors.append({"step": "figure:%s" % fid, "figure_id": fid, "type": spec.get("type"), **e.info})
             logger.log("ERROR", "figure %s failed: %s" % (fid, e.info["error"]))
         except Exception as e:  # noqa: BLE001
             info = {"required": "successful figure rendering", "measured": type(e).__name__, "error": str(e)}
             rec = {"id": fid, "type": spec.get("type"), "dataset": spec.get("dataset"),
                    "auto": bool(spec.get("auto", False)), "status": "failed", "error": info}
-            figures_out.append(rec)
             errors.append({"step": "figure:%s" % fid, "figure_id": fid, "type": spec.get("type"), **info})
             logger.log("ERROR", "figure %s crashed: %s: %s" % (fid, type(e).__name__, e))
+        rec["checkpoint_status"] = "computed"
+        checkpoints.save("figure", fid, fingerprint, rec)
+        figures_out.append(rec)
 
     # ---------------------------------------------------------------- uncertainty & results
     uncertainty = []
@@ -4765,6 +4815,7 @@ def main(argv=None):
             "cleaned_path": cleaning_datasets[ds["id"]]["cleaned_path"],
         } for ds in datasets],
         "cleaned_data_files": cleaned_files,
+        "checkpoint_state": "state.json",
         "analyses": analyses_out,
         "figures": figures_out,
         "errors": errors,
@@ -4784,6 +4835,7 @@ def main(argv=None):
             "seed": args.seed, "alpha": ALPHA, "plan_source": plan_source,
             "cli_plan_file": os.path.basename(args.plan) if args.plan else None,
             "auto_plan_flag": bool(args.auto_plan), "inspect_only": False,
+            "resume_requested": bool(args.resume),
         },
         "reproduce_command": repro,
     }
@@ -4808,10 +4860,11 @@ def main(argv=None):
         "output_dir": output_dir, "input_dir": input_dir, "work_dir": work_dir,
         "case": case, "inventory": inventory, "inv_by_path": inv_by_path, "plan": plan,
         "cleaning_log": cleaning_log, "results": results, "figure_entries": figures_out,
-        "report_text": report_text, "manifest": manifest,
+        "report_text": report_text, "manifest": manifest, "state": checkpoints.state,
     })
     quality_path = os.path.join(output_dir, "quality_checks.json")
     FR.write_json_atomic(quality_path, qc)
+    checkpoints.complete("quality_all_pass" if qc["all_pass"] else "quality_failed")
     logger.log("INFO", "quality checks: %d/%d passed, all_pass=%s, failed=%s" % (
         qc["summary"]["passed"], qc["summary"]["total"], qc["all_pass"], qc["summary"]["failed_ids"]))
 
@@ -4819,10 +4872,12 @@ def main(argv=None):
         case_path, os.path.join(output_dir, "analysis_results.json"), quality_path, manifest_path, output_dir)
     logger.log("INFO", "finalize_result: %s" % msg)
     logger.write(os.path.join(output_dir, "run.log"))
-    manifest = build_manifest(output_dir, figures_out)
-    FR.write_json_atomic(manifest_path, manifest)
 
     final_status = (result or {}).get("status")
+    checkpoints.complete(final_status or "partial", os.path.join(output_dir, "result.json"))
+    # state.json now contains the final result hash; only then freeze manifest.
+    manifest = build_manifest(output_dir, figures_out)
+    FR.write_json_atomic(manifest_path, manifest)
     print("analyze_case.py done: case_id=%s status=%s analyses=%d figures_ok=%d errors=%d quality_all_pass=%s" % (
         case_id, final_status, len(analyses_out),
         sum(1 for f in figures_out if f.get("status") == "ok"), len(errors), qc["all_pass"]))

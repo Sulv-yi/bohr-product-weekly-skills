@@ -628,7 +628,7 @@ def t01_main_explicit(ctx):
               "contract figures -> list of 10 existing svg/png files")
     ctx.check(result.get("charts") == result.get("figures"), "contract charts -> figures list")
     ctx.check(result.get("report") == "report.md", "contract report -> report.md")
-    ctx.check(result.get("code") == ["code/analyze_case.py", "code/finalize_result.py"],
+    ctx.check(result.get("code") == ["code/analyze_case.py", "code/finalize_result.py", "code/pipeline_state.py", "code/verify_outputs.py"],
               "contract code -> existing code copies")
     ctx.check(all(os.path.isfile(os.path.join(outd, p)) for p in result["code"]), "code copies exist on disk")
     ctx.check(result.get("logs") == "run.log", "contract logs -> run.log")
@@ -1297,7 +1297,7 @@ def t13_contract_mapping(ctx):
               "figure_data -> plotted-data CSV list")
     ctx.check(result["report"] == "report.md" and result["report_html"] == "report.html",
               "report/report_html mapping")
-    ctx.check(result["code"] == result["scripts"] == ["code/analyze_case.py", "code/finalize_result.py"],
+    ctx.check(result["code"] == result["scripts"] == ["code/analyze_case.py", "code/finalize_result.py", "code/pipeline_state.py", "code/verify_outputs.py"],
               "code/scripts -> existing .py copies")
     ctx.check(result["logs"] == result["run_log"] == "run.log", "logs/run_log -> run.log")
     ctx.check("cleaning_log.json" in result["evidence"] and "quality_checks.json" in result["evidence"],

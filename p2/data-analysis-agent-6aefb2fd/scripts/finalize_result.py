@@ -571,6 +571,31 @@ def build_result(case, results, quality, manifest, output_dir, extra_errors=None
             "generated_at_utc": utc_now(),
         },
     }
+    state_file = os.path.join(output_dir, "state.json")
+    if os.path.isfile(state_file):
+        state, state_err = load_json_safe(state_file)
+        if state_err or not isinstance(state, dict):
+            result["errors"].append({"step": "checkpoint_state", "error": state_err or "invalid state"})
+            result["status"] = "partial"
+        else:
+            result["checkpoint_state"] = {
+                "path": "state.json", "run_status": state.get("run_status"),
+                "plan_fingerprint": state.get("plan_fingerprint"),
+                "resumed_steps": state.get("resumed_steps", 0),
+                "computed_steps": state.get("computed_steps", 0),
+                "failed_steps": state.get("failed_steps", 0),
+            }
+    verification_file = os.path.join(output_dir, "verification.json")
+    if os.path.isfile(verification_file):
+        verification, verification_err = load_json_safe(verification_file)
+        if verification_err or not isinstance(verification, dict):
+            result["errors"].append({"step": "independent_verification", "error": verification_err or "invalid report"})
+            result["status"] = "partial"
+        else:
+            result["independent_verification"] = {"path": "verification.json",
+                                                   "all_pass": verification.get("all_pass") is True}
+            if verification.get("all_pass") is not True:
+                result["status"] = "partial"
     # promote contract keys (never overwrite reserved fields)
     for key, val in promoted.items():
         if key not in RESERVED_KEYS:
