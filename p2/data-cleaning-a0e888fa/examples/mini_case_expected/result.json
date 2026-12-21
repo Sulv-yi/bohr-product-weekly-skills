@@ -7,7 +7,11 @@
   "n_rows_kept": 9,
   "n_duplicates": 2,
   "n_conversions": 1,
-  "n_fields": 6
+  "n_fields": 6,
+  "n_issues": 20,
+  "n_missing_cells": 4,
+  "n_outliers_flagged": 1,
+  "n_cross_table_orphans": 0
  },
  "tables": [
   {
@@ -32,15 +36,74 @@
     "measured_at": "date",
     "batch": "text"
    },
+   "field_quality": {
+    "sample_id": {
+     "n": 9,
+     "n_missing": 0,
+     "missing_rate": 0.0,
+     "kind": "text",
+     "flag_counts": {}
+    },
+    "analyte": {
+     "n": 9,
+     "n_missing": 0,
+     "missing_rate": 0.0,
+     "kind": "text",
+     "flag_counts": {}
+    },
+    "value": {
+     "n": 9,
+     "n_missing": 4,
+     "missing_rate": 0.4444,
+     "kind": "numeric",
+     "flag_counts": {
+      "missing:sentinel": 1,
+      "missing:not_measured": 1,
+      "missing:below_detection": 1,
+      "unit_converted": 1,
+      "missing:blank": 1,
+      "out_of_range_high": 1
+     }
+    },
+    "unit": {
+     "n": 9,
+     "n_missing": 0,
+     "missing_rate": 0.0,
+     "kind": "text",
+     "flag_counts": {
+      "unit_normalized": 1
+     }
+    },
+    "measured_at": {
+     "n": 9,
+     "n_missing": 0,
+     "missing_rate": 0.0,
+     "kind": "date",
+     "flag_counts": {
+      "date_normalized": 7,
+      "ambiguous_date": 1,
+      "unparsed_date": 1
+     }
+    },
+    "batch": {
+     "n": 9,
+     "n_missing": 0,
+     "missing_rate": 0.0,
+     "kind": "text",
+     "flag_counts": {}
+    }
+   },
    "conversions": [
     {
-     "row": 5,
+     "row": 6,
      "field": "value",
+     "original_text": "0.017",
      "original_value": 0.017,
      "original_unit": "g/L",
      "converted_value": 17.0,
      "converted_unit": "mg/L",
-     "factor": 1000.0
+     "factor": 1000.0,
+     "converted_text": "17"
     }
    ],
    "dup_groups": [
@@ -52,7 +115,9 @@
       1,
       8
      ],
-     "kind": "exact"
+     "kept": 1,
+     "kind": "exact",
+     "differing_fields": []
     },
     {
      "key": [
@@ -62,10 +127,23 @@
       2,
       9
      ],
-     "kind": "near"
+     "kept": 2,
+     "kind": "near",
+     "differing_fields": []
     }
    ],
    "n_conversions": 1,
+   "n_issues": 20,
+   "n_missing_cells": 4,
+   "n_outliers_flagged": 1,
+   "key_columns": [
+    "sample_id"
+   ],
+   "metric_column": "analyte",
+   "metric_rules_applied": false,
+   "metric_unmatched": {},
+   "dedup_keep": "first",
+   "dedup_mode": "explicit_key",
    "cleaned_csv": "cleaned_sample.csv",
    "raw_snapshot_csv": "raw_snapshot_sample.csv",
    "encoding": "utf-8-sig",
@@ -86,7 +164,9 @@
     1,
     8
    ],
-   "kind": "exact"
+   "kind": "exact",
+   "kept": 1,
+   "differing_fields": []
   },
   {
    "type": "duplicate",
@@ -95,18 +175,9 @@
     2,
     9
    ],
-   "kind": "near"
-  },
-  {
-   "type": "unit_converted",
-   "table": "sample",
-   "row": 5,
-   "field": "value",
-   "original_value": 0.017,
-   "original_unit": "g/L",
-   "converted_value": 17.0,
-   "converted_unit": "mg/L",
-   "factor": 1000.0
+   "kind": "near",
+   "kept": 2,
+   "differing_fields": []
   },
   {
    "type": "missing",
@@ -157,17 +228,264 @@
  ],
  "uncertainty": [],
  "workorder": null,
+ "workorder_requirements": {
+  "has_workorder": false,
+  "output_files": [],
+  "no_impute": null,
+  "dedup": null,
+  "keep": null,
+  "target_units": [],
+  "sentinels": [],
+  "key": null,
+  "flags": []
+ },
+ "cross_table": [],
+ "dictionary": {
+  "fields": {
+   "sample_id": {
+    "role": "key",
+    "type": "string"
+   },
+   "analyte": {
+    "type": "category"
+   },
+   "value": {
+    "unit": "mg/L",
+    "min": 0,
+    "max": 500,
+    "type": "numeric"
+   },
+   "unit": {
+    "type": "category"
+   },
+   "measured_at": {
+    "type": "date"
+   },
+   "batch": {
+    "type": "category"
+   }
+  },
+  "metrics": {},
+  "metric_column": null,
+  "key": [
+   "sample_id"
+  ],
+  "sentinels": [],
+  "missing_tokens": {},
+  "date_format": null
+ },
+ "config_files": [
+  {
+   "file": "dictionary.json",
+   "kind": "json",
+   "notes": []
+  }
+ ],
+ "config_sources": [
+  "dictionary.json"
+ ],
  "no_imputation": true,
  "rules": {
   "key": [
    "sample_id"
   ],
-  "field_rule_count": 6
+  "field_rule_count": 6,
+  "metric_rule_count": 0,
+  "sources": [
+   "dictionary.json"
+  ]
+ },
+ "issues_by_flag": {
+  "date_normalized|measured_at": 9,
+  "missing:sentinel|value": 1,
+  "missing:not_measured|value": 1,
+  "missing:below_detection|value": 1,
+  "unit_converted|value": 1,
+  "ambiguous_date|measured_at": 1,
+  "unit_normalized|unit": 1,
+  "missing:blank|value": 1,
+  "out_of_range_high|value": 1,
+  "unparsed_date|measured_at": 1,
+  "duplicate_exact|sample_id": 1,
+  "duplicate_near|sample_id": 1
+ },
+ "issues_preview": [
+  {
+   "table": "sample",
+   "row_id": 1,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 2,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 3,
+   "field": "value",
+   "flag": "missing:sentinel",
+   "action": "kept_empty",
+   "rule": "missing_tokens"
+  },
+  {
+   "table": "sample",
+   "row_id": 3,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 4,
+   "field": "value",
+   "flag": "missing:not_measured",
+   "action": "kept_empty",
+   "rule": "missing_tokens"
+  },
+  {
+   "table": "sample",
+   "row_id": 4,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 5,
+   "field": "value",
+   "flag": "missing:below_detection",
+   "action": "kept_empty",
+   "rule": "missing_tokens"
+  },
+  {
+   "table": "sample",
+   "row_id": 5,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 6,
+   "field": "value",
+   "flag": "unit_converted",
+   "action": "multiply_by_1000",
+   "rule": "g/L -> mg/L"
+  },
+  {
+   "table": "sample",
+   "row_id": 6,
+   "field": "measured_at",
+   "flag": "ambiguous_date",
+   "action": "parsed",
+   "rule": "DD-MM-YYYY(ambiguous)"
+  },
+  {
+   "table": "sample",
+   "row_id": 6,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "DD-MM-YYYY(ambiguous)"
+  },
+  {
+   "table": "sample",
+   "row_id": 6,
+   "field": "unit",
+   "flag": "unit_normalized",
+   "action": "set_to_output_unit",
+   "rule": "g/L -> mg/L"
+  },
+  {
+   "table": "sample",
+   "row_id": 7,
+   "field": "value",
+   "flag": "missing:blank",
+   "action": "kept_empty",
+   "rule": "missing_tokens"
+  },
+  {
+   "table": "sample",
+   "row_id": 7,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY年MM月DD日"
+  },
+  {
+   "table": "sample",
+   "row_id": 8,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 9,
+   "field": "measured_at",
+   "flag": "date_normalized",
+   "action": "ISO8601",
+   "rule": "YYYY-MM-DD"
+  },
+  {
+   "table": "sample",
+   "row_id": 10,
+   "field": "value",
+   "flag": "out_of_range_high",
+   "action": "flagged_kept",
+   "rule": "max=500"
+  },
+  {
+   "table": "sample",
+   "row_id": 11,
+   "field": "measured_at",
+   "flag": "unparsed_date",
+   "action": "kept_raw",
+   "rule": "-"
+  },
+  {
+   "table": "sample",
+   "row_id": 8,
+   "field": "sample_id",
+   "flag": "duplicate_exact",
+   "action": "dropped_kept_row_1",
+   "rule": "key=sample_id"
+  },
+  {
+   "table": "sample",
+   "row_id": 9,
+   "field": "sample_id",
+   "flag": "duplicate_near",
+   "action": "dropped_kept_row_2",
+   "rule": "key=sample_id"
+  }
+ ],
+ "pipeline": {
+  "version": "2.0.0",
+  "steps": [
+   "discover+decode",
+   "config+workorder",
+   "normalize",
+   "missing-classify",
+   "numeric+unit+date",
+   "qc+outlier-flag",
+   "dedup",
+   "report+consistency"
+  ]
  },
  "output_contract": {
-  "cleaned_table": [
-   "cleaned_sample.csv"
-  ],
+  "cleaned_table": "cleaned_sample.csv",
   "quality_report": "quality_report.json",
   "anomalies": [
    {
@@ -177,7 +495,9 @@
      1,
      8
     ],
-    "kind": "exact"
+    "kind": "exact",
+    "kept": 1,
+    "differing_fields": []
    },
    {
     "type": "duplicate",
@@ -186,18 +506,9 @@
      2,
      9
     ],
-    "kind": "near"
-   },
-   {
-    "type": "unit_converted",
-    "table": "sample",
-    "row": 5,
-    "field": "value",
-    "original_value": 0.017,
-    "original_unit": "g/L",
-    "converted_value": 17.0,
-    "converted_unit": "mg/L",
-    "factor": 1000.0
+    "kind": "near",
+    "kept": 2,
+    "differing_fields": []
    },
    {
     "type": "missing",
@@ -249,9 +560,7 @@
   "field_rules": "field_rules.json",
   "run_log": "run_log.json"
  },
- "cleaned_table": [
-  "cleaned_sample.csv"
- ],
+ "cleaned_table": "cleaned_sample.csv",
  "quality_report": "quality_report.json",
  "field_rules": "field_rules.json",
  "run_log": "run_log.json",
@@ -265,21 +574,87 @@
     "ok": true
    },
    {
+    "check": "sample.row_accounting",
+    "report": 11,
+    "recomputed": 11,
+    "ok": true
+   },
+   {
     "check": "sample.n_missing_total",
     "report": 4,
     "recomputed": 4,
     "ok": true
+   },
+   {
+    "check": "sample.sample_id.n_missing",
+    "report": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "check": "sample.analyte.n_missing",
+    "report": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "check": "sample.value.n_missing",
+    "report": 4,
+    "recomputed": 4,
+    "ok": true
+   },
+   {
+    "check": "sample.unit.n_missing",
+    "report": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "check": "sample.measured_at.n_missing",
+    "report": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "check": "sample.batch.n_missing",
+    "report": 0,
+    "recomputed": 0,
+    "ok": true
+   },
+   {
+    "check": "sample.n_conversions",
+    "report": 1,
+    "recomputed": 1,
+    "ok": true
+   },
+   {
+    "check": "reversible:sample:value:6",
+    "ok": true
    }
-  ]
+  ],
+  "n_checks": 11
  },
  "artifacts": {
   "cleaned_tables": [
    "cleaned_sample.csv"
   ],
+  "raw_snapshots": [
+   "raw_snapshot_sample.csv"
+  ],
   "quality_report_path": "quality_report.json",
+  "quality_report_md_path": "quality_report.md",
   "field_rules_path": "field_rules.json",
   "run_log_path": "run_log.json",
+  "issues_path": "issues.csv",
+  "duplicate_log_path": "duplicate_log.csv",
+  "conversion_log_path": "conversion_log.csv",
   "script_path": "scripts/clean.py"
  },
- "_note": "示意输出：来自 examples/mini_case 的最小示例，不是平台正式案例的结果"
+ "meta": {
+  "version": "2.0.0",
+  "generated_at": "2026-12-21T19:06:21",
+  "elapsed_s": 0.03,
+  "work_dir": "D:/Tmp/dc-w",
+  "workorder_copies": []
+ }
 }
