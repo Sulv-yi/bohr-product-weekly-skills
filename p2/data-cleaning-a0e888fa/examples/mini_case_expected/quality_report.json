@@ -1,13 +1,17 @@
 {
  "case_id": "mini-case-001",
- "generated_at": "2026-12-14T17:09:58",
+ "generated_at": "2026-12-21T19:06:21",
  "summary": {
   "n_tables": 1,
   "n_rows_input": 11,
   "n_rows_kept": 9,
   "n_duplicates": 2,
   "n_conversions": 1,
-  "n_fields": 6
+  "n_fields": 6,
+  "n_issues": 20,
+  "n_missing_cells": 4,
+  "n_outliers_flagged": 1,
+  "n_cross_table_orphans": 0
  },
  "per_field": {
   "sample": {
@@ -46,7 +50,9 @@
      "n_missing": 0,
      "missing_rate": 0.0,
      "kind": "text",
-     "flag_counts": {}
+     "flag_counts": {
+      "unit_normalized": 1
+     }
     },
     "measured_at": {
      "n": 9,
@@ -69,12 +75,33 @@
    }
   }
  },
+ "issues_by_flag": {
+  "date_normalized|measured_at": 9,
+  "missing:sentinel|value": 1,
+  "missing:not_measured|value": 1,
+  "missing:below_detection|value": 1,
+  "unit_converted|value": 1,
+  "ambiguous_date|measured_at": 1,
+  "unit_normalized|unit": 1,
+  "missing:blank|value": 1,
+  "out_of_range_high|value": 1,
+  "unparsed_date|measured_at": 1,
+  "duplicate_exact|sample_id": 1,
+  "duplicate_near|sample_id": 1
+ },
  "anomaly_counts": {
   "duplicate": 2,
-  "unit_converted": 1,
   "missing": 4,
   "out_of_range_high": 1,
   "ambiguous_date": 1,
   "unparsed_date": 1
+ },
+ "key_columns": {
+  "sample": [
+   "sample_id"
+  ]
+ },
+ "metric_rules_applied": {
+  "sample": false
  }
 }
