@@ -1,0 +1,3 @@
+table,key,rows,kept_row,kind,differing_fields,differing_values
+sample,s-001,"1,8",1,exact,,[]
+sample,s-002,"2,9",2,near,,[]
