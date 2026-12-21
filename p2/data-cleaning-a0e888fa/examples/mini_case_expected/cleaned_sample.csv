@@ -1,10 +1,10 @@
-sample_id,analyte,value,unit,measured_at,batch,_row_id
-S-001,glucose,12.5,mg/L,2026-12-01,B1,1
-S-002,glucose,15.2,mg/L,2026-12-02,B1,2
-S-003,glucose,,mg/L,2026-12-03,B1,3
-S-004,glucose,,mg/L,2026-12-04,B2,4
-S-005,glucose,,mg/L,2026-12-05,B2,5
-S-006,glucose,17.0,g/L,2026-12-01,B2,6
-S-007,glucose,,mg/L,2026-12-07,B2,7
-S-008,glucose,850.0,mg/L,2026-12-08,B3,10
-S-009,glucose,14.1,mg/L,not a date,B3,11
+sample_id,analyte,value,unit,measured_at,batch,_row_id,_flags
+S-001,glucose,12.5,mg/L,2026-12-01,B1,1,measured_at:date_normalized
+S-002,glucose,15.2,mg/L,2026-12-02,B1,2,measured_at:date_normalized
+S-003,glucose,,mg/L,2026-12-03,B1,3,value:missing:sentinel;measured_at:date_normalized
+S-004,glucose,,mg/L,2026-12-04,B2,4,value:missing:not_measured;measured_at:date_normalized
+S-005,glucose,,mg/L,2026-12-05,B2,5,value:missing:below_detection;measured_at:date_normalized
+S-006,glucose,17,mg/L,2020-12-01,B2,6,value:unit_converted;measured_at:ambiguous_date;measured_at:date_normalized;unit:unit_normalized
+S-007,glucose,,mg/L,2026-12-07,B2,7,value:missing:blank;measured_at:date_normalized
+S-008,glucose,850,mg/L,2026-12-08,B3,10,value:out_of_range_high
+S-009,glucose,14.1,mg/L,not a date,B3,11,measured_at:unparsed_date
