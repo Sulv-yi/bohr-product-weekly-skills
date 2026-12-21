@@ -1,0 +1,21 @@
+table,row_id,field,flag,action,rule
+sample,1,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,2,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,3,value,missing:sentinel,kept_empty,missing_tokens
+sample,3,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,4,value,missing:not_measured,kept_empty,missing_tokens
+sample,4,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,5,value,missing:below_detection,kept_empty,missing_tokens
+sample,5,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,6,value,unit_converted,multiply_by_1000,g/L -> mg/L
+sample,6,measured_at,ambiguous_date,parsed,DD-MM-YYYY(ambiguous)
+sample,6,measured_at,date_normalized,ISO8601,DD-MM-YYYY(ambiguous)
+sample,6,unit,unit_normalized,set_to_output_unit,g/L -> mg/L
+sample,7,value,missing:blank,kept_empty,missing_tokens
+sample,7,measured_at,date_normalized,ISO8601,YYYY年MM月DD日
+sample,8,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,9,measured_at,date_normalized,ISO8601,YYYY-MM-DD
+sample,10,value,out_of_range_high,flagged_kept,max=500
+sample,11,measured_at,unparsed_date,kept_raw,-
+sample,8,sample_id,duplicate_exact,dropped_kept_row_1,key=sample_id
+sample,9,sample_id,duplicate_near,dropped_kept_row_2,key=sample_id
