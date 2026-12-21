@@ -25,10 +25,35 @@
     "type": "category"
    }
   },
+  "metrics": {},
+  "metric_column": null,
   "key": [
    "sample_id"
   ],
-  "workorder": null,
-  "dictionary": null
+  "sentinels": [],
+  "missing_tokens": {},
+  "date_format": null
+ },
+ "sources": [
+  "dictionary.json"
+ ],
+ "config_files": [
+  {
+   "file": "dictionary.json",
+   "kind": "json",
+   "notes": []
+  }
+ ],
+ "workorder_file": null,
+ "workorder_requirements": {
+  "has_workorder": false,
+  "output_files": [],
+  "no_impute": null,
+  "dedup": null,
+  "keep": null,
+  "target_units": [],
+  "sentinels": [],
+  "key": null,
+  "flags": []
  }
 }
