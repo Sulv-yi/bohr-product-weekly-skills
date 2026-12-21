@@ -1,0 +1,9 @@
+{
+ "suite": "scientific-data-cleaning synthetic selftest v2",
+ "n_cases": 6,
+ "n_assertions": 105,
+ "n_passed": 105,
+ "n_failed": 0,
+ "fails": [],
+ "note": "仅验证本地合成案例（A mini_case / B per-metric 长表+md 字典+工单 / C GBK+xlsx+YAML+跨表 / D 无主键长表 / E 边界格式故障 / F 无 case.json），不代表官方固定案例结果"
+}
