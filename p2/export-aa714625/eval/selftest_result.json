@@ -1,4119 +1,442 @@
 {
-  "schema_version": 1,
-  "evaluator": "eval/selftest.py",
-  "exporter": "scripts/export_artwork.py",
-  "invocation": "python3 scripts/export_artwork.py <requirements.json> <figure_script.py> <output_dir>",
-  "runtime_artifacts": "created in an automatically removed temporary directory outside the package",
-  "exit_codes": {
-    "0": "all evaluator checks passed",
-    "1": "evaluator setup/report failure",
-    "2": "one or more evaluator checks failed"
-  },
-  "created_utc": "2026-12-16T08:01:48.202569+00:00",
-  "cases": [
+  "suite": "synthetic official-entry regression",
+  "synthetic_only": true,
+  "official_cases_used": false,
+  "generated_utc": "2026-12-21T09:28:34Z",
+  "cases_total": 10,
+  "cases_passed": 10,
+  "assertions_total": 85,
+  "assertions_passed": 85,
+  "results": [
     {
-      "name": "tiff_rgb_lzw_exact_mm_dpi_min_line_font_size_and_file_limit",
-      "case_id": "tiff-rgb-lzw-complete",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "tiff_cmyk",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.31,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "tiff-rgb-lzw-complete",
-          "measured": "tiff-rgb-lzw-complete",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
+          "name": "actual_cmyk",
           "pass": true
         },
         {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
+          "name": "actual_dpi",
           "pass": true
         },
         {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "rgb_lzw.tif",
-            "bytes": 91814,
-            "sha256": "7d9ca81b3f33b1ba20a0b720c4ac23a8a8034b7ea774eb51a543b1984a9da0cc"
-          },
-          "measured": {
-            "path": "rgb_lzw.tif",
-            "bytes": 91814,
-            "sha256": "7d9ca81b3f33b1ba20a0b720c4ac23a8a8034b7ea774eb51a543b1984a9da0cc"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "rgb_lzw.tif",
-            "bytes": 91814,
-            "sha256": "7d9ca81b3f33b1ba20a0b720c4ac23a8a8034b7ea774eb51a543b1984a9da0cc"
-          },
-          "measured": {
-            "file_name": "rgb_lzw.tif",
-            "bytes": 91814,
-            "sha256": "7d9ca81b3f33b1ba20a0b720c4ac23a8a8034b7ea774eb51a543b1984a9da0cc"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 91814,
-          "pass": true
-        },
-        {
-          "name": "independent_pillow_tiff_decode",
-          "required": "readable TIFF",
-          "measured": "TIFF",
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_pixels",
-          "required": [
-            1063,
-            709
-          ],
-          "measured": [
-            1063,
-            709
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_dpi",
-          "required": [
-            300,
-            300
-          ],
-          "measured": [
-            300.0,
-            300.0
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_physical_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.044333
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.028667
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_color_and_alpha_mode",
-          "required": [
-            "RGB"
-          ],
-          "measured": "RGB",
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_compression_tag",
-          "required": [
-            5
-          ],
-          "measured": 5,
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 41.536341,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.5,
-          "measured": 0.5,
-          "pass": true
-        },
-        {
-          "name": "tiff_line_width_claim_is_honest_artist_evidence",
-          "required": "figure-artist source plus raster-measurement limitation",
-          "measured": {
-            "source": "figure_artists_after_adjustment_before_export",
-            "limitation_recorded": true
-          },
-          "pass": true
-        },
-        {
-          "name": "minimum_font_size_requirement_is_checked",
-          "required": 7.0,
-          "measured": {
-            "required": 7.0,
-            "measured": {
-              "source": "figure_text_artists_after_adjustment_before_export",
-              "minimum_pt": 7.0,
-              "maximum_pt": 10.0,
-              "text_artist_count": 22,
-              "artists_adjusted": 0
-            },
-            "pass": true
-          },
+          "name": "actual_lzw",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "pixels": true,
-          "dpi": true,
-          "width": true,
-          "height": true,
-          "color_mode": true,
-          "compression": true,
-          "transparency": true,
-          "min_line_width": true,
-          "min_font_size": true,
-          "max_file_size": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 2,
-        "export_method": "FigureCanvasAgg RGBA rendering followed by Pillow TIFF encoding",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            1063,
-            709
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 41.536341,
-          "content_bbox_pixels": [
-            12,
-            13,
-            1052,
-            695
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "rgb_lzw.tif",
-          "bytes": 91814,
-          "sha256": "7d9ca81b3f33b1ba20a0b720c4ac23a8a8034b7ea774eb51a543b1984a9da0cc"
-        },
-        "tiff": {
-          "format": "TIFF",
-          "mode": "RGB",
-          "bands": [
-            "R",
-            "G",
-            "B"
-          ],
-          "pixels": [
-            1063,
-            709
-          ],
-          "dpi": [
-            300.0,
-            300.0
-          ],
-          "compression_tag": 5,
-          "resolution_unit": 2,
-          "alpha_extrema": null
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            1063,
-            709
-          ],
-          "grayscale_stddev": 41.536341
-        }
-      },
-      "assertion_summary": {
-        "total": 29,
-        "passed": 29,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "tiff_cmyk_deflate",
-      "case_id": "tiff-cmyk-deflate",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "pdf_embed",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.27,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "tiff-cmyk-deflate",
-          "measured": "tiff-cmyk-deflate",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 17,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "cmyk_deflate.tiff",
-            "bytes": 85634,
-            "sha256": "e03d9de7a81d995458803da03a41e542ca0359baa5916da70ad7b880232f627c"
-          },
-          "measured": {
-            "path": "cmyk_deflate.tiff",
-            "bytes": 85634,
-            "sha256": "e03d9de7a81d995458803da03a41e542ca0359baa5916da70ad7b880232f627c"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "cmyk_deflate.tiff",
-            "bytes": 85634,
-            "sha256": "e03d9de7a81d995458803da03a41e542ca0359baa5916da70ad7b880232f627c"
-          },
-          "measured": {
-            "file_name": "cmyk_deflate.tiff",
-            "bytes": 85634,
-            "sha256": "e03d9de7a81d995458803da03a41e542ca0359baa5916da70ad7b880232f627c"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 85634,
-          "pass": true
-        },
-        {
-          "name": "independent_pillow_tiff_decode",
-          "required": "readable TIFF",
-          "measured": "TIFF",
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_pixels",
-          "required": [
-            1063,
-            709
-          ],
-          "measured": [
-            1063,
-            709
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_dpi",
-          "required": [
-            300,
-            300
-          ],
-          "measured": [
-            300.0,
-            300.0
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_physical_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.044333
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.028667
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_color_and_alpha_mode",
-          "required": [
-            "CMYK"
-          ],
-          "measured": "CMYK",
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_compression_tag",
-          "required": [
-            8,
-            32946
-          ],
-          "measured": 8,
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 41.536341,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.5,
-          "measured": 0.5,
-          "pass": true
-        },
-        {
-          "name": "tiff_line_width_claim_is_honest_artist_evidence",
-          "required": "figure-artist source plus raster-measurement limitation",
-          "measured": {
-            "source": "figure_artists_after_adjustment_before_export",
-            "limitation_recorded": true
-          },
+          "name": "single_page",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "pixels": true,
-          "dpi": true,
-          "width": true,
-          "height": true,
-          "color_mode": true,
-          "compression": true,
-          "transparency": true,
-          "min_line_width": true,
-          "max_file_size": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 2,
-        "export_method": "FigureCanvasAgg RGBA rendering followed by Pillow TIFF encoding",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            1063,
-            709
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 41.536341,
-          "content_bbox_pixels": [
-            12,
-            13,
-            1052,
-            695
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "cmyk_deflate.tiff",
-          "bytes": 85634,
-          "sha256": "e03d9de7a81d995458803da03a41e542ca0359baa5916da70ad7b880232f627c"
-        },
-        "tiff": {
-          "format": "TIFF",
-          "mode": "CMYK",
-          "bands": [
-            "C",
-            "M",
-            "Y",
-            "K"
-          ],
-          "pixels": [
-            1063,
-            709
-          ],
-          "dpi": [
-            300.0,
-            300.0
-          ],
-          "compression_tag": 8,
-          "resolution_unit": 2,
-          "alpha_extrema": null
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            1063,
-            709
-          ],
-          "grayscale_stddev": 41.536341
-        }
-      },
-      "assertion_summary": {
-        "total": 28,
-        "passed": 28,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "tiff_grayscale_uncompressed_inch_nested_aliases_and_contract",
-      "case_id": "gray-nested-inch-001",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "eps_outline",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.02,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "gray-nested-inch-001",
-          "measured": "gray-nested-inch-001",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "output_contract_preserved_verbatim",
-          "required": {
-            "file_name": "gray_nested.tif",
-            "file_format": "tif",
-            "physical_size": {
-              "width": 3.5,
-              "height": 2.25,
-              "units": "inch"
-            },
-            "resolution_dpi": 300,
-            "colour_space": {
-              "name": "DeviceGray"
-            },
-            "compression_type": {
-              "method": "uncompressed"
-            },
-            "minimum_stroke_width": {
-              "value": 0.18,
-              "unit": "mm"
-            },
-            "font": {
-              "family": "DejaVu Sans"
-            },
-            "max_file_size": {
-              "value": 20,
-              "unit": "MB"
-            },
-            "flatten_transparency": true,
-            "delivery_id": "delivery-gray-001",
-            "role": "final_artwork"
-          },
-          "measured": {
-            "file_name": "gray_nested.tif",
-            "file_format": "tif",
-            "physical_size": {
-              "width": 3.5,
-              "height": 2.25,
-              "units": "inch"
-            },
-            "resolution_dpi": 300,
-            "colour_space": {
-              "name": "DeviceGray"
-            },
-            "compression_type": {
-              "method": "uncompressed"
-            },
-            "minimum_stroke_width": {
-              "value": 0.18,
-              "unit": "mm"
-            },
-            "font": {
-              "family": "DejaVu Sans"
-            },
-            "max_file_size": {
-              "value": 20,
-              "unit": "MB"
-            },
-            "flatten_transparency": true,
-            "delivery_id": "delivery-gray-001",
-            "role": "final_artwork"
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "output_contract_fields_promoted_verbatim",
-          "required": "every contract key/value retained at result top level",
-          "measured": {
-            "file_name": "gray_nested.tif",
-            "file_format": "tif",
-            "physical_size": {
-              "width": 3.5,
-              "height": 2.25,
-              "units": "inch"
-            },
-            "resolution_dpi": 300,
-            "colour_space": {
-              "name": "DeviceGray"
-            },
-            "compression_type": {
-              "method": "uncompressed"
-            },
-            "minimum_stroke_width": {
-              "value": 0.18,
-              "unit": "mm"
-            },
-            "font": {
-              "family": "DejaVu Sans"
-            },
-            "max_file_size": {
-              "value": 20,
-              "unit": "MB"
-            },
-            "flatten_transparency": true,
-            "delivery_id": "delivery-gray-001",
-            "role": "final_artwork"
-          },
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 17,
-            "malformed_checks": []
-          },
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
-          "pass": true
-        },
-        {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "gray_nested.tif",
-            "bytes": 708924,
-            "sha256": "c832cff0b14052aa538f85c54c783b31e552f7471d63ba675401257e6d37c04d"
-          },
-          "measured": {
-            "path": "gray_nested.tif",
-            "bytes": 708924,
-            "sha256": "c832cff0b14052aa538f85c54c783b31e552f7471d63ba675401257e6d37c04d"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "gray_nested.tif",
-            "bytes": 708924,
-            "sha256": "c832cff0b14052aa538f85c54c783b31e552f7471d63ba675401257e6d37c04d"
-          },
-          "measured": {
-            "file_name": "gray_nested.tif",
-            "bytes": 708924,
-            "sha256": "c832cff0b14052aa538f85c54c783b31e552f7471d63ba675401257e6d37c04d"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 708924,
-          "pass": true
-        },
-        {
-          "name": "independent_pillow_tiff_decode",
-          "required": "readable TIFF",
-          "measured": "TIFF",
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_pixels",
-          "required": [
-            1050,
-            675
-          ],
-          "measured": [
-            1050,
-            675
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_dpi",
-          "required": [
-            300,
-            300
-          ],
-          "measured": [
-            300.0,
-            300.0
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_physical_mm",
-          "required": {
-            "width_mm": 88.9,
-            "height_mm": 57.15,
-            "tolerance_mm": 0.044333
-          },
-          "measured": {
-            "width_mm": 88.9,
-            "height_mm": 57.15
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_color_and_alpha_mode",
-          "required": [
-            "L"
-          ],
-          "measured": "L",
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_compression_tag",
-          "required": [
-            1
-          ],
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 42.396137,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.510236,
-          "measured": 0.510236,
-          "pass": true
-        },
-        {
-          "name": "tiff_line_width_claim_is_honest_artist_evidence",
-          "required": "figure-artist source plus raster-measurement limitation",
-          "measured": {
-            "source": "figure_artists_after_adjustment_before_export",
-            "limitation_recorded": true
-          },
+          "name": "eps_no_fonts",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "pixels": true,
-          "dpi": true,
-          "width": true,
-          "height": true,
-          "color_mode": true,
-          "compression": true,
-          "transparency": true,
-          "min_line_width": true,
-          "max_file_size": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 1,
-        "export_method": "FigureCanvasAgg RGBA rendering followed by Pillow TIFF encoding",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            1050,
-            675
-          ],
-          "mode": "L",
-          "grayscale_stddev": 42.396137,
-          "content_bbox_pixels": [
-            12,
-            13,
-            1039,
-            661
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "gray_nested.tif",
-          "bytes": 708924,
-          "sha256": "c832cff0b14052aa538f85c54c783b31e552f7471d63ba675401257e6d37c04d"
-        },
-        "tiff": {
-          "format": "TIFF",
-          "mode": "L",
-          "bands": [
-            "L"
-          ],
-          "pixels": [
-            1050,
-            675
-          ],
-          "dpi": [
-            300.0,
-            300.0
-          ],
-          "compression_tag": 1,
-          "resolution_unit": 2,
-          "alpha_extrema": null
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "L",
-          "pixels": [
-            1050,
-            675
-          ],
-          "grayscale_stddev": 42.396137
-        }
-      },
-      "assertion_summary": {
-        "total": 30,
-        "passed": 30,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "tiff_transparent_rgba",
-      "case_id": "tiff-transparent-rgba",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "pdf_outline",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.19,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "tiff-transparent-rgba",
-          "measured": "tiff-transparent-rgba",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 17,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
+          "name": "single_page",
           "pass": true
         },
         {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "transparent_rgba.tif",
-            "bytes": 75220,
-            "sha256": "27b63a88bd6f29ea6ab80384c9d3de7f59ab0be17c489de38b2fe2e8a6949499"
-          },
-          "measured": {
-            "path": "transparent_rgba.tif",
-            "bytes": 75220,
-            "sha256": "27b63a88bd6f29ea6ab80384c9d3de7f59ab0be17c489de38b2fe2e8a6949499"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "transparent_rgba.tif",
-            "bytes": 75220,
-            "sha256": "27b63a88bd6f29ea6ab80384c9d3de7f59ab0be17c489de38b2fe2e8a6949499"
-          },
-          "measured": {
-            "file_name": "transparent_rgba.tif",
-            "bytes": 75220,
-            "sha256": "27b63a88bd6f29ea6ab80384c9d3de7f59ab0be17c489de38b2fe2e8a6949499"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 75220,
-          "pass": true
-        },
-        {
-          "name": "independent_pillow_tiff_decode",
-          "required": "readable TIFF",
-          "measured": "TIFF",
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_pixels",
-          "required": [
-            1063,
-            709
-          ],
-          "measured": [
-            1063,
-            709
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_dpi",
-          "required": [
-            300,
-            300
-          ],
-          "measured": [
-            300.0,
-            300.0
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_physical_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.044333
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.028667
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_color_and_alpha_mode",
-          "required": [
-            "RGBA"
-          ],
-          "measured": "RGBA",
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_compression_tag",
-          "required": [
-            8,
-            32946
-          ],
-          "measured": 8,
-          "pass": true
-        },
-        {
-          "name": "independent_actual_tiff_transparency",
-          "required": "alpha minimum < 255",
-          "measured": [
-            0,
-            255
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 40.580841,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.5,
-          "measured": 0.5,
-          "pass": true
-        },
-        {
-          "name": "tiff_line_width_claim_is_honest_artist_evidence",
-          "required": "figure-artist source plus raster-measurement limitation",
-          "measured": {
-            "source": "figure_artists_after_adjustment_before_export",
-            "limitation_recorded": true
-          },
+          "name": "no_font_objects",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "pixels": true,
-          "dpi": true,
-          "width": true,
-          "height": true,
-          "color_mode": true,
-          "compression": true,
-          "transparency": true,
-          "min_line_width": true,
-          "max_file_size": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 1,
-        "export_method": "FigureCanvasAgg RGBA rendering followed by Pillow TIFF encoding",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            1063,
-            709
-          ],
-          "mode": "RGBA",
-          "grayscale_stddev": 40.580841,
-          "content_bbox_pixels": [
-            12,
-            13,
-            1052,
-            695
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "transparent_rgba.tif",
-          "bytes": 75220,
-          "sha256": "27b63a88bd6f29ea6ab80384c9d3de7f59ab0be17c489de38b2fe2e8a6949499"
-        },
-        "tiff": {
-          "format": "TIFF",
-          "mode": "RGBA",
-          "bands": [
-            "R",
-            "G",
-            "B",
-            "A"
-          ],
-          "pixels": [
-            1063,
-            709
-          ],
-          "dpi": [
-            300.0,
-            300.0
-          ],
-          "compression_tag": 8,
-          "resolution_unit": 2,
-          "alpha_extrema": [
-            0,
-            255
-          ]
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGBA",
-          "pixels": [
-            1063,
-            709
-          ],
-          "grayscale_stddev": 40.580841
-        }
-      },
-      "assertion_summary": {
-        "total": 29,
-        "passed": 29,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "pdf_rgb_type42_embedded",
-      "case_id": "pdf-rgb-type42",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "eps_embed",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.96,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "pdf-rgb-type42",
-          "measured": "pdf-rgb-type42",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 19,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "rgb_type42.pdf",
-            "bytes": 14388,
-            "sha256": "8f982f8c3cc007c62f75c293c3a30d1740a67c387156a2e4104b9f340b81e5fc"
-          },
-          "measured": {
-            "path": "rgb_type42.pdf",
-            "bytes": 14388,
-            "sha256": "8f982f8c3cc007c62f75c293c3a30d1740a67c387156a2e4104b9f340b81e5fc"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "rgb_type42.pdf",
-            "bytes": 14388,
-            "sha256": "8f982f8c3cc007c62f75c293c3a30d1740a67c387156a2e4104b9f340b81e5fc"
-          },
-          "measured": {
-            "file_name": "rgb_type42.pdf",
-            "bytes": 14388,
-            "sha256": "8f982f8c3cc007c62f75c293c3a30d1740a67c387156a2e4104b9f340b81e5fc"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 14388,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_readable",
-          "required": 0,
-          "measured": 0,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_one_page",
-          "required": 1,
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_page_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.02
-          },
-          "measured": {
-            "width_mm": 89.999961,
-            "height_mm": 60.000092
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_final_color_spaces",
-          "required": "RGB",
-          "measured": [
-            "DeviceGray",
-            "DeviceRGB"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_found",
-          "required": "at least one final PDF font",
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_embedded",
-          "required": true,
-          "measured": [
-            true
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_type42_truetype",
-          "required": "all fonts TrueType/CID TrueType",
-          "measured": [
-            "CID TrueType"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 40.812381,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.5,
-          "measured": 0.5,
+          "name": "eps_embedded_type42",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "min_line_width": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            426,
-            284
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 40.812381,
-          "content_bbox_pixels": [
-            4,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "rgb_type42.pdf",
-          "bytes": 14388,
-          "sha256": "8f982f8c3cc007c62f75c293c3a30d1740a67c387156a2e4104b9f340b81e5fc"
-        },
-        "pdfinfo": {
-          "returncode": 0,
-          "width_pt": 255.118,
-          "height_pt": 170.079,
-          "width_mm": 89.999961,
-          "height_mm": 60.000092,
-          "pages": 1
-        },
-        "pdf_color_spaces": [
-          "DeviceGray",
-          "DeviceRGB"
-        ],
-        "pdf_fonts": [
-          {
-            "name": "BMQQDV+DejaVuSans",
-            "type": "CID TrueType",
-            "embedded": true
-          }
-        ],
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            426,
-            284
-          ],
-          "grayscale_stddev": 40.812381
-        }
-      },
-      "assertion_summary": {
-        "total": 28,
-        "passed": 28,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "pdf_cmyk",
-      "case_id": "pdf-cmyk-type42",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "tiff_gray",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.02,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "pdf-cmyk-type42",
-          "measured": "pdf-cmyk-type42",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
+          "name": "actual_grayscale",
           "pass": true
         },
         {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "cmyk_type42.pdf",
-            "bytes": 13944,
-            "sha256": "76b9adb250d84119ee59d835a442340ea62048872ab1a9e1a6609c6887ea59b6"
-          },
-          "measured": {
-            "path": "cmyk_type42.pdf",
-            "bytes": 13944,
-            "sha256": "76b9adb250d84119ee59d835a442340ea62048872ab1a9e1a6609c6887ea59b6"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "cmyk_type42.pdf",
-            "bytes": 13944,
-            "sha256": "76b9adb250d84119ee59d835a442340ea62048872ab1a9e1a6609c6887ea59b6"
-          },
-          "measured": {
-            "file_name": "cmyk_type42.pdf",
-            "bytes": 13944,
-            "sha256": "76b9adb250d84119ee59d835a442340ea62048872ab1a9e1a6609c6887ea59b6"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 13944,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_readable",
-          "required": 0,
-          "measured": 0,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_one_page",
-          "required": 1,
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_page_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.02
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.000444
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_final_color_spaces",
-          "required": "CMYK",
-          "measured": [
-            "DeviceCMYK",
-            "DeviceGray"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_found",
-          "required": "at least one final PDF font",
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_embedded",
-          "required": true,
-          "measured": [
-            true
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_type42_truetype",
-          "required": "all fonts TrueType/CID TrueType",
-          "measured": [
-            "CID TrueType"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 40.268921,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
+          "name": "reported_grayscale",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export plus Ghostscript conversion",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            426,
-            284
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 40.268921,
-          "content_bbox_pixels": [
-            4,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "cmyk_type42.pdf",
-          "bytes": 13944,
-          "sha256": "76b9adb250d84119ee59d835a442340ea62048872ab1a9e1a6609c6887ea59b6"
-        },
-        "pdfinfo": {
-          "returncode": 0,
-          "width_pt": 255.12,
-          "height_pt": 170.08,
-          "width_mm": 90.000667,
-          "height_mm": 60.000444,
-          "pages": 1
-        },
-        "pdf_color_spaces": [
-          "DeviceCMYK",
-          "DeviceGray"
-        ],
-        "pdf_fonts": [
-          {
-            "name": "FJTBAO+DejaVuSans",
-            "type": "CID TrueType",
-            "embedded": true
-          }
-        ],
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            426,
-            284
-          ],
-          "grayscale_stddev": 40.268921
-        }
-      },
-      "assertion_summary": {
-        "total": 27,
-        "passed": 27,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "pdf_gray",
-      "case_id": "pdf-gray-type42",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "height_cap",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.26,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "pdf-gray-type42",
-          "measured": "pdf-gray-type42",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
+          "name": "single_page",
           "pass": true
         },
         {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "gray_type42.pdf",
-            "bytes": 13918,
-            "sha256": "31fd85e5f798af8b2d0bca615d72b96d510ba51d0000cab66aee461787656773"
-          },
-          "measured": {
-            "path": "gray_type42.pdf",
-            "bytes": 13918,
-            "sha256": "31fd85e5f798af8b2d0bca615d72b96d510ba51d0000cab66aee461787656773"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "gray_type42.pdf",
-            "bytes": 13918,
-            "sha256": "31fd85e5f798af8b2d0bca615d72b96d510ba51d0000cab66aee461787656773"
-          },
-          "measured": {
-            "file_name": "gray_type42.pdf",
-            "bytes": 13918,
-            "sha256": "31fd85e5f798af8b2d0bca615d72b96d510ba51d0000cab66aee461787656773"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 13918,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_readable",
-          "required": 0,
-          "measured": 0,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_one_page",
-          "required": 1,
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_page_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.02
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.000444
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_final_color_spaces",
-          "required": "grayscale",
-          "measured": [
-            "DeviceGray"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_found",
-          "required": "at least one final PDF font",
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_embedded",
-          "required": true,
-          "measured": [
-            true
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_type42_truetype",
-          "required": "all fonts TrueType/CID TrueType",
-          "measured": [
-            "CID TrueType"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 39.949073,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
+          "name": "height_cap_actual",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export plus Ghostscript conversion",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            426,
-            284
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 39.949073,
-          "content_bbox_pixels": [
-            4,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "gray_type42.pdf",
-          "bytes": 13918,
-          "sha256": "31fd85e5f798af8b2d0bca615d72b96d510ba51d0000cab66aee461787656773"
-        },
-        "pdfinfo": {
-          "returncode": 0,
-          "width_pt": 255.12,
-          "height_pt": 170.08,
-          "width_mm": 90.000667,
-          "height_mm": 60.000444,
-          "pages": 1
-        },
-        "pdf_color_spaces": [
-          "DeviceGray"
-        ],
-        "pdf_fonts": [
-          {
-            "name": "FJTBAO+DejaVuSans",
-            "type": "CID TrueType",
-            "embedded": true
-          }
-        ],
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            426,
-            284
-          ],
-          "grayscale_stddev": 39.949073
-        }
-      },
-      "assertion_summary": {
-        "total": 27,
-        "passed": 27,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "eps_rgb_type42_embedded",
-      "case_id": "eps-rgb-type42",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "rgba_pdf",
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.41,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "eps-rgb-type42",
-          "measured": "eps-rgb-type42",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 19,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "all_checks_pass",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
+          "name": "native_dpi_recorded",
           "pass": true
         },
         {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
+          "name": "alpha_removed",
           "pass": true
         },
         {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "rgb_type42.eps",
-            "bytes": 42036,
-            "sha256": "d5d29334587b877fca308012fc08ee18f0a88c3a3b49d034b7f4f9e44d5d86d9"
-          },
-          "measured": {
-            "path": "rgb_type42.eps",
-            "bytes": 42036,
-            "sha256": "d5d29334587b877fca308012fc08ee18f0a88c3a3b49d034b7f4f9e44d5d86d9"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "rgb_type42.eps",
-            "bytes": 42036,
-            "sha256": "d5d29334587b877fca308012fc08ee18f0a88c3a3b49d034b7f4f9e44d5d86d9"
-          },
-          "measured": {
-            "file_name": "rgb_type42.eps",
-            "bytes": 42036,
-            "sha256": "d5d29334587b877fca308012fc08ee18f0a88c3a3b49d034b7f4f9e44d5d86d9"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 42036,
-          "pass": true
-        },
-        {
-          "name": "independent_eps_header",
-          "required": "%!PS-Adobe ... EPSF",
-          "measured": "%!PS-Adobe-3.0 EPSF-3.0",
-          "pass": true
-        },
-        {
-          "name": "independent_eps_bounding_box_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.25
-          },
-          "measured": {
-            "width_mm": 90.0,
-            "height_mm": 60.0
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_final_color_spaces",
-          "required": "RGB",
-          "measured": [
-            "DeviceRGB",
-            "DeviceGray"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_eps_min_line_width",
-          "required": 0.5,
-          "measured": {
-            "source": "direct final EPS setlinewidth operators",
-            "minimum_pt": 0.5,
-            "stroke_count": 18
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_embedded_font_program",
-          "required": true,
-          "measured": {
-            "font_names": [
-              "DejaVuSans"
-            ],
-            "sfnts_arrays": 1,
-            "type3_charstrings": 1
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_type42",
-          "required": [
-            42
-          ],
-          "measured": [
-            42
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 38.941585,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        },
-        {
-          "name": "preflight_min_line_measurement_meets_requirement",
-          "required": 0.5,
-          "measured": 0.5,
+          "name": "native_and_file_dpi_pass",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "min_line_width": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            425,
-            283
-          ],
-          "mode": "RGBA",
-          "grayscale_stddev": 38.941585,
-          "content_bbox_pixels": [
-            5,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "rgb_type42.eps",
-          "bytes": 42036,
-          "sha256": "d5d29334587b877fca308012fc08ee18f0a88c3a3b49d034b7f4f9e44d5d86d9"
-        },
-        "eps": {
-          "signature": "%!PS-Adobe-3.0 EPSF-3.0",
-          "has_epsf_identifier": true,
-          "font_types": [
-            42
-          ],
-          "font_names": [
-            "DejaVuSans"
-          ],
-          "sfnts_arrays": 1,
-          "type3_charstrings": 1,
-          "bounding_box_pt": [
-            0.0,
-            0.0,
-            255.11811,
-            170.07874
-          ],
-          "width_mm": 90.0,
-          "height_mm": 60.0,
-          "color_spaces": [
-            "DeviceRGB",
-            "DeviceGray"
-          ],
-          "stroke_widths_pt": [
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.5,
-            0.9,
-            0.5,
-            1.0,
-            0.5,
-            0.9
-          ]
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGBA",
-          "pixels": [
-            425,
-            283
-          ],
-          "grayscale_stddev": 38.941585
-        }
-      },
-      "assertion_summary": {
-        "total": 27,
-        "passed": 27,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "eps_cmyk",
-      "case_id": "eps-cmyk-type42",
-      "expected": "success",
-      "expected_exit_code": 0,
+      "case": "lowres_rejected",
+      "expected_exit": 2,
+      "actual_exit": 2,
+      "duration_s": 1.17,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 0,
-          "measured": 0,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "eps-cmyk-type42",
-          "measured": "eps-cmyk-type42",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": true,
-          "measured": true,
+          "name": "artifact_exists",
           "pass": true
         },
         {
-          "name": "expected_result_status",
-          "required": "success",
-          "measured": "success",
+          "name": "low_native_dpi_detected",
           "pass": true
         },
         {
-          "name": "expected_all_pass",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "no_failed_preflight_checks",
-          "required": [],
-          "measured": [],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "cmyk_type42.eps",
-            "bytes": 196726,
-            "sha256": "0c49844ade5f03c82c4af1e668ff23e32e00e4ee199bea190a89654fe1e7a7ff"
-          },
-          "measured": {
-            "path": "cmyk_type42.eps",
-            "bytes": 196726,
-            "sha256": "0c49844ade5f03c82c4af1e668ff23e32e00e4ee199bea190a89654fe1e7a7ff"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "cmyk_type42.eps",
-            "bytes": 196726,
-            "sha256": "0c49844ade5f03c82c4af1e668ff23e32e00e4ee199bea190a89654fe1e7a7ff"
-          },
-          "measured": {
-            "file_name": "cmyk_type42.eps",
-            "bytes": 196726,
-            "sha256": "0c49844ade5f03c82c4af1e668ff23e32e00e4ee199bea190a89654fe1e7a7ff"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 196726,
-          "pass": true
-        },
-        {
-          "name": "independent_eps_header",
-          "required": "%!PS-Adobe ... EPSF",
-          "measured": "%!PS-Adobe-3.0 EPSF-3.0",
-          "pass": true
-        },
-        {
-          "name": "independent_eps_bounding_box_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.25
-          },
-          "measured": {
-            "width_mm": 90.0,
-            "height_mm": 60.0
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_final_color_spaces",
-          "required": "CMYK",
-          "measured": [
-            "DeviceCMYK",
-            "DeviceGray"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_eps_embedded_font_program",
-          "required": true,
-          "measured": {
-            "font_names": [
-              "LSEJGS+DejaVuSans",
-              "SBEUMF+DejaVuSans"
-            ],
-            "sfnts_arrays": 4,
-            "type3_charstrings": 1
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_type42",
-          "required": [
-            42
-          ],
-          "measured": [
-            42
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 35.6907,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
+          "name": "low_native_dpi_fails",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 0,
-        "result_status": "success",
-        "all_pass": true,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export plus Ghostscript conversion",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            425,
-            283
-          ],
-          "mode": "RGBA",
-          "grayscale_stddev": 35.6907,
-          "content_bbox_pixels": [
-            5,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "cmyk_type42.eps",
-          "bytes": 196726,
-          "sha256": "0c49844ade5f03c82c4af1e668ff23e32e00e4ee199bea190a89654fe1e7a7ff"
-        },
-        "eps": {
-          "signature": "%!PS-Adobe-3.0 EPSF-3.0",
-          "has_epsf_identifier": true,
-          "font_types": [
-            42
-          ],
-          "font_names": [
-            "LSEJGS+DejaVuSans",
-            "SBEUMF+DejaVuSans"
-          ],
-          "sfnts_arrays": 4,
-          "type3_charstrings": 1,
-          "bounding_box_pt": [
-            0.0,
-            0.0,
-            255.11811,
-            170.07874
-          ],
-          "width_mm": 90.0,
-          "height_mm": 60.0,
-          "color_spaces": [],
-          "stroke_widths_pt": []
-        },
-        "eps_interpreted": {
-          "color_spaces": [
-            "DeviceCMYK",
-            "DeviceGray"
-          ],
-          "stroke_widths_pt": [
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.5,
-            2.0,
-            2.0,
-            4.5,
-            9.0,
-            3.0,
-            3.0,
-            3.0,
-            3.0,
-            10.0,
-            2.0,
-            4.5,
-            9.0
-          ]
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGBA",
-          "pixels": [
-            425,
-            283
-          ],
-          "grayscale_stddev": 35.6907
-        }
-      },
-      "assertion_summary": {
-        "total": 25,
-        "passed": 25,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     },
     {
-      "name": "expected_failure_tiny_max_file_bytes",
-      "case_id": "expected-tiny-file-limit",
-      "expected": "check_failure",
-      "expected_exit_code": 2,
+      "case": "missing_input",
+      "expected_exit": 1,
+      "actual_exit": 1,
+      "duration_s": 0.74,
       "assertions": [
         {
-          "name": "expected_exporter_exit_code",
-          "required": 2,
-          "measured": 2,
+          "name": "exit_code",
           "pass": true
         },
         {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "status_consistent",
           "pass": true
         },
         {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
+          "name": "file_field",
           "pass": true
         },
         {
-          "name": "case_id_preserved",
-          "required": "expected-tiny-file-limit",
-          "measured": "expected-tiny-file-limit",
+          "name": "boolean_all_pass",
           "pass": true
         },
         {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
+          "name": "check_objects",
           "pass": true
         },
         {
-          "name": "all_pass_equals_all_checks",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_result_status",
-          "required": "partial",
-          "measured": "partial",
-          "pass": true
-        },
-        {
-          "name": "expected_all_pass",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_specific_preflight_failures_only",
-          "required": [
-            "max_file_size"
-          ],
-          "measured": [
-            "max_file_size"
-          ],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "tiny_limit.pdf",
-            "bytes": 14396,
-            "sha256": "f1d0b9636bc86c050692da84ea430ab1c85cd343d876535d71ff5a9472896cc8"
-          },
-          "measured": {
-            "path": "tiny_limit.pdf",
-            "bytes": 14396,
-            "sha256": "f1d0b9636bc86c050692da84ea430ab1c85cd343d876535d71ff5a9472896cc8"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "tiny_limit.pdf",
-            "bytes": 14396,
-            "sha256": "f1d0b9636bc86c050692da84ea430ab1c85cd343d876535d71ff5a9472896cc8"
-          },
-          "measured": {
-            "file_name": "tiny_limit.pdf",
-            "bytes": 14396,
-            "sha256": "f1d0b9636bc86c050692da84ea430ab1c85cd343d876535d71ff5a9472896cc8"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 128,
-          "measured": 14396,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_readable",
-          "required": 0,
-          "measured": 0,
-          "pass": true
-        },
-        {
-          "name": "independent_pdfinfo_one_page",
-          "required": 1,
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_page_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.02
-          },
-          "measured": {
-            "width_mm": 89.999961,
-            "height_mm": 60.000092
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_final_color_spaces",
-          "required": "RGB",
-          "measured": [
-            "DeviceGray",
-            "DeviceRGB"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_found",
-          "required": "at least one final PDF font",
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_fonts_embedded",
-          "required": true,
-          "measured": [
-            true
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_pdf_type42_truetype",
-          "required": "all fonts TrueType/CID TrueType",
-          "measured": [
-            "CID TrueType"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 40.363086,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
+          "name": "honest_error",
           "pass": true
         }
       ],
-      "observed": {
-        "exit_code": 2,
-        "result_status": "partial",
-        "all_pass": false,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "color_mode": true,
-          "transparency": true,
-          "dpi": true,
-          "max_file_size": false,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [
-          "max_file_size"
-        ],
-        "warnings_count": 0,
-        "limitations_count": 0,
-        "export_method": "direct matplotlib vector export",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            426,
-            284
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 40.363086,
-          "content_bbox_pixels": [
-            4,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "tiny_limit.pdf",
-          "bytes": 14396,
-          "sha256": "f1d0b9636bc86c050692da84ea430ab1c85cd343d876535d71ff5a9472896cc8"
-        },
-        "pdfinfo": {
-          "returncode": 0,
-          "width_pt": 255.118,
-          "height_pt": 170.079,
-          "width_mm": 89.999961,
-          "height_mm": 60.000092,
-          "pages": 1
-        },
-        "pdf_color_spaces": [
-          "DeviceGray",
-          "DeviceRGB"
-        ],
-        "pdf_fonts": [
-          {
-            "name": "BMQQDV+DejaVuSans",
-            "type": "CID TrueType",
-            "embedded": true
-          }
-        ],
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            426,
-            284
-          ],
-          "grayscale_stddev": 40.363086
-        }
-      },
-      "assertion_summary": {
-        "total": 27,
-        "passed": 27,
-        "failed": 0
-      },
-      "pass": true
-    },
-    {
-      "name": "expected_failure_eps_preserve_alpha",
-      "case_id": "expected-eps-alpha-failure",
-      "expected": "check_failure",
-      "expected_exit_code": 2,
-      "assertions": [
-        {
-          "name": "expected_exporter_exit_code",
-          "required": 2,
-          "measured": 2,
-          "pass": true
-        },
-        {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "case_id_preserved",
-          "required": "expected-eps-alpha-failure",
-          "measured": "expected-eps-alpha-failure",
-          "pass": true
-        },
-        {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 18,
-            "malformed_checks": []
-          },
-          "pass": true
-        },
-        {
-          "name": "all_pass_equals_all_checks",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_result_status",
-          "required": "partial",
-          "measured": "partial",
-          "pass": true
-        },
-        {
-          "name": "expected_all_pass",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_specific_preflight_failures_only",
-          "required": [
-            "transparency"
-          ],
-          "measured": [
-            "transparency"
-          ],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "alpha_impossible.eps",
-            "bytes": 42479,
-            "sha256": "87f9c091c741c449712a9dd025e03db7d2d600b21fe68b7602847362c62cc131"
-          },
-          "measured": {
-            "path": "alpha_impossible.eps",
-            "bytes": 42479,
-            "sha256": "87f9c091c741c449712a9dd025e03db7d2d600b21fe68b7602847362c62cc131"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "alpha_impossible.eps",
-            "bytes": 42479,
-            "sha256": "87f9c091c741c449712a9dd025e03db7d2d600b21fe68b7602847362c62cc131"
-          },
-          "measured": {
-            "file_name": "alpha_impossible.eps",
-            "bytes": 42479,
-            "sha256": "87f9c091c741c449712a9dd025e03db7d2d600b21fe68b7602847362c62cc131"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 42479,
-          "pass": true
-        },
-        {
-          "name": "independent_eps_header",
-          "required": "%!PS-Adobe ... EPSF",
-          "measured": "%!PS-Adobe-3.0 EPSF-3.0",
-          "pass": true
-        },
-        {
-          "name": "independent_eps_bounding_box_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.25
-          },
-          "measured": {
-            "width_mm": 90.0,
-            "height_mm": 60.0
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_final_color_spaces",
-          "required": "RGB",
-          "measured": [
-            "DeviceRGB",
-            "DeviceGray"
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_eps_embedded_font_program",
-          "required": true,
-          "measured": {
-            "font_names": [
-              "DejaVuSans"
-            ],
-            "sfnts_arrays": 1,
-            "type3_charstrings": 1
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_eps_type42",
-          "required": [
-            42
-          ],
-          "measured": [
-            42
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 35.911529,
-          "pass": true
-        },
-        {
-          "name": "requested_font_resolved",
-          "required": "available requested font",
-          "measured": {
-            "requested": "DejaVu Sans",
-            "resolved": true
-          },
-          "pass": true
-        }
-      ],
-      "observed": {
-        "exit_code": 2,
-        "result_status": "partial",
-        "all_pass": false,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "width": true,
-          "height": true,
-          "vector_content": true,
-          "color_mode": true,
-          "transparency": false,
-          "dpi": true,
-          "max_file_size": true,
-          "font_family": true,
-          "font_embed": true,
-          "fonttype": true,
-          "font_warnings": true,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [
-          "transparency"
-        ],
-        "warnings_count": 0,
-        "limitations_count": 1,
-        "export_method": "direct matplotlib vector export",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            425,
-            283
-          ],
-          "mode": "RGBA",
-          "grayscale_stddev": 35.911529,
-          "content_bbox_pixels": [
-            5,
-            4,
-            421,
-            277
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "alpha_impossible.eps",
-          "bytes": 42479,
-          "sha256": "87f9c091c741c449712a9dd025e03db7d2d600b21fe68b7602847362c62cc131"
-        },
-        "eps": {
-          "signature": "%!PS-Adobe-3.0 EPSF-3.0",
-          "has_epsf_identifier": true,
-          "font_types": [
-            42
-          ],
-          "font_names": [
-            "DejaVuSans"
-          ],
-          "sfnts_arrays": 1,
-          "type3_charstrings": 1,
-          "bounding_box_pt": [
-            0.0,
-            0.0,
-            255.11811,
-            170.07874
-          ],
-          "width_mm": 90.0,
-          "height_mm": 60.0,
-          "color_spaces": [
-            "DeviceRGB",
-            "DeviceGray"
-          ],
-          "stroke_widths_pt": [
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.25,
-            0.2,
-            0.2,
-            0.45,
-            0.9,
-            0.3,
-            1.0,
-            0.2,
-            0.45,
-            0.9
-          ]
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGBA",
-          "pixels": [
-            425,
-            283
-          ],
-          "grayscale_stddev": 35.911529
-        }
-      },
-      "assertion_summary": {
-        "total": 25,
-        "passed": 25,
-        "failed": 0
-      },
-      "pass": true
-    },
-    {
-      "name": "expected_failure_unavailable_font_preflight",
-      "case_id": "expected-unavailable-font-preflight-failure",
-      "expected": "check_failure",
-      "expected_exit_code": 2,
-      "assertions": [
-        {
-          "name": "expected_exporter_exit_code",
-          "required": 2,
-          "measured": 2,
-          "pass": true
-        },
-        {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "case_id_preserved",
-          "required": "expected-unavailable-font-preflight-failure",
-          "measured": "expected-unavailable-font-preflight-failure",
-          "pass": true
-        },
-        {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 16,
-            "malformed_checks": []
-          },
-          "pass": true
-        },
-        {
-          "name": "all_pass_equals_all_checks",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_result_status",
-          "required": "partial",
-          "measured": "partial",
-          "pass": true
-        },
-        {
-          "name": "expected_all_pass",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_specific_preflight_failures_only",
-          "required": [
-            "font_warnings"
-          ],
-          "measured": [
-            "font_warnings"
-          ],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        },
-        {
-          "name": "result_artwork_entry_matches_real_file",
-          "required": {
-            "path": "missing_font.tif",
-            "bytes": 86988,
-            "sha256": "76fd4b5ee05bf89efcc97574bda708686c52439d51c02949ee4940e8d7c1f265"
-          },
-          "measured": {
-            "path": "missing_font.tif",
-            "bytes": 86988,
-            "sha256": "76fd4b5ee05bf89efcc97574bda708686c52439d51c02949ee4940e8d7c1f265"
-          },
-          "pass": true
-        },
-        {
-          "name": "result_preflight_and_preview_entries_exist",
-          "required": [
-            "preflight",
-            "runtime_preview"
-          ],
-          "measured": [
-            "artwork",
-            "preflight",
-            "runtime_preview"
-          ],
-          "pass": true
-        },
-        {
-          "name": "result_preview_existence_claim_true",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_artifact_identity_matches_real_file",
-          "required": {
-            "file_name": "missing_font.tif",
-            "bytes": 86988,
-            "sha256": "76fd4b5ee05bf89efcc97574bda708686c52439d51c02949ee4940e8d7c1f265"
-          },
-          "measured": {
-            "file_name": "missing_font.tif",
-            "bytes": 86988,
-            "sha256": "76fd4b5ee05bf89efcc97574bda708686c52439d51c02949ee4940e8d7c1f265"
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_max_file_bytes",
-          "required": 20971520,
-          "measured": 86988,
-          "pass": true
-        },
-        {
-          "name": "independent_pillow_tiff_decode",
-          "required": "readable TIFF",
-          "measured": "TIFF",
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_pixels",
-          "required": [
-            1063,
-            709
-          ],
-          "measured": [
-            1063,
-            709
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_exact_tiff_dpi",
-          "required": [
-            300,
-            300
-          ],
-          "measured": [
-            300.0,
-            300.0
-          ],
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_physical_mm",
-          "required": {
-            "width_mm": 90.0,
-            "height_mm": 60.0,
-            "tolerance_mm": 0.044333
-          },
-          "measured": {
-            "width_mm": 90.000667,
-            "height_mm": 60.028667
-          },
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_color_and_alpha_mode",
-          "required": [
-            "RGB"
-          ],
-          "measured": "RGB",
-          "pass": true
-        },
-        {
-          "name": "independent_tiff_compression_tag",
-          "required": [
-            5
-          ],
-          "measured": 5,
-          "pass": true
-        },
-        {
-          "name": "independent_preview_decode",
-          "required": "readable PNG",
-          "measured": "PNG",
-          "pass": true
-        },
-        {
-          "name": "independent_preview_not_blank",
-          "required": "grayscale stddev >= 0.05",
-          "measured": 37.444209,
-          "pass": true
-        },
-        {
-          "name": "missing_font_resolution_failed",
-          "required": null,
-          "measured": null,
-          "pass": true
-        },
-        {
-          "name": "missing_font_warning_check_failed",
-          "required": false,
-          "measured": false,
-          "pass": true
-        }
-      ],
-      "observed": {
-        "exit_code": 2,
-        "result_status": "partial",
-        "all_pass": false,
-        "check_pass": {
-          "file_name": true,
-          "format_signature": true,
-          "readable": true,
-          "format": true,
-          "pixels": true,
-          "dpi": true,
-          "width": true,
-          "height": true,
-          "color_mode": true,
-          "compression": true,
-          "transparency": true,
-          "max_file_size": true,
-          "font_warnings": false,
-          "preview_render": true,
-          "not_blank": true,
-          "no_edge_clipping": true
-        },
-        "failing_checks": [
-          "font_warnings"
-        ],
-        "warnings_count": 2,
-        "limitations_count": 0,
-        "export_method": "FigureCanvasAgg RGBA rendering followed by Pillow TIFF encoding",
-        "exporter_preview_evidence": {
-          "rendered": true,
-          "path": "preview.png",
-          "pixels": [
-            1063,
-            709
-          ],
-          "mode": "RGB",
-          "grayscale_stddev": 37.444209,
-          "content_bbox_pixels": [
-            12,
-            13,
-            1052,
-            695
-          ],
-          "blank": false,
-          "possible_edge_clipping": false,
-          "analysis": "decoded final-file preview; non-background mask threshold 12/255; edge contact is heuristic"
-        },
-        "artifact": {
-          "file_name": "missing_font.tif",
-          "bytes": 86988,
-          "sha256": "76fd4b5ee05bf89efcc97574bda708686c52439d51c02949ee4940e8d7c1f265"
-        },
-        "tiff": {
-          "format": "TIFF",
-          "mode": "RGB",
-          "bands": [
-            "R",
-            "G",
-            "B"
-          ],
-          "pixels": [
-            1063,
-            709
-          ],
-          "dpi": [
-            300.0,
-            300.0
-          ],
-          "compression_tag": 5,
-          "resolution_unit": 2,
-          "alpha_extrema": null
-        },
-        "preview": {
-          "format": "PNG",
-          "mode": "RGB",
-          "pixels": [
-            1063,
-            709
-          ],
-          "grayscale_stddev": 37.444209
-        }
-      },
-      "assertion_summary": {
-        "total": 27,
-        "passed": 27,
-        "failed": 0
-      },
-      "pass": true
-    },
-    {
-      "name": "expected_setup_failure_exit_1",
-      "case_id": "expected-setup-exit-one",
-      "expected": "setup_failure",
-      "expected_exit_code": 1,
-      "assertions": [
-        {
-          "name": "expected_exporter_exit_code",
-          "required": 1,
-          "measured": 1,
-          "pass": true
-        },
-        {
-          "name": "result_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "preflight_json_exists_and_parses",
-          "required": true,
-          "measured": true,
-          "pass": true
-        },
-        {
-          "name": "case_id_preserved",
-          "required": "expected-setup-exit-one",
-          "measured": "expected-setup-exit-one",
-          "pass": true
-        },
-        {
-          "name": "every_preflight_check_has_required_measured_boolean_pass",
-          "required": "non-empty checks; every entry has required/measured/pass and boolean pass",
-          "measured": {
-            "check_count": 1,
-            "malformed_checks": []
-          },
-          "pass": true
-        },
-        {
-          "name": "all_pass_equals_all_checks",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_result_status",
-          "required": "failed",
-          "measured": "failed",
-          "pass": true
-        },
-        {
-          "name": "expected_all_pass",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_specific_preflight_failures_only",
-          "required": [
-            "export"
-          ],
-          "measured": [
-            "export"
-          ],
-          "pass": true
-        },
-        {
-          "name": "expected_artifact_existence",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "expected_preview_existence",
-          "required": false,
-          "measured": false,
-          "pass": true
-        },
-        {
-          "name": "result_artifacts_is_list",
-          "required": "list",
-          "measured": "list",
-          "pass": true
-        }
-      ],
-      "observed": {
-        "exit_code": 1,
-        "result_status": "failed",
-        "all_pass": false,
-        "check_pass": {
-          "export": false
-        },
-        "failing_checks": [
-          "export"
-        ],
-        "warnings_count": 1,
-        "limitations_count": 0,
-        "export_method": null,
-        "exporter_preview_evidence": null
-      },
-      "assertion_summary": {
-        "total": 12,
-        "passed": 12,
-        "failed": 0
-      },
-      "pass": true
+      "passed": true
     }
-  ],
-  "environment": {
-    "python": "3.12.4",
-    "packages": {
-      "matplotlib": "3.10.9",
-      "Pillow": "12.2.0",
-      "fontTools": "4.62.1"
-    },
-    "tools": {
-      "pdfinfo": "pdfinfo version 24.02.0",
-      "pdffonts": "pdffonts version 24.02.0",
-      "mutool": "mutool version 1.23.10"
-    }
-  },
-  "synthetic_figure": {
-    "font_family": "DejaVu Sans",
-    "unicode_characters_confirmed_by_font_cmap": [
-      "α",
-      "β",
-      "γ",
-      "Δ",
-      "µ",
-      "°",
-      "±",
-      "≠",
-      "≤",
-      "∑",
-      "—"
-    ],
-    "unicode_text_used": "α β γ Δ µ ° ± ≠ ≤ ∑ —",
-    "minimum_explicit_font_size_pt": 7,
-    "content": "three mixed line styles/widths, grid, spines, legend, labels, title, and annotation"
-  },
-  "summary": {
-    "total_cases": 13,
-    "passed_cases": 13,
-    "failed_cases": 0,
-    "total_assertions": 341,
-    "passed_assertions": 341,
-    "failed_assertions": 0,
-    "expected_success_cases": 9,
-    "expected_check_failure_cases": 3,
-    "expected_setup_failure_cases": 1
-  },
-  "all_pass": true
+  ]
 }
