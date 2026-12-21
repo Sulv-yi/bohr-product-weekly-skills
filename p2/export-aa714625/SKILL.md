@@ -13,7 +13,7 @@ description: "按期刊要求 JSON 将返回 Matplotlib Figure 的作图脚本�
 python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 ```
 
-`export_artwork.py` 是正式入口，`export_core.py` 与 `inspect_output.py` 是同级辅助模块。`out/export_artwork.py` 提供备选布局，`scripts/export_artwork.py` 仅为兼容旧调用的转发入口。作图脚本必须定义 `make_figure()` 并返回 `matplotlib.figure.Figure`。
+`export_artwork.py` 是可独立运行的正式入口，不依赖任何同级辅助模块；`out/export_artwork.py` 是同一实现的独立副本，兼容备选布局。`scripts/export_artwork.py` 仅为兼容旧调用的转发入口。作图脚本必须定义 `make_figure()` 并返回 `matplotlib.figure.Figure`。
 
 依赖仅限预装的 Matplotlib、NumPy、Pillow、pypdf；PyMuPDF 如已安装则额外执行 PDF 渲染探测。不得依赖 Ghostscript、Inkscape、Poppler、联网下载或外部字体安装。
 

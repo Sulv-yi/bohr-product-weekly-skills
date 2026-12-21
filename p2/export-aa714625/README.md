@@ -4,9 +4,8 @@
 
 ## 文件
 
-- `export_artwork.py`：官方命令入口。
-- `export_core.py`：要求读取、Figure 加载、布局、透明度、线宽和导出。
-- `inspect_output.py`：TIFF/PDF/EPS 最终文件实测与检查组装。
+- `export_artwork.py`：可独立运行的官方命令入口，包含导出和实测全部实现。
+- `out/export_artwork.py`：同一实现的独立副本，兼容备选评测布局。
 - `scripts/export_artwork.py`：旧路径的兼容转发入口。
 - `eval/selftest.py`：合成输入的端到端回归；不读取官方案例。
 

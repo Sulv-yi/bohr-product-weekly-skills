@@ -10,7 +10,7 @@
 python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 ```
 
-入口直接包含在提交包根目录，辅助模块随包提供，并保留 `out/export_artwork.py` 备选布局。程序只使用预装的 Matplotlib、NumPy、Pillow 和 pypdf，不调用 Ghostscript、Inkscape、Poppler 或联网服务。输出为要求命名的图件、`preflight.json` 和 `result.json`；完成导出与实测后正常返回，是否全部合格由 `all_pass` 如实判断，输入或导出失败则返回非零状态。
+入口直接包含在提交包根目录，`out/export_artwork.py` 保留同一实现的独立副本；两个入口都不依赖同级辅助模块，即使评测器只复制入口文件也可运行。程序只使用预装的 Matplotlib、NumPy、Pillow 和 pypdf，不调用 Ghostscript、Inkscape、Poppler 或联网服务。输出为要求命名的图件、`preflight.json` 和 `result.json`；完成导出与实测后正常返回，是否全部合格由 `all_pass` 如实判断，输入或导出失败则返回非零状态。
 
 实现覆盖物理尺寸与限高、布局适配、TIFF 颜色/LZW、PDF/EPS 矢量保留、Type 42 字体嵌入、后端文字转曲、最小线宽和透明度消除。所有检查从最终文件重读。PDF 位图额外记录源图原生有效 DPI，防止将插值放大误报为恢复细节；转曲在后端 `draw_text` 调用处完成，保留 Matplotlib 的图例、刻度、旋转与裁剪布局。
 

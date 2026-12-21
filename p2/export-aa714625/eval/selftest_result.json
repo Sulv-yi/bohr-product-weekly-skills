@@ -2,7 +2,7 @@
   "suite": "synthetic official-entry regression",
   "synthetic_only": true,
   "official_cases_used": false,
-  "generated_utc": "2026-12-21T09:51:07Z",
+  "generated_utc": "2026-12-21T10:03:10Z",
   "cases_total": 10,
   "cases_passed": 10,
   "assertions_total": 95,
@@ -12,7 +12,7 @@
       "case": "tiff_cmyk",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.7,
+      "duration_s": 1.31,
       "assertions": [
         {
           "name": "exit_code",
@@ -65,7 +65,7 @@
       "case": "pdf_embed",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.3,
+      "duration_s": 1.27,
       "assertions": [
         {
           "name": "exit_code",
@@ -110,7 +110,7 @@
       "case": "eps_outline",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.03,
+      "duration_s": 1.05,
       "assertions": [
         {
           "name": "exit_code",
@@ -204,7 +204,7 @@
       "case": "eps_embed",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 2.0,
+      "duration_s": 2.15,
       "assertions": [
         {
           "name": "exit_code",
@@ -249,7 +249,7 @@
       "case": "tiff_gray",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 0.99,
+      "duration_s": 1.0,
       "assertions": [
         {
           "name": "exit_code",
@@ -298,7 +298,7 @@
       "case": "height_cap",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.31,
+      "duration_s": 1.18,
       "assertions": [
         {
           "name": "exit_code",
@@ -347,7 +347,7 @@
       "case": "rgba_pdf",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.41,
+      "duration_s": 1.35,
       "assertions": [
         {
           "name": "exit_code",
@@ -400,7 +400,7 @@
       "case": "lowres_rejected",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.21,
+      "duration_s": 1.12,
       "assertions": [
         {
           "name": "exit_code",
@@ -445,7 +445,7 @@
       "case": "missing_input",
       "expected_exit": 1,
       "actual_exit": 1,
-      "duration_s": 0.72,
+      "duration_s": 0.66,
       "assertions": [
         {
           "name": "exit_code",
