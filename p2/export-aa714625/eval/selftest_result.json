@@ -2,20 +2,24 @@
   "suite": "synthetic official-entry regression",
   "synthetic_only": true,
   "official_cases_used": false,
-  "generated_utc": "2026-12-21T09:28:34Z",
+  "generated_utc": "2026-12-21T09:51:07Z",
   "cases_total": 10,
   "cases_passed": 10,
-  "assertions_total": 85,
-  "assertions_passed": 85,
+  "assertions_total": 95,
+  "assertions_passed": 95,
   "results": [
     {
       "case": "tiff_cmyk",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.31,
+      "duration_s": 1.7,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -61,10 +65,14 @@
       "case": "pdf_embed",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.27,
+      "duration_s": 1.3,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -102,10 +110,14 @@
       "case": "eps_outline",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.02,
+      "duration_s": 1.03,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -143,10 +155,14 @@
       "case": "pdf_outline",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.19,
+      "duration_s": 1.18,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -188,10 +204,14 @@
       "case": "eps_embed",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.96,
+      "duration_s": 2.0,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -229,10 +249,14 @@
       "case": "tiff_gray",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.02,
+      "duration_s": 0.99,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -274,10 +298,14 @@
       "case": "height_cap",
       "expected_exit": 0,
       "actual_exit": 0,
-      "duration_s": 1.26,
+      "duration_s": 1.31,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -326,6 +354,10 @@
           "pass": true
         },
         {
+          "name": "result_json",
+          "pass": true
+        },
+        {
           "name": "status_consistent",
           "pass": true
         },
@@ -366,12 +398,16 @@
     },
     {
       "case": "lowres_rejected",
-      "expected_exit": 2,
-      "actual_exit": 2,
-      "duration_s": 1.17,
+      "expected_exit": 0,
+      "actual_exit": 0,
+      "duration_s": 1.21,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {
@@ -409,10 +445,14 @@
       "case": "missing_input",
       "expected_exit": 1,
       "actual_exit": 1,
-      "duration_s": 0.74,
+      "duration_s": 0.72,
       "assertions": [
         {
           "name": "exit_code",
+          "pass": true
+        },
+        {
+          "name": "result_json",
           "pass": true
         },
         {

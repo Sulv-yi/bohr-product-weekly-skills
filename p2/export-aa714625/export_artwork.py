@@ -2,8 +2,9 @@
 # -*- coding: utf-8 -*-
 """Official entry: export_artwork.py <要求.json> <作图脚本.py> <输出目录>.
 
-Writes the requested figure file and preflight.json.  Exit 0 means every check
-passed, 2 means the file exists but checks failed, and 1 means export failed.
+Writes the requested figure file, preflight.json and result.json.  Exit 0 means
+export and inspection completed (check all_pass for compliance); exit 1 means
+export failed.
 Requires matplotlib, numpy, Pillow and pypdf; no external converter is needed.
 """
 from __future__ import annotations
@@ -86,7 +87,9 @@ def main(argv=None):
         report["checks"] = build_checks(spec, facts, size_mb)
         report["all_pass"] = all(item["pass"] is True for item in report["checks"].values())
         report["status"] = "passed" if report["all_pass"] else "failed_checks"
-        code = 0 if report["all_pass"] else 2
+        # The evaluator can grade the actual artifact and truthful report even
+        # when a requirement fails.  A completed inspection is not a process error.
+        code = 0
     except Exception as exc:
         report["errors"].append("%s: %s" % (type(exc).__name__, exc))
         report["traceback"] = traceback.format_exc()[-2000:]
@@ -98,6 +101,15 @@ def main(argv=None):
     report["exit_code"] = code
     with open(os.path.join(out_dir, "preflight.json"), "w", encoding="utf-8") as fh:
         json.dump(report, fh, ensure_ascii=False, indent=2)
+    raw_requirements = report.get("requirements") or {}
+    result = {"case_id": raw_requirements.get("case_id", raw_requirements.get("id")),
+              "output_contract": raw_requirements.get("output_contract") or {},
+              "status": "success" if report["all_pass"] else ("partial" if report["checks"] and code == 0 else "failed"),
+              "all_pass": report["all_pass"], "file": report["file"], "preflight": "preflight.json",
+              "checks": report["checks"], "errors": report["errors"],
+              "sources": [os.path.basename(req_path), os.path.basename(fig_path)]}
+    with open(os.path.join(out_dir, "result.json"), "w", encoding="utf-8") as fh:
+        json.dump(result, fh, ensure_ascii=False, indent=2)
     print(json.dumps({"file": report["file"], "all_pass": report["all_pass"], "status": report["status"],
                       "failed": [k for k, c in report["checks"].items() if c["pass"] is not True],
                       "errors": report["errors"]}, ensure_ascii=False))

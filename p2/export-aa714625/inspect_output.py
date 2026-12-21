@@ -270,7 +270,7 @@ def build_checks(spec, facts, size_mb):
             measured = "embedded (%s)" % ", ".join("Type %d" % t for t in types) if types else "none"
             checks["fonts"] = check(spec["fonts"], measured, bool(types) and all(t != 3 for t in types))
         minimum = spec["min_line_width_pt"]
-        widths = facts.get("stroke_widths_pt") or []
+        widths = [w for w in (facts.get("stroke_widths_pt") or []) if w > 0]
         if minimum is not None:
             checks["min_line_width_pt"] = check(">= %s" % minimum, _r(min(widths)) if widths else None,
                                                 bool(widths) and min(widths) >= minimum - 1e-6)

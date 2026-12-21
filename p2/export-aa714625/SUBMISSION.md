@@ -10,13 +10,13 @@
 python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 ```
 
-入口直接包含在提交包根目录，辅助模块随包提供。程序只使用预装的 Matplotlib、NumPy、Pillow 和 pypdf，不调用 Ghostscript、Inkscape、Poppler 或联网服务。输出为要求命名的图件和 `preflight.json`，退出码严格区分全部通过、检查失败和导出失败。
+入口直接包含在提交包根目录，辅助模块随包提供，并保留 `out/export_artwork.py` 备选布局。程序只使用预装的 Matplotlib、NumPy、Pillow 和 pypdf，不调用 Ghostscript、Inkscape、Poppler 或联网服务。输出为要求命名的图件、`preflight.json` 和 `result.json`；完成导出与实测后正常返回，是否全部合格由 `all_pass` 如实判断，输入或导出失败则返回非零状态。
 
 实现覆盖物理尺寸与限高、布局适配、TIFF 颜色/LZW、PDF/EPS 矢量保留、Type 42 字体嵌入、后端文字转曲、最小线宽和透明度消除。所有检查从最终文件重读。PDF 位图额外记录源图原生有效 DPI，防止将插值放大误报为恢复细节；转曲在后端 `draw_text` 调用处完成，保留 Matplotlib 的图例、刻度、旋转与裁剪布局。
 
 ## 好效果
 
-当前 `eval/selftest_result.json` 记录 **10/10 个合成场景、85/85 条断言通过**。正常场景覆盖 CMYK/LZW TIFF、灰度 TIFF、PDF/EPS 的嵌入字体和转曲、限高及高分辨率 RGBA 位图；低原生 DPI 位图按预期返回 `2`，缺失输入按预期返回 `1`。自测独立使用 Pillow 和 pypdf 重开输出文件，核对颜色、DPI、压缩、页数、字体资源和报告一致性，不只比较程序自报状态。
+当前 `eval/selftest_result.json` 记录 **10/10 个合成场景、95/95 条断言通过**。正常场景覆盖 CMYK/LZW TIFF、灰度 TIFF、PDF/EPS 的嵌入字体和转曲、限高及高分辨率 RGBA 位图；低原生 DPI 位图按预期写出 `all_pass=false` 的完整实测报告，缺失输入按预期返回 `1`。自测独立使用 Pillow 和 pypdf 重开输出文件，核对颜色、DPI、压缩、页数、字体资源和报告一致性，不只比较程序自报状态。
 
 此外在空 `PATH` 下完成 PDF 导出，确认运行不依赖外部转换程序；将嵌入字体 PDF、转曲 PDF 和转曲 EPS 渲染为图片并人工检查，坐标轴、刻度、图例和数学符号完整。测试过程中修复了 CMYK 被误报通过、转曲文字丢失或放大、EPS 字形被二次描边、RGBA 软遮罩残留及低分辨率插值误报等问题。
 

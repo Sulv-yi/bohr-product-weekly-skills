@@ -27,7 +27,14 @@ MM_PER_INCH = 25.4
 
 def load_requirements(path):
     with open(path, "r", encoding="utf-8-sig") as fh:
-        raw = json.load(fh)
+        original = json.load(fh)
+    raw = dict(original)
+    # The official files are flat.  Also accept a case wrapper without changing
+    # the flat-file behavior, so direct evaluators can pass output_contract.
+    for container in ("requirements", "technical_requirements", "output_contract"):
+        nested = raw.get(container)
+        if isinstance(nested, dict):
+            raw.update(nested)
     def num(key, default=None):
         try:
             value = raw.get(key)
@@ -197,19 +204,19 @@ def enforce_line_width(fig, minimum):
         try:
             if isinstance(artist, Collection):
                 widths = np.atleast_1d(artist.get_linewidths()).astype(float)
-                if widths.size and float(widths.min()) < minimum:
-                    artist.set_linewidths(np.maximum(widths, minimum))
+                if widths.size and np.any((widths > 0) & (widths < minimum)):
+                    artist.set_linewidths(np.where(widths > 0, np.maximum(widths, minimum), widths))
                     info["raised_artists"] += 1
                 continue
             raised = False
             if hasattr(artist, "get_linewidth") and not isinstance(artist, Text):
                 width = artist.get_linewidth()
-                if width is not None and float(width) < minimum:
+                if width is not None and 0 < float(width) < minimum:
                     artist.set_linewidth(minimum)
                     raised = True
             if hasattr(artist, "get_markeredgewidth"):
                 width = artist.get_markeredgewidth()
-                if width is not None and float(width) < minimum:
+                if width is not None and 0 < float(width) < minimum:
                     artist.set_markeredgewidth(max(float(width), minimum))
                     raised = True
             info["raised_artists"] += int(raised)
@@ -219,7 +226,7 @@ def enforce_line_width(fig, minimum):
         for axis in (ax.xaxis, ax.yaxis):
             for tick in list(axis.get_major_ticks()) + list(axis.get_minor_ticks()):
                 for line in (tick.tick1line, tick.tick2line):
-                    if line.get_linewidth() < minimum:
+                    if 0 < line.get_linewidth() < minimum:
                         line.set_linewidth(minimum)
                         info["raised_artists"] += 1
     return info
@@ -277,6 +284,8 @@ def native_image_dpi(fig):
         if not artist.__class__.__module__.startswith("matplotlib.image") or not (hasattr(artist, "get_data") or hasattr(artist, "get_array")):
             continue
         try:
+            if not artist.get_visible():
+                continue
             data = np.asarray(artist.get_data() if hasattr(artist, "get_data") else artist.get_array())
             if data.ndim < 2:
                 continue

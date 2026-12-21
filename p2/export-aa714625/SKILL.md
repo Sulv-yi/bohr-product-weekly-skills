@@ -13,7 +13,7 @@ description: "按期刊要求 JSON 将返回 Matplotlib Figure 的作图脚本�
 python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 ```
 
-`export_artwork.py` 是正式入口，`export_core.py` 与 `inspect_output.py` 是同级辅助模块。`scripts/export_artwork.py` 仅为兼容旧调用的转发入口。作图脚本必须定义 `make_figure()` 并返回 `matplotlib.figure.Figure`。
+`export_artwork.py` 是正式入口，`export_core.py` 与 `inspect_output.py` 是同级辅助模块。`out/export_artwork.py` 提供备选布局，`scripts/export_artwork.py` 仅为兼容旧调用的转发入口。作图脚本必须定义 `make_figure()` 并返回 `matplotlib.figure.Figure`。
 
 依赖仅限预装的 Matplotlib、NumPy、Pillow、pypdf；PyMuPDF 如已安装则额外执行 PDF 渲染探测。不得依赖 Ghostscript、Inkscape、Poppler、联网下载或外部字体安装。
 
@@ -24,9 +24,10 @@ python -X utf8 export_artwork.py <要求.json> <作图脚本.py> <输出目录>
 输出目录必须包含：
 
 1. 以 `file_name` 命名的实际图件；
-2. `preflight.json`，含 `file`、`checks` 和布尔 `all_pass`。每项检查都有 `required`、从最终文件读取的 `measured` 和布尔 `pass`。
+2. `preflight.json`，含 `file`、`checks` 和布尔 `all_pass`。每项检查都有 `required`、从最终文件读取的 `measured` 和布尔 `pass`；
+3. `result.json`，保留输入的 `case_id`、`output_contract`（若提供），并同步实际状态与检查。
 
-退出码：`0` 为全部检查通过；`2` 为图件已生成但至少一项检查失败；`1` 为输入或导出失败。任何情况下都不得手改报告来伪造通过。
+退出码：`0` 表示导出和实测已完成，此时仍须读取 `all_pass` 判断是否全部合格；`1` 表示输入或导出失败。任何情况下都不得手改报告来伪造通过。
 
 ## 执行顺序
 

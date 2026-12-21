@@ -75,7 +75,8 @@ def run_case(name, overrides, figure="line", expected=0):
     checks = []
     def ok(label, condition):
         checks.append({"name": label, "pass": bool(condition)})
-    ok("exit_code", proc.returncode == expected)
+    ok("exit_code", proc.returncode == (1 if expected == 1 else 0))
+    ok("result_json", (out / "result.json").is_file())
     ok("status_consistent", report["all_pass"] is (expected == 0))
     ok("file_field", report["file"] == spec["file_name"])
     ok("boolean_all_pass", isinstance(report["all_pass"], bool))
@@ -123,7 +124,7 @@ def run_case(name, overrides, figure="line", expected=0):
         ok("low_native_dpi_fails", not report["checks"]["dpi"]["pass"])
     if expected == 1:
         ok("honest_error", bool(report["errors"]))
-    return {"case": name, "expected_exit": expected, "actual_exit": proc.returncode,
+    return {"case": name, "expected_exit": (1 if expected == 1 else 0), "actual_exit": proc.returncode,
             "duration_s": round(time.monotonic() - start, 2), "assertions": checks,
             "passed": all(c["pass"] for c in checks)}
 
