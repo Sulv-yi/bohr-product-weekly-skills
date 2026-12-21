@@ -1,23 +1,46 @@
 {
  "case_id": "mini-case-001",
- "version": "1.0.0",
+ "version": "2.0.0",
  "argv": [
   "scripts/clean.py",
   "--input",
   "examples/mini_case",
   "--work",
-  "D:/Tmp/w1",
+  "D:/Tmp/dc-w",
   "--output",
   "examples/mini_case_expected"
  ],
  "input_dir": "examples/mini_case",
- "generated_at": "2026-12-14T17:09:58",
- "elapsed_s": 0.04,
+ "generated_at": "2026-12-21T19:06:21",
+ "elapsed_s": 0.02,
  "inputs": [
   {
    "file": "sample.csv",
-   "sha256_16": "3d2a5016170e5923"
+   "role": "table",
+   "sha256_16": "3d2a5016170e5923",
+   "bytes": 476
+  },
+  {
+   "file": "dictionary.json",
+   "role": "config:json",
+   "sha256_16": "00e4607c142165dd",
+   "bytes": 312
+  },
+  {
+   "file": "case.json",
+   "role": "case",
+   "sha256_16": "23ee54e6c2ccfb55"
   }
+ ],
+ "outputs": [
+  "cleaned_sample.csv",
+  "conversion_log.csv",
+  "duplicate_log.csv",
+  "field_rules.json",
+  "issues.csv",
+  "quality_report.json",
+  "quality_report.md",
+  "raw_snapshot_sample.csv"
  ],
  "python": "3.13.14"
 }
