@@ -1,6 +1,6 @@
 # 统计分析与结果解读报告
 
-**case_id**: `mini-case-stats-001` ｜ **状态**: success ｜ **生成时间**: 2026-12-14 17:29:58
+**case_id**: `mini-case-stats-001` ｜ **状态**: success ｜ **生成时间**: 2026-12-23 21:08:48
 
 ## 1. 摘要
 共清洗 62 行原始记录，去重后 60 行、5 列。含缺失的列 2 个（均标记不填补）；删除重复 2 行。按 group 分组比较了 2 个数值指标：原始 p<0.05 的 1 个，Holm 校正后仍显著 1 个。以 response 为因变量的 OLS 回归 R²=0.005（adj R²=-0.014，n=55）。
@@ -25,10 +25,6 @@
 | response | numeric | - | 60 | 6 | 4.0% | {'missing_token': 1, 'sentinel': 1, 'below_detection': 1, 'unit_unknown': 1} | 2 |
 | collection_date | date | - | 62 | 0 | 0.0% | {} | 0 |
 
-### SQLite 数据库核对
-- SQLite 表与 CSV 主表列名重叠；已用 SQL 读出并核对行数。
-- 表 `measurements`（sample.db）：62 行，5 列；SQL: `SELECT * FROM "measurements" LIMIT 200000`
-
 ## 3. 描述统计（口径：有效 n，缺失不计入；SD 为样本标准差 ddof=1）
 
 | 变量 | 单位 | n | 均值 | SD | 中位数 | Q1 | Q3 | IQR | 最小值 | 最大值 | 偏度 | 峰度 | 均值95%CI |
@@ -40,19 +36,19 @@
 - **group**（n=60）：control=20, low_dose=20, high_dose=20
 
 ## 4. 统计假设与检验选择
-- 规则：normality: 每组 Shapiro-Wilk（或 D'Agostino-Pearson）p>=0.05 视为不拒绝正态；n>=30 且 |偏度|<1 时按中心极限定理宽容；variance: Levene(center=median/Brown-Forsythe) p>=0.05 视为方差齐；two_group: 正态且方差齐→Student t；正态但方差不齐→Welch t；否则 Mann-Whitney U；multi_group: 正态且方差齐→One-way ANOVA + Tukey HSD；否则 Kruskal-Wallis + Dunn(Holm)
+- 规则：normality: 每组 Shapiro-Wilk（或 D'Agostino-Pearson）p>=0.05 视为不拒绝正态；n>=30 且 |偏度|<1 时按中心极限定理宽容；variance: Levene(center=median/Brown-Forsythe) p>=0.05 视为方差齐；two_group: 正态且方差齐→Student t；正态但方差不齐→Welch t；否则 Mann-Whitney U；multi_group: 正态且方差齐→One-way ANOVA + Tukey HSD；正态但方差不齐→Welch ANOVA + 两两 Welch t(Holm)；否则 Kruskal-Wallis + Dunn(Holm)
 
 | 结局变量 | 正态性（各组 p） | Levene p | 选用方法 | 统计量 | df | p | p_Holm | 效应量（95%CI） | 结论 |
 |---|---|---|---|---|---:|---:|---:|---|---|
-| conc | control:NA, high_dose:0.6474, low_dose:0.5432 | 0.4684 | Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm) | 2.211 | 2 | 0.3310 | 0.3310 | epsilon_squared（[0.0032, 0.2387]） | 在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。 |
-| response | control:NA, high_dose:0.1692, low_dose:0.0878 | 0.1063 | Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm) | 20.467 | 2 | 3.59e-05 | 7.19e-05 | epsilon_squared（[0.1726, 0.5949]） | 在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。 |
+| conc | control:NA, high_dose:0.6474, low_dose:0.5432 | 0.4684 | Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm) | 2.211 | 2 | 0.3310 | 0.3310 | epsilon_squared（[0.0047, 0.2361]） | 在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。 |
+| response | control:NA, high_dose:0.1692, low_dose:0.0878 | 0.1063 | Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm) | 20.467 | 2 | 3.59e-05 | 7.19e-05 | epsilon_squared（[0.1697, 0.5805]） | 在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。 |
 
 ### conc × group
 - 各组描述：
   - control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）
   - high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）
   - low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）
-- 解读：control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0032, 0.2387]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。
+- 解读：control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0047, 0.2361]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。
 - 结论：在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。
 - 事后比较（Dunn test（Holm 校正））：
   - control vs high_dose：p_raw=0.8001，p_holm=0.8001
@@ -65,7 +61,7 @@
   - control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）
   - high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）
   - low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）
-- 解读：control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1726, 0.5949]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。
+- 解读：control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1697, 0.5805]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。
 - 结论：在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。
 - 事后比较（Dunn test（Holm 校正））：
   - control vs high_dose：p_raw=8.63e-06，p_holm=2.59e-05
@@ -91,8 +87,8 @@
 
 ## 9. 结果解释与不确定性
 ## 分组比较（按效应量大小与不确定性解读）
-- control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1726, 0.5949]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。 在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。
-- control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0032, 0.2387]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。 在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。
+- control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1697, 0.5805]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。 在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。
+- control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0047, 0.2361]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。 在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。
 ## 相关
 - conc 与 response：Pearson r=0.069（95%CI [-0.1998, 0.3284]，p=0.6158），Spearman rho=0.060；属可忽略(<0.1)相关。相关不等于因果。
 ## 回归
@@ -104,6 +100,7 @@
 ## 10. 异常与处理记录
 - [cleaning_issue] {"detail": "列 conc 的单元格内嵌单位 ['cm'] 与列单位 mg/L 不一致或不可自动换算；这些单元格按 unit_mismatch 标为缺失，不参与主统计"}
 - [cleaning_issue] {"detail": "列 response 的单元格内嵌单位 ['tox'] 与列单位 None 不一致或不可自动换算；这些单元格按 unit_mismatch 标为缺失，不参与主统计"}
+- [cleaning_issue] {"detail": "去重键忽略标识列：sample_id（这些列不参与重复判断）"}
 - [missing_values] {"column": "conc", "count": 1, "rate": 0.0167, "reasons": {"unit_mismatch": 1}, "handling": "标记为缺失并保留原值，不插补；该列统计量按有效 n 计算"}
 - [missing_values] {"column": "response", "count": 4, "rate": 0.0667, "reasons": {"missing_token": 1, "sentinel": 1, "below_detection": 1, "unit_unknown": 1}, "handling": "标记为缺失并保留原值，不插补；该列统计量按有效 n 计算"}
 - [duplicate_rows] {"count": 2, "exact": 2, "near": 0, "handling": "保留首次出现，重复行删除并逐条记录 dropped row -> kept row"}
@@ -112,7 +109,20 @@
 
 ## 11. 可核验性
 - 一致性自检：通过（写出的 cleaned CSV 重新读取后复算 n/均值/SD，与 result.json 逐列比对（容差 1e-4）；另检查 raw_n - dropped == clean_n）；明细：[]
-- 环境：{"python": "3.13.14", "platform": "Windows-11-10.0.26300-SP0", "numpy": "2.5.5", "scipy": null, "matplotlib": null, "sqlite3": "ok", "seed": 20240601, "alpha": 0.05, "skill_version": "1.0.0"}
-- 产物：{"cleaned_table": "cleaned_sample.csv", "cleaned_table_path": "examples/mini_case_expected\\cleaned_sample.csv", "report": "report.md", "figures": ["figures/box_conc_by_group.svg", "figures/box_response_by_group.svg", "figures/hist_conc.svg", "figures/hist_response.svg", "figures/scatter_conc_vs_response.svg"], "run_log": "run_log.json", "data_dictionary": "data_dictionary.json", "stats_tables": "stats_tables.json"}
+- 环境：{"python": "3.13.14", "platform": "Windows-11-10.0.26300-SP0", "numpy": null, "scipy": null, "matplotlib": null, "sqlite3": "ok", "seed": 20240601, "alpha": 0.05, "skill_version": "2.0.0"}
+- 产物：{"cleaned_table": "cleaned_sample.csv", "cleaned_table_path": "p2\\submission-c0e1e220\\examples\\mini_case_expected\\cleaned_sample.csv", "raw_snapshot": "raw_sample.csv", "raw_snapshot_path": "_data\\c0e1e220\\work\\mini\\raw_sample.csv", "report": "report.md", "figures": ["figures/box_conc_by_group.svg", "figures/box_response_by_group.svg", "figures/hist_conc.svg", "figures/hist_response.svg", "figures/scatter_conc_vs_response.svg"], "run_log": "run_log.json", "data_dictionary": "data_dictionary.json", "stats_tables": "stats_tables.json"}
+
+## 12. 去重敏感性（保留重复行 vs 去重后）
+- 原始 62 行，去重后 60 行（删除重复 2 行）；主结果按去重后计算。
+- conc：n 61→59，均值 4.9851→4.9819，SD 0.7442→0.7542
+- response：n 58→56，均值 10.9238→10.9723，SD 18.3766→18.7059
+- 检验 conc：p(含重复)=0.2539（One-way ANOVA（正态性/方差齐性满足）+ Tukey HSD） vs p(去重)=0.3310（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)），显著翻转=False
+- 检验 response：p(含重复)=1.74e-05（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)） vs p(去重)=3.59e-05（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)），显著翻转=False
+- 若含重复与去重后结论不一致（显著翻转），应在报告中说明并核对重复是否来自同一观测的重复录入。
+
+## 13. 主结果（primary_result）
+- 类型：group_comparison；结局/目标：response；方法：Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)
+- 统计量=20.4670，p=3.59e-05，效应量=0.3721（epsilon_squared，大(>=0.14)），95%CI=[0.1697, 0.5805]，n=56
+- 选择规则：主结果取全部分组检验中 Holm 校正 p 最小者（并列取原始 p 最小），它是证据最强的主检验；其余结局的完整结果见 inference
 
 {"note": "本报告由 analyze.py 自动生成；所有数字可由 cleaned 表与 stats_core.py 复算"}
