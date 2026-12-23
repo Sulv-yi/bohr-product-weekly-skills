@@ -11,6 +11,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import sqlite3
 
 META_NAMES = {"case.json", "task.md", "readme.md", "dictionary.json", "data_dictionary.json",
@@ -181,6 +182,70 @@ def _try_json_table(path):
     return None
 
 
+def read_xlsx(path, max_rows=200000):
+    """用标准库 zipfile + ElementTree 读取 .xlsx（不依赖 openpyxl）。
+
+    返回表列表（每个 sheet 一张表，最多 5 个）；第一非空行作表头；
+    共享字符串、内联字符串、数值三种单元格均支持。
+    """
+    import zipfile
+    import xml.etree.ElementTree as ET
+    NS = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
+    out = []
+    with zipfile.ZipFile(path) as z:
+        names = z.namelist()
+        shared = []
+        if "xl/sharedStrings.xml" in names:
+            try:
+                root = ET.fromstring(z.read("xl/sharedStrings.xml"))
+                for si in root.findall("{%s}si" % NS):
+                    shared.append("".join(t.text or "" for t in si.iter("{%s}t" % NS)))
+            except Exception:
+                shared = []
+        sheets = sorted(n for n in names if n.startswith("xl/worksheets/sheet") and n.endswith(".xml"))
+        for si, sname in enumerate(sheets[:5]):
+            try:
+                root = ET.fromstring(z.read(sname))
+            except Exception:
+                continue
+            rows = []
+            for row in root.iter("{%s}row" % NS):
+                cells = {}
+                for c in row.findall("{%s}c" % NS):
+                    ref = c.get("r") or ""
+                    letters = "".join(ch for ch in ref if ch.isalpha())
+                    col_idx = 0
+                    for ch in letters:
+                        col_idx = col_idx * 26 + (ord(ch.upper()) - 64)
+                    if col_idx <= 0:
+                        continue
+                    t = c.get("t")
+                    v = c.find("{%s}v" % NS)
+                    if t == "s" and v is not None and v.text is not None:
+                        try:
+                            val = shared[int(v.text)]
+                        except Exception:
+                            val = ""
+                    elif t == "inlineStr":
+                        is_el = c.find("{%s}is" % NS)
+                        val = "".join(x.text or "" for x in is_el.iter("{%s}t" % NS)) if is_el is not None else ""
+                    else:
+                        val = v.text if v is not None and v.text is not None else ""
+                    cells[col_idx - 1] = val
+                if cells:
+                    width = max(cells) + 1
+                    rows.append([cells.get(i, "") for i in range(width)])
+            rows = [r for r in rows if any(str(x).strip() for x in r)]
+            if len(rows) < 2:
+                continue
+            header = [str(x).strip() for x in rows[0]]
+            body = [(list(r) + [""] * len(header))[:len(header)] for r in rows[1:max_rows + 1]]
+            nm = os.path.basename(path) if len(sheets) == 1 else "%s:sheet%d" % (os.path.basename(path), si + 1)
+            out.append({"name": nm, "path": path, "kind": "xlsx", "header": header, "rows": body,
+                        "notes": ["xlsx 由标准库读取（sheet %d）" % (si + 1)], "sheet_index": si + 1})
+    return out
+
+
 def discover(indir):
     """扫描目录。返回 dict: case, case_path, task_md, tables, meta_docs, files。"""
     case = {}
@@ -217,6 +282,17 @@ def discover(indir):
                     meta_docs[fn] = read_text_bytes(p)[0]
                 continue
             low = base
+            if low.endswith((".xlsx", ".xlsm")):
+                try:
+                    tabs = read_xlsx(p)
+                    if tabs:
+                        tables.extend(tabs)
+                    else:
+                        meta_docs.setdefault(fn, "（xlsx 无有效数据表）")
+                except Exception as e:
+                    tables.append({"name": fn, "path": p, "kind": "xlsx", "header": [],
+                                   "rows": [], "error": str(e), "notes": []})
+                continue
             if low.endswith((".csv", ".tsv", ".psv")):
                 try:
                     tables.append(read_delimited(p))
@@ -249,6 +325,46 @@ def discover(indir):
                         tables.append(t)
                 except Exception:
                     pass
+    # environment/resources.yaml 中声明的数据路径（相对 /input 或绝对路径），用于数据不在 /input 内的布局
+    seen_paths = set(os.path.abspath(f) for f in all_files)
+    res_yaml = []
+    for root, dirs, files in os.walk(indir):
+        for fn in files:
+            if fn.lower() in ("resources.yaml", "resources.yml"):
+                res_yaml.append(os.path.join(root, fn))
+    for extra in (os.path.join(os.path.dirname(os.path.abspath(indir)), "environment", "resources.yaml"),
+                  "/environment/resources.yaml", "/app/environment/resources.yaml"):
+        if os.path.isfile(extra) and extra not in res_yaml:
+            res_yaml.append(extra)
+    for yf in res_yaml:
+        try:
+            txt = read_text_bytes(yf)[0]
+        except Exception:
+            continue
+        base_dir = indir
+        for m in re.finditer(r"^\s*[-]?\s*path\s*:\s*[\"']?([^\"'\n#]+)", txt, flags=re.M):
+            cand = m.group(1).strip()
+            if not cand:
+                continue
+            cp = cand if os.path.isabs(cand) else os.path.join(base_dir, cand)
+            if not os.path.exists(cp) or os.path.abspath(cp) in seen_paths:
+                continue
+            try:
+                low2 = os.path.basename(cp).lower()
+                if low2.endswith((".csv", ".tsv", ".psv")):
+                    tables.append(read_delimited(cp))
+                elif low2.endswith(".xlsx") or low2.endswith(".xlsm"):
+                    tables.extend(read_xlsx(cp))
+                elif low2.endswith((".db", ".sqlite", ".sqlite3")) or _is_sqlite(cp):
+                    tables.extend(read_sqlite(cp))
+                elif low2.endswith(".json"):
+                    t = _try_json_table(cp)
+                    if t:
+                        tables.append(t)
+                seen_paths.add(os.path.abspath(cp))
+                all_files.append(cp)
+            except Exception:
+                pass
     return {"case": case, "case_path": case_path, "task_md": task_md,
             "tables": tables, "meta_docs": meta_docs, "files": all_files}
 
