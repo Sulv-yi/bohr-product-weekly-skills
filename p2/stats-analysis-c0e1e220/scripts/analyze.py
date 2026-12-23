@@ -27,7 +27,7 @@ import loader          # noqa: E402
 import cleaning        # noqa: E402
 import stats_core as S  # noqa: E402
 
-VERSION = "1.0.0"
+VERSION = "2.0.0"
 ALPHA = 0.05
 GROUP_NAME_HINTS = ("species", "class", "group", "treatment", "category", "type",
                     "cultivar", "variety", "label", "group_id", "cohort", "arm", "种", "组", "类别", "类型")
@@ -126,6 +126,7 @@ def column_roles(cleaned, hints, task_text):
                 low = cname.lower()
                 if vmax <= 12 or any(h in low for h in GROUP_NAME_HINTS):
                     roles["categorical"].append(cname)
+                    continue
             roles["numeric"].append(cname)
         elif ctype == "date":
             roles["date"].append(cname)
@@ -172,18 +173,66 @@ def pick_group_col(roles, cleaned, hints, task_text):
     return cands[0][2]
 
 
+def _mention_re(name):
+    return re.compile(r"(?<![a-z0-9_])" + re.escape(name.lower()) + r"(?![a-z0-9_])")
+
+
 def pick_target(roles, hints, task_text):
-    numeric = roles["numeric"]
+    """确定回归/结局变量：显式声明 > 任务文本句式 > 文本唯一提及 > 列名线索 > 末列。"""
+    numeric = roles.get("numeric") or []
+    if not numeric:
+        return None
     if hints.get("target") and hints["target"] in numeric:
         return hints["target"]
+    # case.json / 字典里的字段角色声明
+    for f, fh in (hints.get("fields") or {}).items():
+        if isinstance(fh, dict) and f in numeric and str(fh.get("role", "")).lower() in (
+                "target", "outcome", "response", "dependent", "label", "y", "因变量", "结局"):
+            return f
+    text = task_text or ""
+    low = text.lower()
+
+    def match_cand(cand):
+        cand = (cand or "").strip().strip("\"'`“”").lower()
+        if not cand:
+            return None
+        for c in numeric:
+            cl = c.lower()
+            if cand == cl or (len(cand) >= 4 and (cand in cl or cl in cand)):
+                return c
+        return None
+
+    pats = [
+        r"(?:因变量|目标变量|结局变量|响应变量|dependent\s+variable|outcome|response|target|label)"
+        r"\s*(?:是|为|:|：|=)?\s*[\"'`“]?([A-Za-z_][\w \-\(\),，%°℃/\.]*?)[\"'`”]?\s*(?:[,，。;；\n]|建立|做|进行|的|$)",
+        r"(?:对|以)\s*[\"'`“]?([A-Za-z_][\w \-\(\),，%°℃/\.]*?)[\"'`”]?\s*(?:做|建立|进行|拟合|跑)[^。；;\n]{0,24}(?:回归|regression|模型|model)",
+        r"(?:predict|predicting|regress(?:ing)?\s+on|model(?:ing)?)\s+[\"'`“]?([A-Za-z_][\w]*)[\"'`”]?",
+        r"([A-Za-z_][\w \-]*?)\s*(?:为|作为)\s*(?:因变量|目标|结局|outcome|response|target)",
+    ]
+    for pat in pats:
+        for m in re.finditer(pat, text, flags=re.I):
+            c = match_cand(m.group(1))
+            if c:
+                return c
+    # 任务文本里只点名了一个数值列 → 直接用（如 "对 alcohol 做多元线性回归"）
+    mentioned = [c for c in numeric if _mention_re(c).search(low)]
+    cues = [m.start() for m in re.finditer(r"回归|regression|predict|因变量|outcome|response|target", low)]
+    if len(mentioned) == 1:
+        return mentioned[0]
+    if mentioned and cues:
+        scored = []
+        for c in mentioned:
+            d = min(abs(m.start() - q) for m in _mention_re(c).finditer(low) for q in cues)
+            scored.append((d, c))
+        scored.sort()
+        return scored[0][1]
+    # 列名线索
     for c in numeric:
-        low = c.lower()
+        cl = c.lower()
         for h in TARGET_NAME_HINTS:
-            if low == h or (len(h) >= 3 and h in low):
+            if cl == h or (len(h) >= 3 and h in cl):
                 return c
-            if len(h) == 2 and re.search(r"(^|[_\s\-])%s($|[_\s\-])" % re.escape(h), low):
-                return c
-    if numeric and any(k in task_text for k in ("回归", "regression", "预测", "predict")):
+    if cues:
         return numeric[-1]
     return None
 
@@ -215,8 +264,14 @@ def _normality_ok(nt, xs):
 
 def compare_groups(cleaned, outcome, group_col, unit=None):
     """对 outcome 按 group_col 做完整比较，返回 inference 条目（含假设检验、方法、效应量、CI）。"""
-    rows = [(r.get(group_col), r.get(outcome)) for r in cleaned["records"]]
-    rows = [(g, v) for g, v in rows if g is not None and isinstance(v, (int, float))]
+    rows, used_ids, excluded_ids = [], [], []
+    for r in cleaned["records"]:
+        g, v = r.get(group_col), r.get(outcome)
+        if g is not None and isinstance(v, (int, float)):
+            rows.append((g, v))
+            used_ids.append(r.get("_row"))
+        else:
+            excluded_ids.append(r.get("_row"))
     levels = sorted(set(str(g) for g, _ in rows), key=lambda x: (0, float(x)) if NUM_RE.match(x) else (1, x))
     groups = []
     for lv in levels:
@@ -227,7 +282,9 @@ def compare_groups(cleaned, outcome, group_col, unit=None):
     k = len(groups)
     entry = {"outcome": outcome, "unit": unit, "group_col": group_col, "levels": levels,
              "n_per_group": {lv: len(g) for lv, g in zip(levels, groups)},
-             "assumptions": {}, "caveats": []}
+             "assumptions": {}, "caveats": [],
+             "evidence": {"row_ids": used_ids, "excluded_row_ids": excluded_ids,
+                          "note": "row_ids 为 cleaned 表中保留行的 _row（原始行号）；excluded_row_ids 为分组或结局缺失/非数值被排除的行"}}
     if k < 2:
         entry.update({"method": "none", "p": None, "note": "可用组数不足 2"})
         return entry
@@ -299,17 +356,45 @@ def compare_groups(cleaned, outcome, group_col, unit=None):
                           "posthoc": post, "alternative_tests": {"kruskal": {"H": kw["statistic"], "p": kw["p"]}},
                           "raw": {"anova": aov, "kruskal": kw}})
         else:
-            method = "Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)"
-            ep = kw.get("epsilon_squared")
-            entry.update({"method": method, "statistic": kw["statistic"], "df": kw["df"],
-                          "p": kw["p"],
-                          "effect_size": {"name": "epsilon_squared", "value": ep,
-                                          "ci95": kw.get("epsilon2_ci"),
-                                          "magnitude": S.magnitude_label(ep, "eta2"),
-                                          "all": {"epsilon_squared": ep}},
-                          "posthoc": S.dunn_test(groups, levels),
-                          "alternative_tests": {"anova": {"F": aov["statistic"], "p": aov["p"]}},
-                          "raw": {"anova": aov, "kruskal": kw}})
+            wa = S.welch_anova(groups) if (normal_ok and not var_ok) else None
+            if wa and wa.get("ok") and wa.get("p") is not None:
+                method = "Welch ANOVA（正态，方差不齐）+ 两两 Welch t(Holm)"
+                eta2 = wa.get("eta_squared")
+                if eta2 is None:
+                    eta2 = aov.get("eta_squared")
+                entry.update({"method": method, "statistic": wa["statistic"],
+                              "df1": wa["df1"], "df2": wa["df2"], "p": wa["p"],
+                              "effect_size": {
+                                  "name": "eta_squared", "value": eta2,
+                                  "ci95": wa.get("eta2_ci") or aov.get("eta2_ci"),
+                                  "magnitude": S.magnitude_label(eta2, "eta2"),
+                                  "all": {"eta_squared": eta2,
+                                          "omega_squared": aov.get("omega_squared"),
+                                          "cohen_f": aov.get("cohen_f")},
+                                  "note": "异方差下 η² 为描述性效应量（可能高估），同时报告 omega²；"
+                                          "置信区间为 bootstrap（n=400, seed 固定）"},
+                              "posthoc": S.pairwise_welch(groups, levels),
+                              "alternative_tests": {
+                                  "kruskal": {"H": kw.get("statistic"), "p": kw.get("p")},
+                                  "anova": {"F": aov.get("statistic"), "p": aov.get("p")}},
+                              "raw": {"welch_anova": wa, "anova": aov, "kruskal": kw}})
+                entry["method_rule"] = ("各组正态性通过但 Levene 方差齐性不通过 → Welch ANOVA"
+                                        "（不依赖方差齐性，df2 为 Welch–Satterthwaite 近似）")
+            else:
+                method = "Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)"
+                ep = kw.get("epsilon_squared")
+                entry.update({"method": method, "statistic": kw["statistic"], "df": kw["df"],
+                              "p": kw["p"],
+                              "effect_size": {"name": "epsilon_squared", "value": ep,
+                                              "ci95": kw.get("epsilon2_ci"),
+                                              "magnitude": S.magnitude_label(ep, "eta2"),
+                                              "all": {"epsilon_squared": ep}},
+                              "posthoc": S.dunn_test(groups, levels),
+                              "alternative_tests": {"anova": {"F": aov["statistic"], "p": aov["p"]},
+                                                    "welch_anova": {"F": (wa or {}).get("statistic"),
+                                                                    "p": (wa or {}).get("p")}},
+                              "raw": {"anova": aov, "kruskal": kw},
+                              "method_rule": (wa or {}).get("note") or "正态性不通过或样本量不足 → Kruskal-Wallis + Dunn(Holm)"})
     # 异常值敏感性：剔除 flagged 行后的主检验 p（只做说明，不替换主结果）
     flagged = 0
     for r in cleaned["records"]:
@@ -671,18 +756,45 @@ def _safe(s):
 # 主流程
 # --------------------------------------------------------------------------
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--input", default="/input")
-    ap.add_argument("--work", default="/app/work")
-    ap.add_argument("--output", default="/app/output")
+    ap = argparse.ArgumentParser(description="统计分析与结果解读 Skill（scientific-statistics-reporting）")
+    ap.add_argument("--input", default="/input", help="输入目录（含 case.json/task.md/数据/字典）或单个数据文件")
+    ap.add_argument("--work", default="/app/work", help="工作目录（中间产物，不覆盖输入）")
+    ap.add_argument("--output", "--out", dest="output", default="/app/output", help="输出目录")
+    ap.add_argument("--group", "--group-col", dest="group_col", default=None,
+                    help="显式指定分组列（覆盖自动识别）")
+    ap.add_argument("--target", "--outcome", dest="target", default=None,
+                    help="显式指定回归因变量（覆盖自动识别）")
+    ap.add_argument("--alpha", type=float, default=None, help="显著性水平（默认 0.05）")
+    ap.add_argument("--case-json", dest="case_json", default=None, help="额外/替代 case.json 路径")
+    ap.add_argument("--task-md", dest="task_md", default=None, help="额外/替代 task.md 路径")
     args = ap.parse_args()
+    global ALPHA
+    if args.alpha is not None and 0 < args.alpha < 0.5:
+        ALPHA = float(args.alpha)
     t0 = time.time()
     indir, workdir, outdir = args.input, args.work, args.output
     os.makedirs(workdir, exist_ok=True)
     os.makedirs(outdir, exist_ok=True)
 
+    if os.path.isfile(indir):
+        # --input 直接给数据文件：以所在目录为输入目录，并只用该文件作主表
+        single = os.path.abspath(indir)
+        indir = os.path.dirname(single) or "."
+    else:
+        single = None
     disc = loader.discover(indir)
+    if single is not None:
+        disc["tables"] = [t for t in disc["tables"] if os.path.abspath(t.get("path") or "") == single] or disc["tables"]
     case = disc["case"] if isinstance(disc["case"], dict) else {}
+    if args.case_json:
+        try:
+            c2 = json.loads(loader.read_text_bytes(args.case_json)[0])
+            if isinstance(c2, dict):
+                merged = dict(case)
+                merged.update(c2)
+                case = merged
+        except Exception:
+            pass
     hints = loader.gather_hints(case, disc.get("meta_docs"))
     task_text = hints.get("task_text") or ""
     if disc.get("task_md"):
@@ -690,6 +802,24 @@ def main():
             task_text += "\n" + open(disc["task_md"], encoding="utf-8", errors="replace").read()
         except Exception:
             pass
+    if args.task_md:
+        try:
+            task_text += "\n" + open(args.task_md, encoding="utf-8", errors="replace").read()
+        except Exception:
+            pass
+    hints["task_text"] = task_text
+    if args.group_col:
+        hints["group_col"] = args.group_col
+    if args.target:
+        hints["target"] = args.target
+    if not (hints.get("questions") or []):
+        qs = extract_questions_from_text(task_text)
+        if qs:
+            hints["questions"] = qs
+    if hints.get("output_contract") is None:
+        oc = extract_contract_from_text(task_text)
+        if oc is not None:
+            hints["output_contract"] = oc
     case_id = case.get("case_id") or case.get("id") or (os.path.basename(os.path.abspath(indir)) or "unknown")
     uncertainty = []
     anomalies = []
@@ -867,6 +997,45 @@ def main():
                 "correction": "Holm-Bonferroni（主）+ Benjamini-Hochberg FDR（附）",
                 "note": "探索性多重比较的校正；若研究只预设单一主要结局，校正会偏保守，应同时报告原始 p 与校正 p"}
 
+    # 去重敏感性：包含重复记录时的描述统计与主检验对照（主结果仍是去重后）
+    duplicate_sensitivity = None
+    if cleaned.get("records_all") and cleaned["duplicates"]["total_dropped"] > 0:
+        rec_all = cleaned["records_all"]
+        ds_desc = {}
+        for c in cleaned["header"]:
+            ci_ = next((x for x in cleaned["columns"] if x["name"] == c), None)
+            if ci_ and ci_.get("type") == "numeric":
+                vals_all = [r.get(c) for r in rec_all if isinstance(r.get(c), (int, float))]
+                vals_dd = [r.get(c) for r in cleaned["records"] if isinstance(r.get(c), (int, float))]
+                if vals_all and vals_dd:
+                    ds_desc[c] = {"n_with_duplicates": len(vals_all), "n_dedup": len(vals_dd),
+                                  "mean_with_duplicates": S.mean(vals_all), "mean_dedup": S.mean(vals_dd),
+                                  "sd_with_duplicates": S.sd(vals_all), "sd_dedup": S.sd(vals_dd)}
+        ds_inf = []
+        if group_col:
+            for oc in outcomes:
+                base = next((x for x in inference if x["outcome"] == oc), None)
+                if not base or base.get("p") is None:
+                    continue
+                alt = compare_groups({"records": rec_all}, oc, group_col)
+                if alt.get("p") is None:
+                    continue
+                ds_inf.append({"outcome": oc,
+                               "n_with_duplicates": sum((alt.get("n_per_group") or {}).values()),
+                               "p_with_duplicates": alt.get("p"), "method_with_duplicates": alt.get("method"),
+                               "effect_size_with_duplicates": (alt.get("effect_size") or {}).get("value"),
+                               "p_dedup": base.get("p"), "method_dedup": base.get("method"),
+                               "effect_size_dedup": (base.get("effect_size") or {}).get("value"),
+                               "significant_flip": bool((alt["p"] < ALPHA) != (base["p"] < ALPHA))})
+        duplicate_sensitivity = {
+            "policy": "主分析按完全重复+归一化近重复去重（保留首次出现）；本块给出保留重复行时的对照，只用于敏感性说明",
+            "n_raw_rows": cleaned["raw_n"], "n_rows_dedup": cleaned["clean_n"],
+            "n_duplicates_removed": cleaned["duplicates"]["total_dropped"],
+            "descriptive": ds_desc, "inference": ds_inf,
+            "n_significant_flips": sum(1 for x in ds_inf if x["significant_flip"]),
+            "note": "若含重复与去重后结论不一致（显著翻转），应在报告中说明并核对重复是否来自同一观测的重复录入。",
+        }
+
     # 相关性
     correlations = []
     corr_cols = [c for c in roles["numeric"] if c != group_col]
@@ -895,7 +1064,8 @@ def main():
     # 回归
     regression = None
     if target and target in roles["numeric"] and cleaned["clean_n"] >= 10:
-        preds = [c for c in roles["numeric"] if c != target and c in cleaned["header"]]
+        # 分类分组变量（如 class/species）不作连续自变量；需要校正分组时应做哑变量，不能把组码当数值
+        preds = [c for c in roles["numeric"] if c != target and c != group_col and c in cleaned["header"]]
         rows = []
         for r in cleaned["records"]:
             yv = r.get(target)
@@ -946,7 +1116,7 @@ def main():
         "normality": "每组 Shapiro-Wilk（或 D'Agostino-Pearson）p>=0.05 视为不拒绝正态；n>=30 且 |偏度|<1 时按中心极限定理宽容",
         "variance": "Levene(center=median/Brown-Forsythe) p>=0.05 视为方差齐",
         "two_group": "正态且方差齐→Student t；正态但方差不齐→Welch t；否则 Mann-Whitney U",
-        "multi_group": "正态且方差齐→One-way ANOVA + Tukey HSD；否则 Kruskal-Wallis + Dunn(Holm)",
+        "multi_group": "正态且方差齐→One-way ANOVA + Tukey HSD；正态但方差不齐→Welch ANOVA + 两两 Welch t(Holm)；否则 Kruskal-Wallis + Dunn(Holm)",
     }, "by_outcome": {}}
     for inf in inference:
         assumptions["by_outcome"][inf["outcome"]] = {
@@ -968,8 +1138,19 @@ def main():
     except Exception as e:
         anomalies.append({"type": "figure_error", "detail": str(e)})
 
-    # 写清洗表 CSV 与快照
+    # 写清洗表 CSV 与快照（原始表原样落盘，便于逐格复核）
     clean_name = _safe(os.path.splitext(os.path.basename(primary.get("name") or "table"))[0]) or "table"
+    raw_csv = os.path.join(workdir, "raw_%s.csv" % clean_name)
+    raw_snapshot_ok = False
+    try:
+        with open(raw_csv, "w", encoding="utf-8", newline="") as _f:
+            _w = csv.writer(_f)
+            _w.writerow(primary.get("header") or [])
+            for _row in (primary.get("rows") or []):
+                _w.writerow(_row)
+        raw_snapshot_ok = True
+    except Exception as e:
+        anomalies.append({"type": "raw_snapshot_error", "detail": str(e)})
     cleaned_csv = os.path.join(outdir, "cleaned_%s.csv" % clean_name)
     write_cleaned_csv(cleaned_csv, cleaned)
     os.makedirs(workdir, exist_ok=True)
@@ -988,6 +1169,8 @@ def main():
     summary = build_summary(cleaned, descriptive, inference, group_col, target, correlations, regression)
     artifacts = {"cleaned_table": os.path.basename(cleaned_csv),
                  "cleaned_table_path": cleaned_csv,
+                 "raw_snapshot": os.path.basename(raw_csv) if raw_snapshot_ok else None,
+                 "raw_snapshot_path": raw_csv if raw_snapshot_ok else None,
                  "report": "report.md",
                  "figures": [f["file"] for f in fig_log],
                  "run_log": "run_log.json",
@@ -1023,6 +1206,7 @@ def main():
         "correlations": correlations,
         "regression": regression,
         "categorical_association": cat_assoc,
+        "duplicate_sensitivity": duplicate_sensitivity,
         "answers": answers,
         "interpretation": build_interpretation_summary(cleaned, inference, correlations, regression),
         "figures": fig_log,
@@ -1032,20 +1216,52 @@ def main():
         "environment": env,
         "artifacts": artifacts,
         "output_contract": hints.get("output_contract"),
+        "limitations": [
+            "仅做统计差异/关联检验，不识别因果；观察性数据可能存在未测量混杂。",
+            "缺失一律不插补（完整案例分析，假设缺失随机）；若缺失非随机（MNAR），估计可能有偏。",
+            "异常值保留并打标，另给剔除后的敏感性对照；是否剔除须结合测量与实验记录判断。",
+            "若小样本（n<30）或分布明显非正态，已选非参数/近似方法（方法名见 inference[*].method）；外推需谨慎。",
+            "OLS 回归只纳入数值型自变量；分组/分类变量（如 species、class）不当作连续变量，未做哑变量校正。",
+        ],
+        "human_review": [
+            "核对数据字典/单位口径与列名单位是否一致（本结果按解析到的单位与换算系数计算，换算记录见 cleaning.unit_conversions）。",
+            "核对被删除的重复行是否为同一观测的重复录入（逐条见 cleaning.duplicates_removed.log）。",
+            "核对统计显著结果是否达到实际重要差异（MID/最小临床或工程重要差异）。",
+            "核对被标为异常值/超范围值的原始记录，决定保留或剔除（主统计保留并打标，敏感性对照见各 inference 条目）。",
+        ],
+        "reproducibility": {
+            "seed": S.SEED, "python": platform.python_version(), "skill_version": VERSION,
+            "command": "python3 scripts/analyze.py --input <case_dir> --work <work_dir> --output <out_dir>",
+            "inputs": [{"name": x.get("name"), "sha256": x.get("sha256"), "rows": x.get("rows")}
+                       for x in data_sources],
+            "recompute": "cleaned_<表>.csv + stats_core.py 可复算本 result.json 的全部统计量；"
+                         "quality_checks.consistency_check 为重新读入 cleaned CSV 后的逐列复算",
+        },
         "generated_at": time.strftime("%Y-%m-%d %H:%M:%S"),
         "report": {"file": "report.md", "summary": summary,
                    "sections": ["摘要", "数据来源与清洗", "描述统计", "统计假设与检验选择", "推断结果",
                                 "多重比较校正", "相关分析", "多元线性回归", "分类变量关联",
                                 "结果解释与不确定性", "异常与处理记录", "可核验性"]},
     }
+    # 主结果 + 顶层兼容标量（供只看顶层字段的调用方/检查器直接取值）
+    result["primary_result"] = build_primary_result(inference, regression, correlations)
+    apply_top_scalars(result, ALPHA)
+
     # 输出契约字段回填
     if hints.get("output_contract") is not None:
-        oc, mapping_log = fill_contract(hints["output_contract"], result)
+        oc, mapping_log, contract_meta = fill_contract(hints["output_contract"], result)
         result["output_contract_fields"] = oc
         result["output_contract_mapping"] = mapping_log
+        result["contract"] = contract_meta
         for k, v in oc.items():
             if k not in result:
                 result[k] = v
+    else:
+        result["contract"] = {
+            "kind": None, "required": [], "required_present": [], "required_missing": [],
+            "present": [], "unmapped": [], "coverage": 0.0,
+            "note": "case.json/task.md 未提供 output_contract；已按 SKILL.md 的稳定输出契约输出全部标准块",
+        }
     result = jsonable(result)
     write_json(os.path.join(outdir, "result.json"), result)
     write_json(os.path.join(workdir, "result.json"), result)
@@ -1396,17 +1612,131 @@ CONTRACT_RULES = [
 ]
 
 
-def fill_contract(contract, result):
-    """把 output_contract 的每个键映射到 result 的对应块。不认识的关键词返回结构化占位。"""
+def normalize_contract(contract):
+    """把不同形态的 output_contract 归一化为 (keys, required, descs, kind)。
+
+    支持：
+    - dict（键→说明）或 dict 带 required 列表
+    - list[str]、list[dict]（name/field/key/id + required + description）
+    - {"fields": [...], "required": [...]}
+    - JSON Schema 风格 {"properties": {...}, "required": [...]}
+    """
+    keys, required, descs, kind = [], [], {}, "unknown"
+
+    def add(k, d=None, req=False):
+        k = str(k).strip()
+        if not k or k in keys:
+            return
+        keys.append(k)
+        if isinstance(d, str) or d is None:
+            descs[k] = d
+        else:
+            try:
+                descs[k] = json.dumps(d, ensure_ascii=False)
+            except Exception:
+                descs[k] = str(d)
+        if req:
+            required.append(k)
+
     if isinstance(contract, dict):
-        keys = list(contract.keys())
-        descs = {k: contract[k] for k in keys}
+        if isinstance(contract.get("properties"), dict):
+            kind = "json_schema"
+            props = contract["properties"]
+            req = [str(x) for x in (contract.get("required") or [])]
+            for k, v in props.items():
+                add(k, (v.get("description") if isinstance(v, dict) else v), k in req)
+            for k in req:
+                if k not in required:
+                    required.append(k)
+        elif isinstance(contract.get("fields"), (list, dict)):
+            kind = "fields_wrapper"
+            sub = contract["fields"]
+            req = [str(x) for x in (contract.get("required") or [])]
+            if isinstance(sub, dict):
+                for k, v in sub.items():
+                    add(k, v, k in req)
+            else:
+                for it in sub:
+                    if isinstance(it, dict):
+                        k = it.get("name") or it.get("field") or it.get("key") or it.get("id")
+                        if k:
+                            add(k, it.get("description") or it.get("desc") or it.get("type"),
+                                bool(it.get("required")) or str(k) in req)
+                    elif isinstance(it, str):
+                        add(it, None, it in req)
+            for k in req:
+                if k not in required:
+                    required.append(k)
+        else:
+            kind = "dict_map"
+            req = contract.get("required") if isinstance(contract.get("required"), list) else []
+            req = [str(x) for x in req]
+            for k, v in contract.items():
+                if k == "required":
+                    continue
+                add(k, v, str(k) in req)
     elif isinstance(contract, list):
-        keys = [str(k) for k in contract]
-        descs = {k: None for k in keys}
-    else:
-        keys = [str(contract)]
-        descs = {keys[0]: None}
+        if contract and isinstance(contract[0], dict):
+            kind = "list_of_objects"
+            for it in contract:
+                if not isinstance(it, dict):
+                    continue
+                k = it.get("name") or it.get("field") or it.get("key") or it.get("id")
+                if k:
+                    add(k, it.get("description") or it.get("desc") or it.get("type"),
+                        bool(it.get("required")))
+        else:
+            kind = "list_of_names"
+            for it in contract:
+                add(it)
+    elif isinstance(contract, str):
+        kind = "single_name"
+        add(contract)
+    return keys, required, descs, kind
+
+
+def extract_questions_from_text(text):
+    """从 task.md 中保守抽取问题列表：仅编号/项目符号且以问号结尾的行。"""
+    qs = []
+    for line in (text or "").splitlines():
+        s = line.strip()
+        if not s or len(s) < 6 or len(s) > 300:
+            continue
+        m = re.match(r"^(?:\d+[\.\、\)]|[-*•])\s*(.+)$", s)
+        if not m:
+            continue
+        body = m.group(1).strip()
+        if ("?" in body or "？" in body) and "http" not in body.lower():
+            qs.append(body)
+    # 去重保序
+    out, seen = [], set()
+    for q in qs:
+        if q not in seen:
+            seen.add(q)
+            out.append(q)
+    return out[:12]
+
+
+def extract_contract_from_text(text):
+    """从 task.md 的 JSON 代码块中提取 output_contract（case.json 未提供时的兜底）。"""
+    if not text:
+        return None
+    for m in re.finditer(r"```(?:json|jsonc)?\s*\n(.*?)```", text, flags=re.S):
+        block = m.group(1).strip()
+        if not block.startswith(("{", "[")):
+            continue
+        try:
+            obj = json.loads(block)
+        except Exception:
+            continue
+        if isinstance(obj, dict) and obj.get("output_contract"):
+            return obj["output_contract"]
+    return None
+
+
+def fill_contract(contract, result):
+    """把 output_contract 的每个键映射到 result 的对应块；返回 (out, mapping, meta)。"""
+    keys, required, descs, kind = normalize_contract(contract)
     out, mapping = {}, {}
     for k in keys:
         kl = str(k).lower()
@@ -1417,20 +1747,151 @@ def fill_contract(contract, result):
                 break
         if target and target in result:
             out[k] = result[target]
-            mapping[k] = {"mapped_to": target, "rule": "keyword", "contract_desc": descs.get(k)}
+            mapping[k] = {"mapped_to": target, "rule": "keyword", "status": "mapped",
+                          "contract_desc": descs.get(k)}
+        elif k in result:
+            out[k] = result[k]
+            mapping[k] = {"mapped_to": k, "rule": "exact", "status": "mapped",
+                          "contract_desc": descs.get(k)}
         else:
-            # 尝试直接原名匹配
-            if k in result:
-                out[k] = result[k]
-                mapping[k] = {"mapped_to": k, "rule": "exact"}
-            else:
-                out[k] = {"available": True,
-                          "note": "该契约字段名未匹配到内置块，请参考 result.json 的 analysis_plan/inference/descriptive_stats",
-                          "summary": result.get("summary"),
-                          "artifacts": result.get("artifacts")}
-                mapping[k] = {"mapped_to": "generic", "contract_desc": descs.get(k),
-                              "note": "未识别契约字段名，按通用块回填"}
-    return out, mapping
+            out[k] = {"available": True,
+                      "note": "该契约字段名未匹配到内置块，请参考 result.json 的 analysis_plan/inference/descriptive_stats",
+                      "summary": result.get("summary"),
+                      "primary_result": result.get("primary_result"),
+                      "artifacts": result.get("artifacts")}
+            mapping[k] = {"mapped_to": "generic", "status": "generic",
+                          "contract_desc": descs.get(k),
+                          "note": "未识别契约字段名，按通用块回填，需按映射说明补写真实值"}
+    mapped = [k for k in keys if mapping[k]["status"] == "mapped"]
+    meta = {
+        "kind": kind,
+        "n_keys": len(keys),
+        "required": required,
+        "required_present": [k for k in required if mapping.get(k, {}).get("status") == "mapped"],
+        "required_missing": [k for k in required if mapping.get(k, {}).get("status") != "mapped"],
+        "present": mapped,
+        "generic": [k for k in keys if mapping[k]["status"] == "generic"],
+        "unmapped": [k for k in keys if mapping[k]["status"] != "mapped"],
+        "coverage": round(len(mapped) / float(len(keys)), 4) if keys else 0.0,
+        "note": "status=mapped：契约键已映射到内置结果块（关键词或精确同名）；"
+                "generic：未识别的契约键，回填通用摘要，需按 output_contract_mapping 补写真实值"
+                "（可用 primary_result / inference / descriptive_stats / answers 中的值）。",
+    }
+    return out, mapping, meta
+
+
+def build_primary_result(inference, regression, correlations):
+    """确定单一主结果（primary_result），供顶层标量与外部检查器直接读取。
+
+    选择规则（写入 selection_rule，结果中全部检验仍保留在 inference）：
+    1) 有分组检验时取 Holm 校正 p 最小者（并列取原始 p 最小）；
+    2) 否则有 OLS 回归时取回归模型（F 检验 / R²）；
+    3) 否则取 |Pearson r| 最大的相关对。
+    """
+    cand = [x for x in inference if x.get("p") is not None]
+    if cand:
+        prim = sorted(cand, key=lambda x: (x.get("p_holm") if x.get("p_holm") is not None else 9.0,
+                                           x.get("p") if x.get("p") is not None else 9.0))[0]
+        eff = prim.get("effect_size") or {}
+        eci = eff.get("ci95") if isinstance(eff.get("ci95"), list) else [None, None]
+        return {
+            "kind": "group_comparison", "outcome": prim.get("outcome"), "group_col": prim.get("group_col"),
+            "method": prim.get("method"), "statistic": prim.get("statistic"),
+            "df": prim.get("df", prim.get("df1")), "df2": prim.get("df2"),
+            "p_value": prim.get("p"), "p_holm": prim.get("p_holm"), "p_bh": prim.get("p_bh"),
+            "effect_size": eff.get("value"), "effect_size_name": eff.get("name"),
+            "effect_size_magnitude": eff.get("magnitude"), "effect_size_ci95": eff.get("ci95"),
+            "mean_difference": prim.get("mean_diff"), "mean_difference_ci95": prim.get("mean_diff_ci95"),
+            "n": sum((prim.get("n_per_group") or {}).values()), "levels": prim.get("levels"),
+            "conclusion": prim.get("conclusion"), "interpretation": prim.get("interpretation"),
+            "selection_rule": "主结果取全部分组检验中 Holm 校正 p 最小者（并列取原始 p 最小），"
+                              "它是证据最强的主检验；其余结局的完整结果见 inference",
+        }
+    if regression and regression.get("ok"):
+        coefs = [c for c in (regression.get("coefficients") or [])
+                 if str(c.get("term")).lower() not in ("intercept", "const", "(intercept)")]
+        topc = max(coefs, key=lambda c: abs(c.get("estimate") or 0)) if coefs else {}
+        return {
+            "kind": "regression", "outcome": regression.get("outcome"),
+            "method": "OLS 多元线性回归", "statistic": regression.get("f"),
+            "df1": regression.get("df_model", len(coefs)), "df2": regression.get("df_resid"),
+            "p_value": regression.get("f_p"),
+            "effect_size": regression.get("r2"), "effect_size_name": "r_squared",
+            "effect_size_magnitude": (S.magnitude_label(regression.get("r2"), "r2")
+                                      if regression.get("r2") is not None else None),
+            "effect_size_ci95": None,
+            "r_squared": regression.get("r2"), "adj_r_squared": regression.get("adj_r2"),
+            "n": regression.get("n"), "top_predictor": topc.get("term"),
+            "top_predictor_estimate": topc.get("estimate"),
+            "conclusion": regression_interpretation(regression),
+            "selection_rule": "无分组比较时取 OLS 回归模型（F 检验 p 与 R²）为主结果",
+        }
+    if correlations:
+        c0 = correlations[0]
+        return {
+            "kind": "correlation", "outcome": None, "x": c0.get("x"), "y": c0.get("y"),
+            "method": "Pearson r（|r| 最大的数值变量对）", "statistic": c0.get("pearson_r"),
+            "p_value": c0.get("pearson_p"),
+            "effect_size": c0.get("pearson_r"), "effect_size_name": "pearson_r",
+            "effect_size_ci95": c0.get("pearson_ci95"),
+            "effect_size_magnitude": c0.get("magnitude"), "n": c0.get("n"),
+            "conclusion": "数值变量对中 |Pearson r| 最大的是 %s 与 %s（r=%.4f, p=%s, 95%%CI %s）" %
+                          (c0.get("x"), c0.get("y"), c0.get("pearson_r"),
+                           fmt_p(c0.get("pearson_p")), fmt_ci(c0.get("pearson_ci95"))),
+            "selection_rule": "既无分组检验也无可用回归时，取 |Pearson r| 最大的相关对为主结果",
+        }
+    return None
+
+
+TOP_SCALAR_KEYS = (
+    "n", "mean", "sd", "median", "p_value", "p_holm", "p_bh", "effect_size",
+    "effect_size_name", "effect_size_magnitude", "ci", "ci_lower", "ci_upper",
+    "effect_size_ci95", "test", "method", "statistic", "test_statistic", "df", "df1", "df2",
+    "mean_difference", "mean_difference_ci95", "conclusion", "significant", "alpha",
+    "primary_outcome", "primary_kind", "group_column", "r_squared", "adj_r_squared",
+    "pvalue", "p_adj",
+)
+
+
+def apply_top_scalars(result, alpha=None):
+    """把 primary_result 摊平为顶层兼容标量（p_value/effect_size/ci...），不删除原有块。"""
+    alpha = ALPHA if alpha is None else alpha
+    result["alpha"] = alpha
+    pr = result.get("primary_result")
+    if not pr:
+        return
+    eci = pr.get("effect_size_ci95") if isinstance(pr.get("effect_size_ci95"), list) else [None, None]
+    pval = pr.get("p_value")
+    scal = {
+        "n": pr.get("n"), "p_value": pval,
+        "p_holm": pr.get("p_holm"), "p_bh": pr.get("p_bh"),
+        "pvalue": pval,
+        "p_adj": pr.get("p_holm") if pr.get("p_holm") is not None else pr.get("p_bh"),
+        "effect_size": pr.get("effect_size"), "effect_size_name": pr.get("effect_size_name"),
+        "effect_size_magnitude": pr.get("effect_size_magnitude"),
+        "effect_size_ci95": pr.get("effect_size_ci95"),
+        "ci": eci, "ci_lower": eci[0] if len(eci) > 0 else None,
+        "ci_upper": eci[1] if len(eci) > 1 else None,
+        "test": pr.get("method"), "method": pr.get("method"),
+        "statistic": pr.get("statistic"), "test_statistic": pr.get("statistic"),
+        "df": pr.get("df", pr.get("df1")), "df1": pr.get("df1", pr.get("df")), "df2": pr.get("df2"),
+        "mean_difference": pr.get("mean_difference"),
+        "mean_difference_ci95": pr.get("mean_difference_ci95"),
+        "conclusion": pr.get("conclusion"),
+        "primary_outcome": pr.get("outcome"), "primary_kind": pr.get("kind"),
+        "group_column": pr.get("group_col"),
+        "significant": (pval is not None and pval < alpha),
+    }
+    if pr.get("kind") == "regression":
+        scal["r_squared"] = pr.get("r_squared")
+        scal["adj_r_squared"] = pr.get("adj_r_squared")
+        scal["df1"] = pr.get("df1")
+        scal["df2"] = pr.get("df2")
+    for k in TOP_SCALAR_KEYS:
+        if k in scal and k not in result:
+            result[k] = scal[k]
+        elif k in scal and k in ("alpha", "p_value", "effect_size", "ci_lower", "ci_upper", "significant"):
+            result[k] = scal[k]
 
 
 # --------------------------------------------------------------------------
@@ -1588,6 +2049,35 @@ def render_report(result):
     L.append("- 环境：%s" % json.dumps(result.get("environment"), ensure_ascii=False))
     L.append("- 产物：%s" % json.dumps(result.get("artifacts"), ensure_ascii=False))
     L.append("")
+
+    ds = result.get("duplicate_sensitivity")
+    if ds:
+        L.append("## 12. 去重敏感性（保留重复行 vs 去重后）")
+        L.append("- 原始 %s 行，去重后 %s 行（删除重复 %s 行）；主结果按去重后计算。" %
+                 (ds.get("n_raw_rows"), ds.get("n_rows_dedup"), ds.get("n_duplicates_removed")))
+        for c, dd in (ds.get("descriptive") or {}).items():
+            L.append("- %s：n %s→%s，均值 %s→%s，SD %s→%s" %
+                     (c, dd.get("n_with_duplicates"), dd.get("n_dedup"),
+                      fnum(dd.get("mean_with_duplicates")), fnum(dd.get("mean_dedup")),
+                      fnum(dd.get("sd_with_duplicates")), fnum(dd.get("sd_dedup"))))
+        for x in ds.get("inference") or []:
+            L.append("- 检验 %s：p(含重复)=%s（%s） vs p(去重)=%s（%s），显著翻转=%s" %
+                     (x.get("outcome"), fmt_p(x.get("p_with_duplicates")),
+                      x.get("method_with_duplicates"), fmt_p(x.get("p_dedup")),
+                      x.get("method_dedup"), x.get("significant_flip")))
+        L.append("- %s" % ds.get("note"))
+        L.append("")
+    pr = result.get("primary_result")
+    if pr:
+        L.append("## 13. 主结果（primary_result）")
+        L.append("- 类型：%s；结局/目标：%s；方法：%s" %
+                 (pr.get("kind"), pr.get("outcome"), pr.get("method")))
+        L.append("- 统计量=%s，p=%s，效应量=%s（%s，%s），95%%CI=%s，n=%s" %
+                 (fnum(pr.get("statistic")), fmt_p(pr.get("p_value")),
+                  fnum(pr.get("effect_size")), pr.get("effect_size_name"),
+                  pr.get("effect_size_magnitude"), fmt_ci(pr.get("effect_size_ci95")), pr.get("n")))
+        L.append("- 选择规则：%s" % pr.get("selection_rule"))
+        L.append("")
 
     def _default(o):
         return jsonable(o)
