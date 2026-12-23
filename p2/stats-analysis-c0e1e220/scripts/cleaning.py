@@ -435,9 +435,16 @@ def clean_table(table, hints=None, table_index=0):
                                "mad": mad, "method": "IQR(1.5/3.0) + 修正z(MAD)>3.5"}
 
     # 重复行：精确重复 + 近重复（大小写/空白归一后）
+    # 去重键排除标识类列（id / row_id / index / 编号 / 序号 / *_id），避免自增行号让重复行检测失效
+    id_col_re = re.compile(r"^(?:row[_ ]?id|id|index|idx|no|sn|number|序号|编号|行号)$|(?:^|_)(?:id|uid|uuid)$", re.I)
+    key_cols = [h for h in clean_header if not id_col_re.search(h)] or list(clean_header)
+    ignored_id_cols = [h for h in clean_header if h not in key_cols]
+    if ignored_id_cols:
+        issues.append("去重键忽略标识列：%s（这些列不参与重复判断）" % ", ".join(ignored_id_cols))
+
     def row_key(rec, normalize=False):
         parts = []
-        for h in clean_header:
+        for h in key_cols:
             v = rec.get(h)
             if v is None:
                 parts.append("<NA>")
@@ -494,7 +501,7 @@ def clean_table(table, hints=None, table_index=0):
 
     return {"name": table.get("name"), "source": table.get("path"), "kind": table.get("kind"),
             "raw_n": raw_n, "clean_n": len(cleaned), "header": clean_header,
-            "columns": col_info, "records": cleaned,
+            "columns": col_info, "records": cleaned, "records_all": records,
             "duplicates": {"exact": sum(1 for x in dup_log if x["type"] == "exact"),
                            "near": sum(1 for x in dup_log if x["type"] == "near"),
                            "log": dup_log[:50], "total_dropped": len(dropped)},
