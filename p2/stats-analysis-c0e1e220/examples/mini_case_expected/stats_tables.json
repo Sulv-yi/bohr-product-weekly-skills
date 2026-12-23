@@ -205,6 +205,73 @@
     "统计显著不等于实际重要：需要同时看效应量大小与其置信区间。",
     "若数据来自非随机抽样或存在未测量的混杂因素，结论的外推需谨慎。"
    ],
+   "evidence": {
+    "row_ids": [
+     1,
+     2,
+     3,
+     4,
+     5,
+     7,
+     8,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ],
+    "excluded_row_ids": [
+     6
+    ],
+    "note": "row_ids 为 cleaned 表中保留行的 _row（原始行号）；excluded_row_ids 为分组或结局缺失/非数值被排除的行"
+   },
    "desc": {
     "control": {
      "n": 19,
@@ -284,8 +351,8 @@
     "name": "epsilon_squared",
     "value": 0.038120518,
     "ci95": [
-     0.0032336064,
-     0.23868071
+     0.0046726262,
+     0.23613696
     ],
     "magnitude": "小(0.01-0.06)",
     "all": {
@@ -322,6 +389,10 @@
     "anova": {
      "F": 1.3489759,
      "p": 0.26780718
+    },
+    "welch_anova": {
+     "F": null,
+     "p": null
     }
    },
    "raw": {
@@ -340,8 +411,8 @@
      "omega_squared": 0.011691387,
      "cohen_f": 0.21949422,
      "eta2_ci": [
-      0.0047586217,
-      0.24087411
+      0.0048654123,
+      0.24004849
      ],
      "note": "H0: 各组总体均值相等"
     },
@@ -352,14 +423,15 @@
      "p": 0.33104696,
      "epsilon_squared": 0.038120518,
      "epsilon2_ci": [
-      0.0032336064,
-      0.23868071
+      0.0046726262,
+      0.23613696
      ],
      "n": 59,
      "k": 3,
      "note": "H0: 各组分布位置相同；不要求正态性"
     }
    },
+   "method_rule": "正态性不通过或样本量不足 → Kruskal-Wallis + Dunn(Holm)",
    "outlier_flagged_rows": 1,
    "sensitivity_excluding_outliers": {
     "n": [
@@ -373,7 +445,7 @@
     "kruskal_p": 0.47489136
    },
    "conclusion": "在 α=0.05 下不足以拒绝 H0：未发现 conc 在 3 组间有统计学显著差异（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，p=0.3310；epsilon_squared=0.0381）。不显著不等于证明无差异。 Holm 校正后 p=0.3310（族大小 m=2）。",
-   "interpretation": "control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0032, 0.2387]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。",
+   "interpretation": "control：n=19，均值 5.0877（SD 0.6705），中位数 5.1990（IQR 4.6865–5.4040）。high_dose：n=20，均值 5.1051（SD 0.7240），中位数 5.1840（IQR 4.6620–5.5793）。low_dose：n=20，均值 4.7583（SD 0.8405），中位数 4.8465（IQR 4.2565–5.3332）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=2.211，p=0.3310；效应量 epsilon_squared=0.0381（95%CI [0.0047, 0.2361]，属小(0.01-0.06)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：high_dose vs low_dose: p_holm=0.4852；control vs low_dose: p_holm=0.5186；control vs high_dose: p_holm=0.8001。",
    "p_holm": 0.33104696,
    "p_bh": 0.33104696,
    "significant_after_holm": false,
@@ -435,6 +507,73 @@
     "统计显著不等于实际重要：需要同时看效应量大小与其置信区间。",
     "若数据来自非随机抽样或存在未测量的混杂因素，结论的外推需谨慎。"
    ],
+   "evidence": {
+    "row_ids": [
+     1,
+     2,
+     3,
+     6,
+     9,
+     10,
+     11,
+     12,
+     13,
+     14,
+     15,
+     16,
+     17,
+     18,
+     19,
+     20,
+     21,
+     22,
+     23,
+     24,
+     25,
+     26,
+     27,
+     28,
+     29,
+     30,
+     31,
+     32,
+     33,
+     34,
+     35,
+     36,
+     37,
+     38,
+     39,
+     40,
+     41,
+     42,
+     43,
+     44,
+     45,
+     46,
+     47,
+     48,
+     49,
+     50,
+     51,
+     52,
+     53,
+     54,
+     55,
+     56,
+     57,
+     58,
+     59,
+     60
+    ],
+    "excluded_row_ids": [
+     4,
+     5,
+     7,
+     8
+    ],
+    "note": "row_ids 为 cleaned 表中保留行的 _row（原始行号）；excluded_row_ids 为分组或结局缺失/非数值被排除的行"
+   },
    "desc": {
     "control": {
      "n": 16,
@@ -514,8 +653,8 @@
     "name": "epsilon_squared",
     "value": 0.37212662,
     "ci95": [
-     0.17255495,
-     0.594893
+     0.1696931,
+     0.58054495
     ],
     "magnitude": "大(>=0.14)",
     "all": {
@@ -552,6 +691,10 @@
     "anova": {
      "F": 0.34386153,
      "p": 0.71059709
+    },
+    "welch_anova": {
+     "F": null,
+     "p": null
     }
    },
    "raw": {
@@ -570,8 +713,8 @@
      "omega_squared": -0.023995823,
      "cohen_f": 0.11391184,
      "eta2_ci": [
-      0.0023834839,
-      0.52151086
+      0.0023202051,
+      0.52260763
      ],
      "note": "H0: 各组总体均值相等"
     },
@@ -582,14 +725,15 @@
      "p": 3.5946381e-05,
      "epsilon_squared": 0.37212662,
      "epsilon2_ci": [
-      0.17255495,
-      0.594893
+      0.1696931,
+      0.58054495
      ],
      "n": 56,
      "k": 3,
      "note": "H0: 各组分布位置相同；不要求正态性"
     }
    },
+   "method_rule": "正态性不通过或样本量不足 → Kruskal-Wallis + Dunn(Holm)",
    "outlier_flagged_rows": 2,
    "sensitivity_excluding_outliers": {
     "n": [
@@ -603,7 +747,7 @@
     "kruskal_p": 8.42518e-06
    },
    "conclusion": "在 α=0.05 下拒绝 H0：response 在 3 组间差异有统计学意义（Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)，统计量=20.467，p=3.59e-05；epsilon_squared=0.3721）。 Holm 校正后 p=7.19e-05（族大小 m=2）。",
-   "interpretation": "control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1726, 0.5949]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。",
+   "interpretation": "control：n=16，均值 8.0344（SD 35.4494），中位数 9.2850（IQR 8.7075–10.5975）。high_dose：n=20，均值 13.3005（SD 1.9675），中位数 13.6100（IQR 11.8125–14.8600）。low_dose：n=20，均值 10.9945（SD 1.9878），中位数 11.3500（IQR 9.3900–12.3325）。主检验 Kruskal-Wallis（非正态/方差不齐）+ Dunn(Holm)：统计量=20.467，p=3.59e-05；效应量 epsilon_squared=0.3721（95%CI [0.1697, 0.5805]，属大(>=0.14)）。事后两两比较（Dunn test（Holm 校正），前 3 对）：control vs high_dose: p_holm=2.59e-05；high_dose vs low_dose: p_holm=0.0096；control vs low_dose: p_holm=0.0736。",
    "p_holm": 7.1892762e-05,
    "p_bh": 7.1892762e-05,
    "significant_after_holm": true,
@@ -624,8 +768,8 @@
    "spearman_rho": 0.060102094,
    "spearman_p": 0.66291974,
    "spearman_ci95": [
-    -0.26868472,
-    0.25833501
+    -0.28529262,
+    0.23831721
    ],
    "magnitude": "可忽略(<0.1)"
   }
@@ -633,9 +777,11 @@
  "regression": {
   "method": "OLS 多元线性回归（含截距）",
   "ok": true,
+  "solver": "pure-python-jacobi-pinv",
   "n": 55,
   "k_predictors": 1,
   "df_resid": 53,
+  "rank": 2,
   "r2": 0.0047843965,
   "adj_r2": -0.013993256,
   "f": 0.25479204,
@@ -666,7 +812,9 @@
     ]
    }
   ],
-  "standardized_coefs": {},
+  "standardized_coefs": {
+   "conc": 0.069169332
+  },
   "residual_normality": {
    "test": "D'Agostino-Pearson K²",
    "n": 55,
@@ -676,13 +824,28 @@
    "z_kurt": 5.9649162,
    "note": "scipy 不可用，使用 D'Agostino-Pearson 正态性检验；H0: 正态"
   },
+  "residual_summary": {
+   "mean": 3.2297397e-17,
+   "sd": 18.833021,
+   "min": -108.18932,
+   "max": 84.002769,
+   "skewness": -1.8828227,
+   "kurtosis": 26.450417,
+   "normality_p": 4.3159676e-13
+  },
   "breusch_pagan": {
    "lm": 0.28191687,
    "df": 1,
    "p": 0.59544758,
-   "note": "H0: 同方差；p<0.05 提示异方差"
+   "r2_aux": 0.0051257612,
+   "note": "H0: 同方差；p<0.05 提示异方差（LM=n·R²_aux, df=自变量个数）"
   },
-  "note": "线性回归假设：线性、独立、残差同方差与近似正态、无强多重共线性",
+  "vif": {
+   "conc": 1.0
+  },
+  "max_vif": 1.0,
+  "condition_number": 1.0,
+  "note": "线性回归假设：线性、独立、残差同方差与近似正态、无强多重共线性（见 VIF 与条件数）",
   "outcome": "response",
   "predictors": [
    "conc"
