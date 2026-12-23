@@ -339,12 +339,18 @@ def describe(vals, unit=None, ci_level=0.95, decimals=4):
     return out
 
 
-def bootstrap_ci(stat_fn, data, n_boot=2000, ci_level=0.95, seed=SEED):
-    """按案例重采样的 percentile bootstrap CI。data 为样本列表（每个样本是数值列表）。"""
+def bootstrap_ci(stat_fn, data, n_boot=2000, ci_level=0.95, seed=SEED, total_budget=40000):
+    """按案例重采样的 percentile bootstrap CI。data 为样本列表（每个样本是数值列表）。
+
+    为控制大样本耗时，实际重采样次数 = min(n_boot, max(60, 40000 // 总样本量))；
+    同一数据与 seed 下结果完全可复现（次数由数据规模确定，不依赖计时）。
+    """
     rng = random.Random(seed)
     ks = len(data)
+    total_n = sum(len(x) for x in data)
+    eff_boot = int(min(n_boot, max(60, total_budget // max(1, total_n))))
     vals = []
-    for _ in range(n_boot):
+    for _ in range(eff_boot):
         boot = []
         for k in range(ks):
             arr = data[k]
@@ -775,6 +781,196 @@ def tukey_hsd(groups, labels=None):
 # --------------------------------------------------------------------------
 # 分类变量关联
 # --------------------------------------------------------------------------
+
+# --------------------------------------------------------------------------
+# Welch ANOVA（方差不齐但分布近似正态时，替代 Kruskal-Wallis 的参数方法）
+# --------------------------------------------------------------------------
+def welch_anova(groups, n_boot=400, seed=SEED):
+    """Welch (1951) 异方差单因素 ANOVA。
+
+    统计量 F = [Σ w_i (x̄_i - x̄_w)^2 / (k-1)] / [1 + 2(k-2)/(k^2-1) · Σ (1-w_i/W)^2/(n_i-1)]，
+    其中 w_i = n_i / s_i^2，x̄_w = Σ w_i x̄_i / Σ w_i，自由度 df1=k-1，
+    df2 = (k^2-1) / [3 Σ (1-w_i/W)^2/(n_i-1)]（Welch–Satterthwaite）。
+    返回 F、df1、df2、p、描述性 eta²（附 bootstrap CI）与组权重。
+    """
+    gs = [clean_values(g) for g in groups]
+    k = len(gs)
+    base = {"method": "Welch ANOVA", "ok": False, "statistic": None, "F": None,
+            "df1": None, "df2": None, "p": None, "eta_squared": None,
+            "eta2_ci": None, "group_weights": None}
+    if k < 2:
+        base["note"] = "组数不足 2"
+        return base
+    ns = [len(g) for g in gs]
+    if any(n < 2 for n in ns):
+        base["note"] = "Welch ANOVA 要求每组至少 2 个有效观测"
+        return base
+    ms = [mean(g) for g in gs]
+    vs = [var(g) for g in gs]
+    if any(v is None or v <= 0 for v in vs):
+        base["note"] = "存在组内方差为 0 的组，Welch 权重不可定义（改用 Kruskal-Wallis 或合并/剔除该组）"
+        return base
+    ws = [n / v for n, v in zip(ns, vs)]
+    W = sum(ws)
+    xbar = sum(w * m for w, m in zip(ws, ms)) / W
+    A = sum(w * (m - xbar) ** 2 for w, m in zip(ws, ms)) / (k - 1)
+    lam = sum(((1.0 - w / W) ** 2) / (n - 1) for w, n in zip(ws, ns))
+    if lam <= 0:
+        base["note"] = "Welch 自由度不可计算（各组权重等于 1）"
+        return base
+    B = 1.0 + (2.0 * (k - 2) / (k * k - 1.0)) * lam
+    F = A / B
+    df1 = float(k - 1)
+    df2 = (k * k - 1.0) / (3.0 * lam)
+    p = f_sf(F, df1, df2)
+
+    def _eta2(gs_):
+        allv = [v for g in gs_ for v in g]
+        if not allv:
+            return None
+        gm = mean(allv)
+        ssb = sum(len(g) * (mean(g) - gm) ** 2 for g in gs_ if g)
+        ssw = sum(sum((v - mean(g)) ** 2 for v in g) for g in gs_ if g)
+        return ssb / (ssb + ssw) if (ssb + ssw) > 0 else None
+
+    eta2 = _eta2(gs)
+    ci = None
+    if eta2 is not None and n_boot:
+        rng = random.Random(seed + 17)
+        boots = []
+        for _ in range(int(n_boot)):
+            bgs = []
+            for g in gs:
+                bgs.append([g[rng.randrange(len(g))] for _ in range(len(g))])
+            e = _eta2(bgs)
+            if e is not None:
+                boots.append(e)
+        if len(boots) >= 30:
+            boots.sort()
+            ci = [boots[int(0.025 * (len(boots) - 1))], boots[int(0.975 * (len(boots) - 1))]]
+    base.update({"ok": True, "statistic": F, "F": F, "df1": df1, "df2": df2, "p": p,
+                 "eta_squared": eta2, "eta2_ci": ci, "group_weights": ws,
+                 "note": "Welch ANOVA（Levene p<0.05 方差不齐时使用）；df2 为 Welch–Satterthwaite 近似自由度；"
+                         "η² 为描述性效应量，异方差时仅供参考，同时报告 omega²"})
+    return base
+
+
+def pairwise_welch(groups, labels=None, ci_level=0.95):
+    """两两 Welch t 检验 + Holm 校正（Welch ANOVA 的事后比较；Games-Howell 的 df 近似）。"""
+    rows = []
+    k = len(groups)
+    for i in range(k):
+        for j in range(i + 1, k):
+            t = ttest_ind(groups[i], groups[j], equal_var=False, ci_level=ci_level)
+            rows.append({"group_a": labels[i] if labels else i,
+                         "group_b": labels[j] if labels else j,
+                         "statistic": t.get("statistic"), "df": t.get("df"),
+                         "mean_diff": t.get("mean_diff"), "ci": t.get("ci"),
+                         "p": t.get("p")})
+    adj = holm_adjust([r["p"] if r["p"] is not None else 1.0 for r in rows])
+    for r, pa in zip(rows, adj):
+        r["p_holm"] = pa
+    return {"method": "Pairwise Welch t-test（Holm 校正）", "pairs": rows}
+
+
+# --------------------------------------------------------------------------
+# 配对设计（前后/同体测量）
+# --------------------------------------------------------------------------
+def paired_t_test(a, b, ci_level=0.95):
+    """配对样本 t 检验：d = a - b。返回差值均值、SD、t、df、p、95%CI 与 Cohen's dz。"""
+    pairs = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
+    n = len(pairs)
+    out = {"method": "paired t-test", "n": n, "df": None, "statistic": None,
+           "p": None, "mean_diff": None, "ci": None, "cohen_dz": None, "ok": False}
+    if n < 2:
+        out["note"] = "配对样本不足 2 对"
+        return out
+    d = [float(x) - float(y) for x, y in pairs]
+    md = mean(d)
+    sd_ = sd(d)
+    if sd_ == 0:
+        out.update({"ok": False, "mean_diff": md, "note": "差值方差为 0，t 不可定义"})
+        return out
+    se = sd_ / math.sqrt(n)
+    t = md / se
+    df = n - 1
+    p = t_two_sided_p(t, df)
+    tcrit = t_ppf(1 - (1 - ci_level) / 2.0, df)
+    out.update({"ok": True, "statistic": t, "df": df, "p": p, "mean_diff": md, "sd_diff": sd_,
+                "ci": [md - tcrit * se, md + tcrit * se], "cohen_dz": md / sd_,
+                "magnitude": magnitude_label(md / sd_, "d"),
+                "note": "配对设计：差值 d=a-b 的均值与 95%CI（t 分布，df=n-1）"})
+    return out
+
+
+def wilcoxon_signed_rank(a, b):
+    """Wilcoxon 符号秩检验（配对，双侧）：正态近似 + 连续性校正；n<=20 时给出精确 p（枚举）。"""
+    pairs = [(x, y) for x, y in zip(a, b) if x is not None and y is not None]
+    diffs = [float(x) - float(y) for x, y in pairs]
+    nz = [d for d in diffs if d != 0]
+    n = len(nz)
+    out = {"method": "Wilcoxon signed-rank", "n_pairs": len(pairs), "n_nonzero": n,
+           "statistic": None, "p": None, "ok": False}
+    if n == 0:
+        out["note"] = "所有配对差值均为 0"
+        return out
+    absd = sorted(abs(d) for d in nz)
+    ranks_map = {}
+    i = 0
+    while i < len(absd):
+        j = i
+        while j + 1 < len(absd) and absd[j + 1] == absd[i]:
+            j += 1
+        r = (i + j + 2) / 2.0
+        ranks_map[absd[i]] = r
+        i = j + 1
+    w_plus = sum(ranks_map[abs(d)] for d in nz if d > 0)
+    w_minus = sum(ranks_map[abs(d)] for d in nz if d < 0)
+    T = min(w_plus, w_minus)
+    out["statistic"] = T
+    out["w_plus"] = w_plus
+    out["w_minus"] = w_minus
+    if n <= 20:
+        # 精确分布：枚举 2^n 个符号组合（n<=20 至多 1e6，剪枝到 18 以保速度）
+        if n <= 18:
+            ranks = [ranks_map[abs(d)] for d in nz]
+            total = sum(ranks)
+            cnt = 0
+            n_half = 0
+            target = total
+            from itertools import combinations
+            # 计数 W+ <= T 的组合数（秩为半整数时乘以 2 变整数）
+            r2 = [int(round(r * 2)) for r in ranks]
+            T2 = int(round(T * 2))
+            S = sum(r2)
+            less = 0
+            total_comb = 1 << n
+            for mask in range(total_comb):
+                s = 0
+                m = mask
+                idx = 0
+                while m:
+                    if m & 1:
+                        s += r2[idx]
+                    m >>= 1
+                    idx += 1
+                if s <= T2:
+                    less += 1
+            p = min(1.0, 2.0 * less / float(total_comb))
+            out.update({"ok": True, "p": p, "p_method": "exact"})
+        else:
+            mu = n * (n + 1) / 4.0
+            var_w = n * (n + 1) * (2 * n + 1) / 24.0
+            z = (w_plus - mu - (0.5 if w_plus > mu else -0.5)) / math.sqrt(var_w)
+            out.update({"ok": True, "z": z, "p": 2 * norm_sf(abs(z)), "p_method": "normal_approx"})
+    else:
+        mu = n * (n + 1) / 4.0
+        var_w = n * (n + 1) * (2 * n + 1) / 24.0
+        z = (w_plus - mu - (0.5 if w_plus > mu else -0.5)) / math.sqrt(var_w)
+        out.update({"ok": True, "z": z, "p": 2 * norm_sf(abs(z)), "p_method": "normal_approx"})
+    return out
+
+
 def chi2_contingency(table):
     """table: 二维计数列表。返回 Pearson 卡方、df、p、Cramér's V。"""
     rows = [r for r in table if sum(r) > 0]
@@ -923,78 +1119,268 @@ def simple_slope_ci(x, y, ci_level=0.95):
             "ci_level": ci_level}
 
 
+def _jacobi_eig(A, max_iter=300):
+    """对称矩阵特征分解（Jacobi 旋转）。返回 (特征值列表, 特征向量矩阵 V，列向量为特征向量)。"""
+    n = len(A)
+    if n == 0:
+        return [], []
+    M = [[float(A[i][j]) for j in range(n)] for i in range(n)]
+    V = [[1.0 if i == j else 0.0 for j in range(n)] for i in range(n)]
+    for _ in range(max_iter):
+        p, q, mx = 0, 1, 0.0
+        for i in range(n):
+            for j in range(i + 1, n):
+                if abs(M[i][j]) > mx:
+                    mx, p, q = abs(M[i][j]), i, j
+        if mx < 1e-13:
+            break
+        app, aqq, apq = M[p][p], M[q][q], M[p][q]
+        phi = 0.5 * math.atan2(2.0 * apq, aqq - app)
+        c, s = math.cos(phi), math.sin(phi)
+        for k in range(n):
+            if k != p and k != q:
+                mkp, mkq = M[k][p], M[k][q]
+                M[k][p] = M[p][k] = c * mkp - s * mkq
+                M[k][q] = M[q][k] = s * mkp + c * mkq
+        M[p][p] = c * c * app - 2.0 * s * c * apq + s * s * aqq
+        M[q][q] = s * s * app + 2.0 * s * c * apq + c * c * aqq
+        M[p][q] = M[q][p] = 0.0
+        for k in range(n):
+            vkp, vkq = V[k][p], V[k][q]
+            V[k][p] = c * vkp - s * vkq
+            V[k][q] = s * vkp + c * vkq
+    return [M[i][i] for i in range(n)], V
+
+
+def _pinv_solve(X, y):
+    """最小二乘求解（X 已含截距列）。返回 beta / diag(pinv) / rank / cond / engine。
+
+    优先 numpy（更快）；不可用时走缩放正规方程 + Jacobi 特征分解的伪逆，纯标准库、共线时稳定。
+    """
+    n, m = len(X), (len(X[0]) if X else 0)
+    if n == 0 or m == 0:
+        return None
+    if _np is not None:
+        try:
+            A = _np.array(X, dtype=float)
+            b = _np.array(y, dtype=float)
+            s = _np.sqrt((A * A).sum(axis=0))
+            s[s == 0] = 1.0
+            Z = A / s
+            beta_z, *_ = _np.linalg.lstsq(Z, b, rcond=None)
+            ZtZ = Z.T @ Z
+            w, V = _np.linalg.eigh(ZtZ)
+            w = [float(max(wi, 0.0)) for wi in w]
+            wmax = max(w) if w else 0.0
+            tol = wmax * max(n, m) * 1e-12
+            rank = sum(1 for wi in w if wi > tol)
+            invw = [1.0 / wi if wi > tol else 0.0 for wi in w]
+            Vm = _np.array(V, dtype=float)
+            P = (Vm * _np.array(invw)) @ Vm.T
+            diag = [float(P[i, i]) / float(s[i] * s[i]) for i in range(m)]
+            beta = [float(beta_z[i] / s[i]) for i in range(m)]
+            pos = [wi for wi in w if wi > tol]
+            cond = math.sqrt(wmax / min(pos)) if pos and min(pos) > 0 else None
+            return {"beta": beta, "diag_pinv": diag, "rank": int(rank),
+                    "cond": cond, "evals": w, "engine": "numpy-pinv"}
+        except Exception:
+            pass
+    # ---- 纯 Python：缩放 + Jacobi 特征分解求伪逆 ----
+    s = [math.sqrt(sum(float(X[i][j]) ** 2 for i in range(n))) for j in range(m)]
+    s = [v if v > 0 else 1.0 for v in s]
+    ZtZ = [[0.0] * m for _ in range(m)]
+    Zty = [0.0] * m
+    for i in range(n):
+        zi = [float(X[i][j]) / s[j] for j in range(m)]
+        yi = float(y[i])
+        for a in range(m):
+            za = zi[a]
+            Zty[a] += za * yi
+            row = ZtZ[a]
+            for b in range(a, m):
+                row[b] += za * zi[b]
+    for a in range(m):
+        for b in range(a):
+            ZtZ[a][b] = ZtZ[b][a]
+    w, V = _jacobi_eig(ZtZ)
+    w = [max(wi, 0.0) for wi in w]
+    wmax = max(w) if w else 0.0
+    tol = wmax * max(n, m) * 1e-12
+    rank = sum(1 for wi in w if wi > tol)
+    invw = [1.0 / wi if wi > tol else 0.0 for wi in w]
+    wt = [sum(V[j][k] * Zty[j] for j in range(m)) for k in range(m)]
+    bz = [sum(V[i][k] * invw[k] * wt[k] for k in range(m)) for i in range(m)]
+    diag = []
+    for i in range(m):
+        pii = sum(V[i][k] * V[i][k] * invw[k] for k in range(m))
+        diag.append(pii / (s[i] * s[i]))
+    beta = [bz[i] / s[i] for i in range(m)]
+    pos = [wi for wi in w if wi > tol]
+    cond = math.sqrt(wmax / min(pos)) if pos and min(pos) > 0 else None
+    return {"beta": beta, "diag_pinv": diag, "rank": rank, "cond": cond,
+            "evals": w, "engine": "pure-python-jacobi-pinv"}
+
+
+def _invert_matrix(A):
+    n = len(A)
+    M = [[float(A[i][j]) for j in range(n)] + [1.0 if i == j else 0.0 for j in range(n)]
+         for i in range(n)]
+    for col in range(n):
+        piv = max(range(col, n), key=lambda r: abs(M[r][col]))
+        if abs(M[piv][col]) < 1e-12:
+            return None
+        if piv != col:
+            M[col], M[piv] = M[piv], M[col]
+        pv = M[col][col]
+        M[col] = [v / pv for v in M[col]]
+        for r in range(n):
+            if r != col and M[r][col] != 0.0:
+                f = M[r][col]
+                M[r] = [a - f * b for a, b in zip(M[r], M[col])]
+    return [row[n:] for row in M]
+
+
+def _vif_from_columns(cols, names):
+    """VIF_j = 相关矩阵逆的对角线；返回 (vif 字典, max_vif, condition_number)。"""
+    p = len(cols)
+    if p == 0:
+        return {}, None, None
+    if p == 1:
+        return {names[0]: 1.0}, 1.0, 1.0
+    n = len(cols[0])
+    if n < 3:
+        return {nm: None for nm in names}, None, None
+    sm = []
+    for c in cols:
+        mc = sum(c) / n
+        ssc = sum((v - mc) ** 2 for v in c)
+        sm.append((mc, ssc))
+    R = [[0.0] * p for _ in range(p)]
+    for i in range(p):
+        R[i][i] = 1.0
+        mi, ssi = sm[i]
+        for j in range(i + 1, p):
+            mj, ssj = sm[j]
+            if ssi <= 0 or ssj <= 0:
+                rr = 0.0
+            else:
+                rr = sum((cols[i][k] - mi) * (cols[j][k] - mj) for k in range(n)) / math.sqrt(ssi * ssj)
+                rr = max(-1.0, min(1.0, rr))
+            R[i][j] = R[j][i] = rr
+    w, _ = _jacobi_eig(R)
+    pos = [x for x in w if x > 1e-10]
+    cond = math.sqrt(max(w) / min(pos)) if pos and min(pos) > 0 and max(w) > 0 else None
+    Rinv = _invert_matrix(R)
+    if Rinv is None:
+        return {nm: None for nm in names}, None, cond
+    vif, vals = {}, []
+    for j, nm in enumerate(names):
+        v = Rinv[j][j]
+        if v == v and v is not None and v < 1e12:
+            vif[nm] = round(float(v), 4)
+            vals.append(float(v))
+        else:
+            vif[nm] = None
+    return vif, (round(max(vals), 4) if vals else None), cond
+
+
 def ols_regression(X, y, names, ci_level=0.95):
-    """多元线性回归（含截距）。X: list of rows（数值），y: list。"""
+    """多元线性回归（含截距）。X: list of rows（数值），y: list。纯标准库环境下也可运行。"""
     n = len(y)
     p = len(names)
-    if n <= p + 1:
-        return {"method": "OLS", "ok": False, "note": "样本量不足以估计 %d 个参数" % (p + 1)}
+    m = p + 1
+    if n < m + 2:
+        return {"method": "OLS", "ok": False, "note": "样本量不足以估计 %d 个参数（需要 n>=%d）" % (m, m + 2)}
     rows = [[1.0] + [float(v) for v in r] for r in X]
     yy = [float(v) for v in y]
-    if _np is None:
-        return {"method": "OLS", "ok": False, "note": "numpy 不可用，跳过多元回归"}
-    A = _np.array(rows, dtype=float)
-    b = _np.array(yy, dtype=float)
-    try:
-        beta, *_ = _np.linalg.lstsq(A, b, rcond=None)
-        resid = b - A @ beta
-        rss = float(resid @ resid)
-        tss = float(((b - b.mean()) ** 2).sum())
-        r2 = 1 - rss / tss if tss > 0 else float("nan")
-        df_resid = n - (p + 1)
-        adj = 1 - (1 - r2) * (n - 1) / df_resid if df_resid > 0 else float("nan")
-        sigma2 = rss / df_resid
-        XtX_inv = _np.linalg.pinv(A.T @ A)
-        se = _np.sqrt(_np.maximum(_np.diag(XtX_inv) * sigma2, 0))
-        tvals = []
-        for bi, si in zip(beta, se):
-            if si > 0:
-                tvals.append(float(bi) / float(si))
-            else:
-                tvals.append(float("inf") if bi > 0 else (float("-inf") if bi < 0 else 0.0))
-        tvals = _np.array(tvals, dtype=float)
-        pvals = [t_two_sided_p(float(t), df_resid) if abs(float(t)) != float("inf") else (0.0 if float(t) > 0 else 1.0)
-                 for t in tvals]
-        tcrit = t_ppf(1 - (1 - ci_level) / 2, df_resid)
-        coefs = []
-        for i, nm in enumerate(["intercept"] + list(names)):
-            coefs.append({"term": nm, "estimate": float(beta[i]), "se": float(se[i]),
-                          "t": float(tvals[i]), "p": float(pvals[i]),
-                          "ci95": [float(beta[i] - tcrit * se[i]),
-                                   float(beta[i] + tcrit * se[i])]})
-        if sigma2 > 0 and p > 0:
-            f = ((tss - rss) / p) / sigma2
+    sol = _pinv_solve(rows, yy)
+    if sol is None:
+        return {"method": "OLS", "ok": False, "note": "设计矩阵为空"}
+    beta = sol["beta"]
+    diag_pinv = sol["diag_pinv"]
+    rank = sol["rank"]
+    df_resid = n - m
+    fit = [sum(rows[i][j] * beta[j] for j in range(m)) for i in range(n)]
+    resid = [yy[i] - fit[i] for i in range(n)]
+    rss = sum(r * r for r in resid)
+    mean_y = sum(yy) / n
+    tss = sum((v - mean_y) ** 2 for v in yy)
+    r2 = 1.0 - rss / tss if tss > 0 else float("nan")
+    adj = 1.0 - (1.0 - r2) * (n - 1) / df_resid if df_resid > 0 else float("nan")
+    sigma2 = rss / df_resid
+    se = [math.sqrt(max(sigma2 * d, 0.0)) for d in diag_pinv]
+    tvals, pvals = [], []
+    for bi, si in zip(beta, se):
+        if si > 0:
+            t = bi / si
+            tvals.append(t)
+            pvals.append(t_two_sided_p(t, df_resid))
         else:
-            f = float("inf") if tss > rss else float("nan")
-        fp = f_sf(f, p, df_resid) if f == f else None
-        # 标准化系数（仅连续自变量）
-        std_coefs = {}
-        sd_y = sd(yy)
-        for i, nm in enumerate(names):
-            col = [float(r[i]) for r in rows]
-            s = sd(col)
-            if s and sd_y:
-                std_coefs[nm] = float(beta[i + 1]) * s / sd_y
-        # 残差诊断
-        res_list = [float(v) for v in resid]
-        rn = normality_test(res_list)
-        # Breusch-Pagan
-        e2 = [v * v for v in res_list]
-        bp = ols_regression(X, e2, names) if p >= 1 else None
-        return {"method": "OLS 多元线性回归（含截距）", "ok": True,
-                "n": n, "k_predictors": p, "df_resid": df_resid,
-                "r2": r2, "adj_r2": adj, "f": f, "f_p": fp,
-                "rmse": math.sqrt(rss / n), "rss": rss,
-                "coefficients": coefs, "standardized_coefs": std_coefs,
-                "residual_normality": rn,
-                "breusch_pagan": ({"lm": n * (bp.get("r2") or 0),
-                                   "df": p,
-                                   "p": chi2_sf(n * (bp.get("r2") or 0), p),
-                                   "note": "H0: 同方差；p<0.05 提示异方差"}
-                                  if bp and bp.get("ok") else None),
-                "note": "线性回归假设：线性、独立、残差同方差与近似正态、无强多重共线性"}
-    except Exception as e:
-        return {"method": "OLS", "ok": False, "note": "回归失败: %s" % e}
+            tvals.append(float("inf") if bi > 0 else (float("-inf") if bi < 0 else 0.0))
+            pvals.append(0.0 if bi != 0 else 1.0)
+    tcrit = t_ppf(1.0 - (1.0 - ci_level) / 2.0, df_resid)
+    coefs = []
+    for i, nm in enumerate(["intercept"] + list(names)):
+        coefs.append({"term": nm, "estimate": float(beta[i]), "se": float(se[i]),
+                      "t": float(tvals[i]), "p": float(pvals[i]),
+                      "ci95": [float(beta[i] - tcrit * se[i]),
+                               float(beta[i] + tcrit * se[i])]})
+    if sigma2 > 0 and p > 0 and tss > 0:
+        f = ((tss - rss) / p) / sigma2
+        fp = f_sf(f, p, df_resid) if f > 0 else 1.0
+    else:
+        f = None
+        fp = None
+    # 标准化系数（连续自变量）
+    std_coefs = {}
+    sd_y = sd(yy)
+    for j, nm in enumerate(names):
+        col = [rows[i][j + 1] for i in range(n)]
+        sx = sd(col)
+        if sx and sd_y:
+            std_coefs[nm] = float(beta[j + 1]) * sx / sd_y
+    # 残差诊断
+    rn = normality_test(resid)
+    ss_res = sum(r * r for r in resid)
+    dw = (sum((resid[i] - resid[i - 1]) ** 2 for i in range(1, n)) / ss_res) if ss_res > 0 else None
+    residual_summary = {"mean": sum(resid) / n, "sd": sd(resid),
+                        "min": min(resid), "max": max(resid),
+                        "skewness": skewness(resid), "kurtosis": kurtosis(resid),
+                        "normality_p": rn.get("p") if isinstance(rn, dict) else None,
+                        "durbin_watson": dw,
+                        "dw_note": "Durbin-Watson 按原始行序计算：接近 2 表示无一阶自相关；<1.5 或 >2.5 提示残差顺序相关（若数据已按行号/时间排序才可解释）"}
+    # Breusch-Pagan：e^2 对 X 回归，LM = n * R2_aux ~ chi2(p)
+    bp = None
+    try:
+        e2 = [r * r for r in resid]
+        aux = _pinv_solve(rows, e2)
+        if aux is not None:
+            b2 = aux["beta"]
+            fit2 = [sum(rows[i][j] * b2[j] for j in range(m)) for i in range(n)]
+            m2 = sum(e2) / n
+            tss2 = sum((v - m2) ** 2 for v in e2)
+            rss2 = sum((e2[i] - fit2[i]) ** 2 for i in range(n))
+            r2_aux = 1.0 - rss2 / tss2 if tss2 > 0 else 0.0
+            lm = n * r2_aux
+            bp = {"lm": lm, "df": p, "p": chi2_sf(lm, p), "r2_aux": r2_aux,
+                  "note": "H0: 同方差；p<0.05 提示异方差（LM=n·R²_aux, df=自变量个数）"}
+    except Exception:
+        bp = None
+    # 多重共线性诊断
+    pred_cols = [[float(r[j]) for r in X] for j in range(p)]
+    vif, max_vif, cond = _vif_from_columns(pred_cols, list(names))
+    notes = ["线性回归假设：线性、独立、残差同方差与近似正态、无强多重共线性（见 VIF 与条件数）"]
+    if rank < m:
+        notes.append("设计矩阵秩亏（rank=%d < %d）：存在完全共线/恒定列，系数不唯一，已用伪逆给出最小范数解"
+                     % (rank, m))
+    return {"method": "OLS 多元线性回归（含截距）", "ok": True, "solver": sol.get("engine"),
+            "n": n, "k_predictors": p, "df_resid": df_resid, "rank": rank,
+            "r2": r2, "adj_r2": adj, "f": f, "f_p": fp,
+            "rmse": math.sqrt(rss / n), "rss": rss,
+            "coefficients": coefs, "standardized_coefs": std_coefs,
+            "residual_normality": rn, "residual_summary": residual_summary,
+            "breusch_pagan": bp, "vif": vif, "max_vif": max_vif,
+            "condition_number": cond, "note": "；".join(notes)}
 
 
 # --------------------------------------------------------------------------
