@@ -51,8 +51,8 @@
    "name": "epsilon_squared",
    "value": 0.37212662,
    "ci95": [
-    0.17255495,
-    0.594893
+    0.1696931,
+    0.58054495
    ]
   },
   "confidence_interval_reported": true,
