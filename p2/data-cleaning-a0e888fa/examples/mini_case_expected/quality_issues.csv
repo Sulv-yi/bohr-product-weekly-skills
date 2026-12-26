@@ -1,0 +1,17 @@
+table,field,issue_type,count,rate_pct,action,basis
+sample,sample_id,missing_total,0,0.0,标注缺失类型，不填补,role=key; type=string；来源: dictionary.json
+sample,analyte,missing_total,0,0.0,标注缺失类型，不填补,type=category；来源: dictionary.json
+sample,value,missing_total,4,44.44,标注缺失类型，不填补,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,missing:sentinel,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,missing:not_measured,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,missing:below_detection,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,unit_converted,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,missing:blank,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,value,out_of_range_high,1,11.11,see change_log.csv,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
+sample,unit,missing_total,0,0.0,标注缺失类型，不填补,type=category；来源: dictionary.json
+sample,unit,unit_normalized,1,11.11,see change_log.csv,type=category；来源: dictionary.json
+sample,measured_at,missing_total,0,0.0,标注缺失类型，不填补,type=date；来源: dictionary.json
+sample,measured_at,date_normalized,7,77.78,see change_log.csv,type=date；来源: dictionary.json
+sample,measured_at,ambiguous_date,1,11.11,see change_log.csv,type=date；来源: dictionary.json
+sample,measured_at,unparsed_date,1,11.11,see change_log.csv,type=date；来源: dictionary.json
+sample,batch,missing_total,0,0.0,标注缺失类型，不填补,type=category；来源: dictionary.json
