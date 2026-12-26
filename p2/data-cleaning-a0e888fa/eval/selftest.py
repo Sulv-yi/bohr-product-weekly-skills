@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""本地自测 v2：在多组合成案例上跑 clean.py，断言关键行为。
+"""本地自测 v3：在多组合成案例上跑 clean.py，断言关键行为。
 
 覆盖：
   A. examples/mini_case（编码/哨兵/未检测/<LOD/重复/单位/日期/QC 上限，22 项）
@@ -10,6 +10,8 @@
   D. 无显式主键的长表：只删全行完全重复，不按首列合并
   E. 边界：千分位/脚注/未知单位/量纲不匹配/枚举/必填/Excel 序列号日期/mojibake
   F. 无 case.json：仍产出清洗结果，status=partial
+  G. v3 证据闭环：change_log/rules/conflicts/dropped/outliers/quality_issues/
+     report_metrics/report_reconciliation/evidence_manifest + verify_evidence.py
 所有断言基于本地合成数据，不代表官方固定案例结果。
 """
 import json
@@ -401,6 +403,34 @@ def case_f():
     check("F case_id 缺省为 unknown", r["case_id"] == "unknown")
 
 
+# ---------------- G. v3 证据闭环 ----------------
+def case_g():
+    print("\n== G. v3 证据闭环")
+    p, out, r = run_clean(CASE)
+    need = ["change_log.csv", "rules.csv", "conflicts.csv", "dropped.csv", "outliers.csv",
+            "quality_issues.csv", "report_metrics.json", "report_reconciliation.json",
+            "evidence_manifest.json"]
+    check("G 全部 9 类证据产物存在", all(os.path.exists(os.path.join(out, f)) for f in need))
+    check("G report_reconciliation.all_match", r.get("report_reconciliation", {}).get("all_match") is True)
+    check("G 证据链摘要写入 result.json", r.get("evidence_chain", {}).get("reconciliation_all_match") is True)
+    cl = read_csv_dict(os.path.join(out, "change_log.csv"))
+    check("G change_log 有原值/新值/依据", len(cl) >= 10 and all(
+        ("raw_value" in row and "new_value" in row and "basis" in row) for row in cl))
+    rules_rows = read_csv_dict(os.path.join(out, "rules.csv"))
+    rids = {row["rule_id"] for row in rules_rows}
+    check("G change_log 的 rule_id 全部关联 rules.csv", all(row["rule_id"] in rids for row in cl))
+    dropped = read_csv_dict(os.path.join(out, "dropped.csv"))
+    check("G dropped 行数等于去重数", len(dropped) == r["summary"]["n_duplicates"])
+    vp = subprocess.run([sys.executable, os.path.join(SKILL, "scripts", "verify_evidence.py"), out],
+                        capture_output=True, text=True)
+    check("G verify_evidence.py 退出码 0", vp.returncode == 0)
+    try:
+        vr = json.loads(vp.stdout)
+    except Exception:
+        vr = {}
+    check("G verify_evidence all_ok", vr.get("all_ok") is True)
+
+
 def main():
     case_a()
     case_b()
@@ -408,14 +438,15 @@ def main():
     case_d()
     case_e()
     case_f()
+    case_g()
     total = PASSED[0] + len(FAILS)
     print("\n%s  (%d/%d 断言通过)" % ("全部通过" if not FAILS else "有失败: " + ", ".join(FAILS),
                                    PASSED[0], total))
-    res = {"suite": "scientific-data-cleaning synthetic selftest v2",
-           "n_cases": 6, "n_assertions": total, "n_passed": PASSED[0], "n_failed": len(FAILS),
+    res = {"suite": "scientific-data-cleaning synthetic selftest v3",
+           "n_cases": 7, "n_assertions": total, "n_passed": PASSED[0], "n_failed": len(FAILS),
            "fails": FAILS,
            "note": "仅验证本地合成案例（A mini_case / B per-metric 长表+md 字典+工单 / C GBK+xlsx+YAML+跨表 / "
-                   "D 无主键长表 / E 边界格式故障 / F 无 case.json），不代表官方固定案例结果"}
+                   "D 无主键长表 / E 边界格式故障 / F 无 case.json / G v3 证据闭环），不代表官方固定案例结果"}
     with open(os.path.join(HERE, "selftest_result.json"), "w", encoding="utf-8") as f:
         json.dump(res, f, ensure_ascii=False, indent=1)
     return 1 if FAILS else 0
