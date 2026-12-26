@@ -20,11 +20,12 @@
 
 ## 好作品
 
-**`scientific-data-cleaning` v2.0.0**（`SKILL.md` + `scripts/`），纯标准库 Python，无第三方依赖。
-入口一条命令：
+**`scientific-data-cleaning` v3.0.0**（`SKILL.md` + `scripts/`），纯标准库 Python，无第三方依赖。
+入口一条命令 + 一条独立复验：
 
 ```bash
 python3 scripts/clean.py --input /input --work /app/work --output /app/output
+python3 scripts/verify_evidence.py /app/output    # 复验证据链 sha256 与对账，退出码 0 = 全部一致
 ```
 
 - **输入发现**（`rules.py` / `csvio.py` / `clean.py`）：
@@ -52,8 +53,15 @@ python3 scripts/clean.py --input /input --work /app/work --output /app/output
   `cleaned_<表>.csv`（原列 + `_row_id` + `_flags`）、`raw_snapshot_<表>.csv`、`issues.csv`（逐格：row_id/field/flag/action/rule）、
   `duplicate_log.csv`、`conversion_log.csv`、`quality_report.json/.md`、`field_rules.json`、`run_log.json`
   （输入 sha256、版本、耗时、输出清单）。
+- **v3 证据闭环**（`scripts/evidence.py`，不动清洗主逻辑，只增量组装可复核证据）：
+  - `change_log.csv`：逐格 `raw_value → new_value → action → rule_id → basis`，含字典描述/规则参数/来源文件/工单约束；
+  - `rules.csv`：字段级规则 `params / basis / affected_rows`，`change_log.rule_id` 全部可关联；
+  - `conflicts.csv` / `dropped.csv` / `outliers.csv` / `quality_issues.csv`：冲突、丢弃、异常与字段级问题清单明细；
+  - `report_metrics.json` / `report_reconciliation.json`：报告内嵌指标块与重读产物逐项对账；
+  - `evidence_manifest.json` + `verify_evidence.py`：全部产物 sha256 + 字节数，第三方可独立复验未被篡改。
 - **一致性自检**：逐表复算 行数、行数守恒（输入=保留+重复）、总缺失数、**逐字段缺失数**、换算条数、
-  换算可逆性；不一致会写进 `anomalies` 并把 `consistency_check.ok` 置 false。
+  换算可逆性；不一致会写进 `anomalies` 并把 `consistency_check.ok` 置 false；v3 另增 11 项证据对账
+  （`report_reconciliation.all_match`）。
 - **容错**：单表失败不影响其他表；不覆盖原文件；缺 `case.json` 时仍清洗已有表格（`status=partial`、
   `case_id=unknown`）；空表/乱码/未知单位/非数值混入都有处置与标记。
 
@@ -63,8 +71,9 @@ python3 scripts/clean.py --input /input --work /app/work --output /app/output
 `<LOD` 当 0 + 不换算单位 + 日期转文本）与本 Skill，结果见 `eval/baseline_result.json`，可复跑：
 
 ```bash
-python eval/selftest.py           # 6 组合成案例，105/105 断言通过（eval/selftest_result.json）
+python eval/selftest.py           # 7 组合成案例，113/113 断言通过（eval/selftest_result.json）
 python eval/baseline_compare.py   # 生成对照数字
+python scripts/verify_evidence.py examples/mini_case_expected  # 证据链复验 all_ok=true
 ```
 
 | 项目 | 朴素做法 | 本 Skill |
@@ -77,7 +86,7 @@ python eval/baseline_compare.py   # 生成对照数字
 | 日期归一化 | 0 | **7** |
 | 报告与结果表复算一致 | 否 | **是（逐字段缺失数 + 换算可逆复算）** |
 
-自测 `eval/selftest.py` 的 6 组合成案例（全部本地生成，**不代表官方固定案例结果**）：
+自测 `eval/selftest.py` 的 7 组合成案例（全部本地生成，**不代表官方固定案例结果**）：
 
 - **A** `examples/mini_case`：编码/哨兵/未检测/`<LOD`/重复/单位/日期/QC 上限（25 断言）。
 - **B** per-metric 长表 + Markdown 字典 + Markdown 工单：按指标 unit/QC（glucose 900>500 标出、HbA1c 18>15、
@@ -89,6 +98,8 @@ python eval/baseline_compare.py   # 生成对照数字
 - **E** 边界：千分位 `1,234.5→1234.5`、脚注 `12.5*→12.5`、枚举外 `invalid_category`、必填缺失
   `required_missing`、Excel 序列号 `45658→2025-01-01`、mojibake `cafÃ©→café`、未知单位/量纲不匹配保留原值。
 - **F** 无 `case.json`：仍清洗（哨兵留空并标记），`status=partial`、`case_id=unknown`。
+- **G** v3 证据闭环：9 类证据产物齐全、`report_reconciliation.all_match=true`、
+  `change_log.rule_id` 全部可关联 `rules.csv`、`dropped` 行数等于去重数、`verify_evidence.py` 退出码 0。
 
 *说明：以上数字全部来自本地合成案例的实际运行，平台固定案例由平台统一运行与评分；
 未声称任何官方案例分数、白板增益或隐藏测试结果。*
