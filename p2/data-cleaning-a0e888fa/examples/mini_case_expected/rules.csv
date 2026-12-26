@@ -1,0 +1,18 @@
+table,rule_id,field,action,params,basis,affected_rows
+sample,miss-sample_id,sample_id,missing_mark,codes=[]; default_type=按字典/工单分型,role=key; type=string；来源: dictionary.json,0
+sample,norm-sample_id,sample_id,text_normalize,whitespace_normalize; unit_column_normalize,role=key; type=string；来源: dictionary.json,0
+sample,miss-analyte,analyte,missing_mark,codes=[]; default_type=按字典/工单分型,type=category；来源: dictionary.json,0
+sample,norm-analyte,analyte,text_normalize,whitespace_normalize; unit_column_normalize,type=category；来源: dictionary.json,0
+sample,miss-value,value,missing_mark,codes=[]; default_type=按字典/工单分型,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json,4
+sample,num-value,value,numeric_parse+unit_convert,unit=mg/L; min=0; max=500,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json,2
+sample,conv-value,value,unit_convert,factor=1000.0; roundtrip_ok=True,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json,1
+sample,norm-value,value,text_normalize,whitespace_normalize; unit_column_normalize,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json,0
+sample,miss-unit,unit,missing_mark,codes=[]; default_type=按字典/工单分型,type=category；来源: dictionary.json,0
+sample,norm-unit,unit,text_normalize,whitespace_normalize; unit_column_normalize,type=category；来源: dictionary.json,1
+sample,miss-measured_at,measured_at,missing_mark,codes=[]; default_type=按字典/工单分型,type=date；来源: dictionary.json,0
+sample,date-measured_at,measured_at,ISO8601_normalize,date_format=auto,type=date；来源: dictionary.json,10
+sample,norm-measured_at,measured_at,text_normalize,whitespace_normalize; unit_column_normalize,type=date；来源: dictionary.json,0
+sample,miss-batch,batch,missing_mark,codes=[]; default_type=按字典/工单分型,type=category；来源: dictionary.json,0
+sample,norm-batch,batch,text_normalize,whitespace_normalize; unit_column_normalize,type=category；来源: dictionary.json,0
+sample,dedup-sample,sample_id,dedup,key=sample_id; keep=first; mode=explicit_key,role=key; type=string；来源: dictionary.json,2
+sample,outlier-sample,(numeric),flag_kept,"MAD>6; bounds=min/max; decision=flag_only(no_drop,no_winsorize)",默认仅标记保留原值；异常剔除/盖帽须工单授权；dictionary.json,1
