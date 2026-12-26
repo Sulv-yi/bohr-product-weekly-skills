@@ -1,21 +1,20 @@
 row_id,table,field,raw_value,new_value,action,rule_id,basis
-sample#1,sample,measured_at,2026/12/01,2026-12-01,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#2,sample,measured_at,2026/12/02,2026-12-02,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#3,sample,value,-999,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
-sample#3,sample,measured_at,2026/12/03,2026-12-03,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#4,sample,value,未检测,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
-sample#4,sample,measured_at,2026/12/04,2026-12-04,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#5,sample,value,<LOD,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
-sample#5,sample,measured_at,2026/12/05,2026-12-05,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#6,sample,value,0.017,17,multiply_by_1000,conv-value,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json；换算 factor=1000.0 g/L->mg/L，可复算
-sample#6,sample,measured_at,01/12/2026,2020-12-01,parsed,date-measured_at,type=date；来源: dictionary.json
-sample#6,sample,measured_at,01/12/2026,2020-12-01,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#6,sample,unit,g/L,mg/L,set_to_output_unit,norm-unit,type=category；来源: dictionary.json
-sample#7,sample,value, ,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
-sample#7,sample,measured_at,2026年12月7日,2026-12-07,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#8,sample,measured_at,2026/12/01,2026-12-01,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#9,sample,measured_at,2026/12/02,2026-12-02,ISO8601,date-measured_at,type=date；来源: dictionary.json
-sample#10,sample,value,850,850,flagged_kept,outlier-sample,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
-sample#11,sample,measured_at,not a date,not a date,kept_raw,date-measured_at,type=date；来源: dictionary.json
-sample#8,sample,sample_id,S-001,"(dropped, kept row 1)",dropped_kept_row_1,dedup-sample,role=key; type=string；来源: dictionary.json
-sample#9,sample,sample_id,s-002 ,"(dropped, kept row 2)",dropped_kept_row_2,dedup-sample,role=key; type=string；来源: dictionary.json
+sample#1,sample,measured_at,2026/12/01,2026-12-01,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#2,sample,measured_at,2026/12/02,2026-12-02,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#3,sample,value,-999,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv
+sample#3,sample,measured_at,2026/12/03,2026-12-03,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#4,sample,value,未检测,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv
+sample#4,sample,measured_at,2026/12/04,2026-12-04,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#5,sample,value,<LOD,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv
+sample#5,sample,measured_at,2026/12/05,2026-12-05,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#6,sample,value,0.017,17.0,multiply_by_1000,conv-value,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv；换算 factor=1000.0 g/L->mg/L，可复算
+sample#6,sample,measured_at,01/12/2026,2026-12-01,parsed_as_DD_MM_YYYY,date-measured_at,type=date；来源: sample.csv
+sample#6,sample,measured_at,01/12/2026,2026-12-01,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#7,sample,value, ,,kept_empty,miss-value,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv
+sample#7,sample,measured_at,2026年12月7日,2026-12-07,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#8,sample,measured_at,2026/12/01,2026-12-01,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#8,sample,sample_id,S-001,"(dropped, kept row 1)",kept_first_row_1,dedup-sample,role=key; type=string；来源: sample.csv
+sample#9,sample,measured_at,2026/12/02,2026-12-02,ISO8601,date-measured_at,type=date；来源: sample.csv
+sample#9,sample,sample_id,s-002 ,"(dropped, kept row 2)",kept_first_row_2,dedup-sample,role=key; type=string；来源: sample.csv
+sample#10,sample,value,850,850.0,flagged_kept,outlier-sample,unit=mg/L; min=0; max=500; type=numeric；来源: sample.csv
+sample#11,sample,measured_at,not a date,not a date,kept_raw,date-measured_at,type=date；来源: sample.csv
