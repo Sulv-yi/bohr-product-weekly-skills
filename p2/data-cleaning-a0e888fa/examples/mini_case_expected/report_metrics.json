@@ -1,0 +1,37 @@
+{
+ "case_id": "mini-case-001",
+ "skill_version": "3.0.0",
+ "generated_at": "2026-12-26T18:32:37",
+ "summary": {
+  "n_tables": 1,
+  "n_rows_input": 11,
+  "n_rows_kept": 9,
+  "n_duplicates": 2,
+  "n_conversions": 1,
+  "n_fields": 6,
+  "n_issues": 20,
+  "n_missing_cells": 4,
+  "n_outliers_flagged": 1,
+  "n_cross_table_orphans": 0
+ },
+ "evidence_counts": {
+  "change_log_rows": 20,
+  "rules_rows": 17,
+  "conflicts_rows": 0,
+  "dropped_rows": 2,
+  "outliers_rows": 1,
+  "quality_issues_rows": 16
+ },
+ "per_table": {
+  "sample": {
+   "n_rows_input": 11,
+   "n_rows_kept": 9,
+   "n_duplicates": 2,
+   "n_conversions": 1,
+   "n_issues": 20,
+   "key_columns": [
+    "sample_id"
+   ]
+  }
+ }
+}
