@@ -1,0 +1,75 @@
+{
+ "all_match": true,
+ "checks": [
+  {
+   "metric": "dropped_rows_vs_duplicates",
+   "reported": 2,
+   "recomputed": 2,
+   "match": true
+  },
+  {
+   "metric": "change_log_rows_recomputed",
+   "reported": 20,
+   "recomputed": 20,
+   "match": true
+  },
+  {
+   "metric": "rules_rows_recomputed",
+   "reported": 17,
+   "recomputed": 17,
+   "match": true
+  },
+  {
+   "metric": "conflicts_rows_recomputed",
+   "reported": 0,
+   "recomputed": 0,
+   "match": true
+  },
+  {
+   "metric": "outliers_rows_recomputed",
+   "reported": 1,
+   "recomputed": 1,
+   "match": true
+  },
+  {
+   "metric": "quality_issues_rows_recomputed",
+   "reported": 16,
+   "recomputed": 16,
+   "match": true
+  },
+  {
+   "metric": "embedded_equals_metrics_file",
+   "reported": true,
+   "recomputed": true,
+   "match": true
+  },
+  {
+   "metric": "sample.cleaned_rows",
+   "reported": 9,
+   "recomputed": 9,
+   "match": true
+  },
+  {
+   "metric": "sample.missing_cells",
+   "reported": 4,
+   "recomputed": 4,
+   "match": true
+  },
+  {
+   "metric": "rules_missing_coverage",
+   "reported": 4,
+   "recomputed": 4,
+   "match": true,
+   "note": "规则影响行数按全量统计，issues_preview 仅展示前 200 条"
+  },
+  {
+   "metric": "change_log_rule_ids_linked",
+   "reported": 6,
+   "recomputed": 6,
+   "match": true,
+   "note": "全部 rule_id 可关联"
+  }
+ ],
+ "n_checks": 11,
+ "generated_at": "2026-12-26T18:32:37"
+}
