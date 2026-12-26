@@ -1,6 +1,6 @@
 ---
 name: scientific-data-cleaning
-description: 科研数据清洗与处理。当需要把科研表格（含编码/分隔符/存储故障、-999 等哨兵缺失、未检测/检出限、重复记录、单位混写、日期与数值混排、按指标分列 QC 等）清洗成可复核的干净数据并给出字段级质量报告时使用。输出清洗表、逐格问题清单、规则表、重复/换算日志与一致性自检；缺失与异常一律标记而非插补，不推断总体统计。
+description: 科研数据清洗与处理。当需要把科研表格（含编码/分隔符/存储故障、-999 等哨兵缺失、未检测/检出限、重复记录、单位混写、日期与数值混排、按指标分列 QC 等）清洗成可复核的干净数据并给出字段级质量报告时使用。输出清洗表、逐格变更台账（原值→新值→action→rule→依据）、带依据与影响行数的规则表、重复/冲突/丢弃/异常明细、报告对账与 sha256 证据清单；缺失与异常一律标记而非插补，不推断总体统计。
 ---
 
 # 科研数据清洗与处理（scientific-data-cleaning）
@@ -22,12 +22,18 @@ $PY "$SKILL_DIR"/scripts/clean.py --input /input --work /app/work --output /app/
 
 跑完必看 `/app/output/result.json`：
 - `status`（complete / partial / failed）、`consistency_check.ok`（应为 true）
+- `report_reconciliation.all_match`（应为 true，证据类产物逐项对账）
 - `output_contract`：每个键是否非 null（`uncertainty` 里列出没映射上的）
-- `summary` 与 `issues_by_flag`、`workorder_checks`
+- `summary` 与 `issues_by_flag`、`workorder_checks`、`evidence_chain`
+
+再独立复验证据链（退出码 0 = 全部一致）：
+```bash
+$PY "$SKILL_DIR"/scripts/verify_evidence.py /app/output
+```
 
 若某个 `output_contract` 键仍是 `null`：从 `result.json` 的 `cleaned_tables` / `quality_report` /
-`issues` / `field_rules` / `run_log` / `anomalies` / `summary` 里挑对应内容补写进该键（保持 `case_id`
-与已有字段不动），不要编造。
+`issues` / `field_rules` / `run_log` / `anomalies` / `summary` / `evidence_chain` 里挑对应内容
+补写进该键（保持 `case_id` 与已有字段不动），不要编造。
 
 ## 1. 这道题在考什么
 
@@ -73,6 +79,17 @@ $PY "$SKILL_DIR"/scripts/clean.py --input /input --work /app/work --output /app/
     `cleaned_*.csv`（原列 + `_row_id` + `_flags`）、`raw_snapshot_*.csv`、`issues.csv`、
     `duplicate_log.csv`、`conversion_log.csv`、`quality_report.json/.md`、`field_rules.json`、`run_log.json`。
     若工单点名了特定的 `cleaned_*.csv` / 质量报告文件名且能唯一对应，会另存一份同名副本。
+11. **证据闭环（`scripts/evidence.py`，v3 新增，不动清洗主逻辑）**：把逐格问题、重复组、换算、
+    字段质量等中间数据组装成可第三方复核的证据链：
+    - `change_log.csv`：逐格 `row_id,table,field,raw_value,new_value,action,rule_id,basis`（原值→新值→依据）；
+    - `rules.csv`：字段级规则 `table,rule_id,field,action,params,basis,affected_rows`（依据 + 影响行数）；
+    - `conflicts.csv` / `dropped.csv`：重复冲突字段明细 / 被丢弃行台账；
+    - `outliers.csv`：异常明细（原值/数值/判据/决策/依据）；
+    - `quality_issues.csv`：字段级问题清单（计数/缺失率/动作/依据）；
+    - `report_metrics.json`：报告内嵌指标块，供独立对账；
+    - `report_reconciliation.json`：重读已写出产物逐项对账（`all_match` 应为 true）；
+    - `evidence_manifest.json`：全部产物 sha256 + 字节数，`scripts/verify_evidence.py` 可独立复验。
+    `change_log.rule_id` 全部可关联到 `rules.csv`；`result.json` 增 `report_reconciliation` 与 `evidence_chain` 摘要。
 
 ## 3. 输入契约（见 `references/input-contract.md`、`examples/mini_case/`）
 
@@ -92,13 +109,14 @@ $PY "$SKILL_DIR"/scripts/clean.py --input /input --work /app/work --output /app/
 ## 5. 自测
 
 ```bash
-$PY "$SKILL_DIR"/eval/selftest.py        # 6 组合成案例，105 条断言，结果写 eval/selftest_result.json
+$PY "$SKILL_DIR"/eval/selftest.py        # 7 组合成案例，113 条断言，结果写 eval/selftest_result.json
 $PY "$SKILL_DIR"/eval/baseline_compare.py # 与朴素做法对照，写 eval/baseline_result.json
 ```
 
 覆盖：A `examples/mini_case`；B per-metric 长表 + Markdown 字典 + 工单（含工单哨兵/keep/输出文件名）；
 C GBK + xlsx + YAML + 跨表孤儿；D 无主键长表；E 千分位/脚注/未知单位/枚举/必填/Excel 日期/mojibake；
-F 无 case.json。**以上只是本地合成案例，不代表官方固定案例结果。**
+F 无 case.json；G v3 证据闭环（9 类产物、对账、rule_id 关联、verify_evidence.py）。
+**以上只是本地合成案例，不代表官方固定案例结果。**
 
 ## 6. 边界
 
