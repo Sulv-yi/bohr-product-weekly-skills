@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""科研数据清洗与处理 —— 主入口（v2）。
+"""科研数据清洗与处理 —— 主入口（v3，证据闭环增强）。
 
 用法:
   python3 clean.py --input /input --work /app/work --output /app/output
@@ -16,6 +16,16 @@
   quality_report.json/.md 字段级质量报告（缺率、各类 flag 计数、异常汇总）
   field_rules.json       实际生效的字段级规则 / per-metric 规则 / 主键 / 来源
   run_log.json           输入哈希、版本、耗时、输出清单
+  --- v3 新增证据类产物（不动清洗主逻辑） ---
+  change_log.csv         逐格 原值 -> 新值 -> action -> rule_id -> basis
+  rules.csv              字段级规则 + basis + 影响行数
+  conflicts.csv          重复组冲突字段明细（保留值 vs 丢弃值）
+  dropped.csv            被去重丢弃的行（含保留行与依据）
+  outliers.csv           异常明细（原值/数值/判据/决策/依据）
+  quality_issues.csv     字段级问题清单（计数/缺失率/动作/依据）
+  report_metrics.json    报告内嵌指标块（供对账）
+  report_reconciliation.json 重读产物逐项对账
+  evidence_manifest.json 全部产物 sha256 + 字节数（配合 verify_evidence.py）
 """
 import argparse
 import csv
@@ -31,8 +41,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import csvio          # noqa: E402
 import cleaner        # noqa: E402
 import rules as rules_mod  # noqa: E402
+import evidence       # noqa: E402
 
-VERSION = "2.0.0"
+VERSION = "3.0.0"
 
 SKIP_TABLE_NAMES = {
     "case.json", "task.md", "output_contract.json", "output_contracts.json",
@@ -307,6 +318,7 @@ def main():
     all_dups = []
     conv_rows = []
     table_rows = []   # for cross-table
+    evidence_tables = []  # v3: for evidence.build
     for t in tables:
         name = os.path.splitext(os.path.basename(t["name"]))[0]
         if t.get("error"):
@@ -336,6 +348,14 @@ def main():
         for c in res["conversions"]:
             conv_rows.append({"table": name, **c})
         table_rows.append((name, header, res["key_columns"], kept))
+        evidence_tables.append({
+            "name": name, "header": header, "raw_rows": t.get("rows") or [],
+            "cleaned": res["cleaned"], "issues": res["issues"],
+            "dup_groups": res["dup_groups"], "conversions": res["conversions"],
+            "stats": res["stats"], "col_kind": res["col_kind"],
+            "field_quality": fq, "key_columns": res["key_columns"],
+            "cleaned_csv": os.path.basename(clean_csv),
+        })
         table_results.append({
             "name": name, "n_rows_input": res["stats"]["n_rows_input"],
             "n_rows_kept": res["stats"]["n_rows_kept"],
@@ -642,6 +662,20 @@ def main():
                  "duplicate_log_path": os.path.basename(dup_path),
                  "conversion_log_path": os.path.basename(conv_path),
                  "script_path": "scripts/clean.py"}
+
+    # --- v3 证据闭环（逐格变更台账 / 规则依据 / 对账 / 校验清单）---
+    ev_artifacts, reconciliation = evidence.build(
+        outdir, evidence_tables, rules, wo_reqs, case_id, summary, result, qr, VERSION)
+    artifacts.update(ev_artifacts)
+    result["report_reconciliation"] = reconciliation
+    result["evidence_chain"] = {
+        "change_log": ev_artifacts["change_log_path"],
+        "rules_csv": ev_artifacts["rules_csv_path"],
+        "manifest": ev_artifacts["evidence_manifest_path"],
+        "verify_script": ev_artifacts["verify_evidence_script"],
+        "reconciliation_all_match": reconciliation["all_match"],
+    }
+
     filled, unc2 = fill_contract(contract, result, artifacts)
     result["uncertainty"].extend(unc2)
     result["output_contract"] = filled
@@ -658,7 +692,9 @@ def main():
         json.dump(result, f, ensure_ascii=False, indent=1)
 
     print(json.dumps({"case_id": case_id, "status": status, "summary": summary,
-                      "consistency_ok": consistency["ok"], "n_out_contract_missing":
+                      "consistency_ok": consistency["ok"],
+                      "reconciliation_ok": reconciliation["all_match"],
+                      "n_out_contract_missing":
                       sum(1 for v in filled.values() if v is None),
                       "out": os.path.join(outdir, "result.json")}, ensure_ascii=False))
 
