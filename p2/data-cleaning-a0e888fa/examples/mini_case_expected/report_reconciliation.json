@@ -9,8 +9,8 @@
   },
   {
    "metric": "change_log_rows_recomputed",
-   "reported": 20,
-   "recomputed": 20,
+   "reported": 19,
+   "recomputed": 19,
    "match": true
   },
   {
@@ -33,8 +33,8 @@
   },
   {
    "metric": "quality_issues_rows_recomputed",
-   "reported": 16,
-   "recomputed": 16,
+   "reported": 15,
+   "recomputed": 15,
    "match": true
   },
   {
@@ -64,12 +64,12 @@
   },
   {
    "metric": "change_log_rule_ids_linked",
-   "reported": 6,
-   "recomputed": 6,
+   "reported": 5,
+   "recomputed": 5,
    "match": true,
    "note": "全部 rule_id 可关联"
   }
  ],
  "n_checks": 11,
- "generated_at": "2026-12-26T18:32:37"
+ "generated_at": "2026-12-26T19:28:24"
 }
