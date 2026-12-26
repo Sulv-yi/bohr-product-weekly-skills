@@ -472,7 +472,7 @@
   }
  ],
  "pipeline": {
-  "version": "2.0.0",
+  "version": "3.0.0",
   "steps": [
    "discover+decode",
    "config+workorder",
@@ -483,6 +483,88 @@
    "dedup",
    "report+consistency"
   ]
+ },
+ "report_reconciliation": {
+  "all_match": true,
+  "checks": [
+   {
+    "metric": "dropped_rows_vs_duplicates",
+    "reported": 2,
+    "recomputed": 2,
+    "match": true
+   },
+   {
+    "metric": "change_log_rows_recomputed",
+    "reported": 20,
+    "recomputed": 20,
+    "match": true
+   },
+   {
+    "metric": "rules_rows_recomputed",
+    "reported": 17,
+    "recomputed": 17,
+    "match": true
+   },
+   {
+    "metric": "conflicts_rows_recomputed",
+    "reported": 0,
+    "recomputed": 0,
+    "match": true
+   },
+   {
+    "metric": "outliers_rows_recomputed",
+    "reported": 1,
+    "recomputed": 1,
+    "match": true
+   },
+   {
+    "metric": "quality_issues_rows_recomputed",
+    "reported": 16,
+    "recomputed": 16,
+    "match": true
+   },
+   {
+    "metric": "embedded_equals_metrics_file",
+    "reported": true,
+    "recomputed": true,
+    "match": true
+   },
+   {
+    "metric": "sample.cleaned_rows",
+    "reported": 9,
+    "recomputed": 9,
+    "match": true
+   },
+   {
+    "metric": "sample.missing_cells",
+    "reported": 4,
+    "recomputed": 4,
+    "match": true
+   },
+   {
+    "metric": "rules_missing_coverage",
+    "reported": 4,
+    "recomputed": 4,
+    "match": true,
+    "note": "规则影响行数按全量统计，issues_preview 仅展示前 200 条"
+   },
+   {
+    "metric": "change_log_rule_ids_linked",
+    "reported": 6,
+    "recomputed": 6,
+    "match": true,
+    "note": "全部 rule_id 可关联"
+   }
+  ],
+  "n_checks": 11,
+  "generated_at": "2026-12-26T18:32:37"
+ },
+ "evidence_chain": {
+  "change_log": "change_log.csv",
+  "rules_csv": "rules.csv",
+  "manifest": "evidence_manifest.json",
+  "verify_script": "scripts/verify_evidence.py",
+  "reconciliation_all_match": true
  },
  "output_contract": {
   "cleaned_table": "cleaned_sample.csv",
@@ -648,13 +730,23 @@
   "issues_path": "issues.csv",
   "duplicate_log_path": "duplicate_log.csv",
   "conversion_log_path": "conversion_log.csv",
-  "script_path": "scripts/clean.py"
+  "script_path": "scripts/clean.py",
+  "change_log_path": "change_log.csv",
+  "rules_csv_path": "rules.csv",
+  "conflicts_path": "conflicts.csv",
+  "dropped_path": "dropped.csv",
+  "outliers_path": "outliers.csv",
+  "quality_issues_path": "quality_issues.csv",
+  "report_metrics_path": "report_metrics.json",
+  "report_reconciliation_path": "report_reconciliation.json",
+  "evidence_manifest_path": "evidence_manifest.json",
+  "verify_evidence_script": "scripts/verify_evidence.py"
  },
  "meta": {
-  "version": "2.0.0",
-  "generated_at": "2026-12-21T19:06:21",
-  "elapsed_s": 0.03,
-  "work_dir": "D:/Tmp/dc-w",
+  "version": "3.0.0",
+  "generated_at": "2026-12-26T18:32:37",
+  "elapsed_s": 0.09,
+  "work_dir": "D:/Tmp/a0v3w",
   "workorder_copies": []
  }
 }
