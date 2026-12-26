@@ -1,0 +1,2 @@
+table,row_id,field,raw_value,numeric_value,methods,criterion,decision,rationale,basis
+sample,sample#10,value,850,850.0,bounds,max=500,flag,触发 out_of_range_high 判据；默认仅标记、保留原值（不删除不盖帽）,unit=mg/L; min=0; max=500; type=numeric；来源: dictionary.json
