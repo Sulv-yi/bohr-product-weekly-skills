@@ -25,35 +25,62 @@
     "type": "category"
    }
   },
-  "metrics": {},
-  "metric_column": null,
   "key": [
    "sample_id"
   ],
-  "sentinels": [],
-  "missing_tokens": {},
+  "workorder": null,
+  "dictionary": null,
+  "missing_tokens": {
+   "": "blank",
+   " ": "blank",
+   "-": "blank",
+   "--": "blank",
+   "—": "blank",
+   "–": "blank",
+   "/": "blank",
+   "na": "na_token",
+   "n/a": "na_token",
+   "nan": "na_token",
+   "null": "na_token",
+   "none": "na_token",
+   "missing": "blank",
+   "无": "blank",
+   "空": "blank",
+   "?": "unknown_token",
+   "-999": "sentinel",
+   "-999.0": "sentinel",
+   "-9999": "sentinel",
+   "-9999.0": "sentinel",
+   "9999": "sentinel",
+   "99999": "sentinel",
+   "-99999": "sentinel",
+   "未检测": "not_measured",
+   "未测": "not_measured",
+   "未测量": "not_measured",
+   "not measured": "not_measured",
+   "n.m.": "not_measured",
+   "未检出": "below_detection",
+   "nd": "below_detection",
+   "n.d.": "below_detection",
+   "<lod": "below_detection",
+   "<dl": "below_detection",
+   "bdl": "below_detection",
+   "<loq": "below_detection",
+   "<llod": "below_detection",
+   "低于检出限": "below_detection"
+  },
+  "sentinels": [
+   "-999",
+   "-999.0",
+   "-9999",
+   "-9999.0",
+   "9999",
+   "99999",
+   "-99999"
+  ],
+  "sources": [
+   "sample.csv"
+  ],
   "date_format": null
- },
- "sources": [
-  "dictionary.json"
- ],
- "config_files": [
-  {
-   "file": "dictionary.json",
-   "kind": "json",
-   "notes": []
-  }
- ],
- "workorder_file": null,
- "workorder_requirements": {
-  "has_workorder": false,
-  "output_files": [],
-  "no_impute": null,
-  "dedup": null,
-  "keep": null,
-  "target_units": [],
-  "sentinels": [],
-  "key": null,
-  "flags": []
  }
 }
