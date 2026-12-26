@@ -1,18 +1,18 @@
 {
  "case_id": "mini-case-001",
- "version": "2.0.0",
+ "version": "3.0.0",
  "argv": [
   "scripts/clean.py",
   "--input",
   "examples/mini_case",
   "--work",
-  "D:/Tmp/dc-w",
+  "D:/Tmp/a0v3w",
   "--output",
   "examples/mini_case_expected"
  ],
  "input_dir": "examples/mini_case",
- "generated_at": "2026-12-21T19:06:21",
- "elapsed_s": 0.02,
+ "generated_at": "2026-12-26T18:32:37",
+ "elapsed_s": 0.03,
  "inputs": [
   {
    "file": "sample.csv",
