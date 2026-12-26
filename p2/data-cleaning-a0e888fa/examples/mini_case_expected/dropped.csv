@@ -1,0 +1,3 @@
+row_id,table,group_key,duplicate_of,reason,keep_rule,basis
+sample#8,sample,S-001,sample#1,duplicate_exact,first,主键 sample_id 去重，保留 first 行（1）
+sample#9,sample,s-002,sample#2,duplicate_near,first,主键 sample_id 去重，保留 first 行（2）
